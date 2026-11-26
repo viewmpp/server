@@ -1,32 +1,80 @@
 {{define "title"}}Example .mpp files you can open right now{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/examples.css?v={{.Version}}-11">
+{{end}}
+
 {{define "main"}}
-<main class="page page--text centered">
-{{template "crumbs" .}}
-  <header class="page__head">
-    <h1>Example plans</h1>
-    <a class="btn btn--primary btn--inline" href="/">Open your own file</a>
+<main class="home examples-page ex">
+  <header class="ex-hero">
+    <div class="home-topline examples-topline" data-rise>{{template "crumbs" .}}<a href="/" class="arrow-link"><span class="arrow-link__label">Open your own file</span> <span aria-hidden="true">↗</span></a></div>
+    <div class="ex-wide ex-hero__intro">
+      <p class="home-eyebrow" data-rise="1">Explore the viewer</p>
+      <h1 data-rise="2">Example plans</h1>
+      <p class="lead" data-rise="3">Real MS&nbsp;Project schedules you can open right now - no file of your own, no signup.</p>
+    </div>
+
   </header>
 
-  <p class="lead">
-    Real MS&nbsp;Project schedules you can open right now - no file of your own, no signup.
-    Each one shows the Gantt chart, the task table and the dependencies exactly as the viewer draws them.
-  </p>
-
-  <ul class="cards cards--flat cards--grouped">
-    {{range .Form}}
-      <li class="card card--stack">
-        <a class="card__link" href="/example/{{.Name}}">
-          <span class="card__main">
-            <span class="card__name">{{.Label}}</span>
-            <span class="card__note">{{.Note}}</span>
-          </span>
-          <code>{{.FileName}}</code>
-        </a>
-      </li>
-    {{end}}
-  </ul>
-
+  <section class="ex-show" aria-labelledby="show-title" data-show>
+    <div class="ex-wide">
+      <div class="ex-show__head" data-appear>
+        <h2 id="show-title" class="ex-show__title">Each one shows the Gantt chart, the task table and the dependencies exactly as the viewer draws them.</h2>
+        {{with .Form}}<span class="ex-show__count">{{len .}} sample plans</span>{{end}}
+      </div>
+      <ol class="ex-track" data-track>
+        {{range $i, $e := .Form}}
+        <li class="ex-slide{{if eq $i 0}} is-active{{end}}" data-slide>
+          <a class="ex-slide__shot" href="/example/{{$e.Name}}" tabindex="-1" aria-hidden="true">
+            <img class="ex-shot ex-shot--light" src="/static/images/showcase-{{$e.Name}}-light.webp?v={{$.Version}}" width="2148" height="1052" alt="" {{if gt $i 0}}loading="lazy" {{end}}decoding="async" draggable="false">
+            <img class="ex-shot ex-shot--dark" src="/static/images/showcase-{{$e.Name}}-dark.webp?v={{$.Version}}" width="2148" height="1052" alt="" loading="lazy" decoding="async" draggable="false">
+          </a>
+          <div class="ex-slide__cap">
+            <div class="ex-slide__lead">
+              <p class="ex-slide__meta"><span class="ex-slide__n" aria-hidden="true"></span><span class="ex-chip">{{if eq $e.Name "substation"}}MPX{{else}}Project XML{{end}}</span><span class="ex-tag">{{if eq $e.Name "office-fit-out"}}Phases inside phases{{else if eq $e.Name "viaduct"}}Cyrillic throughout{{else if eq $e.Name "substation"}}Read from an .mpx{{else}}Not a building{{end}}</span></p>
+              <h3 class="ex-slide__name" id="example-{{$e.Name}}">{{$e.Label}}</h3>
+              <p class="ex-slide__note">{{$e.Note}}</p>
+              <a class="ex-open" href="/example/{{$e.Name}}" aria-describedby="example-{{$e.Name}}">Open in the viewer <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="ex-slide__more">
+              {{if eq $e.Name "office-fit-out"}}
+              <p class="ex-slide__text">Sixty-two tasks, phases inside phases, a full set of dependencies and a critical path that is genuinely under pressure. Four jobs are already past the date they were meant to finish, which is the state most schedules are actually in when somebody forwards you one.</p>
+              {{else if eq $e.Name "viaduct"}}
+              <p class="ex-slide__text">The same structure with task names, resources and calendar entries in Cyrillic. Non-Latin text is where cheap converters fall over, usually producing rows of question marks, because the older <code>.mpp</code> generations store text in a way that punishes a lazy reader. Open it and the names are simply there.</p>
+              {{else if eq $e.Name "substation"}}
+              <p class="ex-slide__text">Read from an <code>.mpx</code>, the plain-text format Microsoft dropped a quarter of a century ago and half the industry still exchanges. Fifty tasks, and the critical path runs through a nine-month manufacturing lead time rather than through anything happening on site - which is the answer people are usually after when they ask why a job cannot be pulled forward.</p>
+              {{else}}
+              <p class="ex-slide__text">Not a building. Fifty-seven tasks across configuration, data migration, testing and cutover, with the delay sitting in one integration that holds up everything behind it. This is the shape of plan most often sent to people who have no way to open it.</p>
+              {{end}}
+              {{with $e.Stats}}
+              <dl class="ex-stats">
+                <div><dt>Tasks</dt><dd>{{.Tasks}}</dd></div>
+                <div><dt>Critical</dt><dd>{{.Critical}}</dd></div>
+                <div><dt>Milestones</dt><dd>{{.Milestones}}</dd></div>
+                <div><dt>Levels deep</dt><dd>{{.Depth}}</dd></div>
+                <div><dt>Links</dt><dd>{{.Relations}}</dd></div>
+                <div><dt>Holidays</dt><dd>{{.Exceptions}}</dd></div>
+              </dl>
+              {{end}}
+              <p class="ex-slide__file">{{$e.FileName}}</p>
+            </div>
+          </div>
+        </li>
+        {{end}}
+      </ol>
+      {{with .Form}}
+      <div class="ex-controls">
+        <div class="ex-pills" role="group" aria-label="Sample plans">
+          {{range $i, $e := .}}<button type="button" class="ex-pill" data-go="{{$i}}" aria-pressed="{{if eq $i 0}}true{{else}}false{{end}}">{{$e.Label}}</button>{{end}}
+        </div>
+        <div class="ex-arrows">
+          <button type="button" class="ex-arrow" data-step="-1" aria-label="Previous sample"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></button>
+          <button type="button" class="ex-arrow" data-step="1" aria-label="Next sample"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
+        </div>
+      </div>
+      {{end}}
+    </div>
+  </section>
   <section class="prose">
 <p class="prose__answer">
   The four sample MS Project plans on this page open in one click, with no file of your own and
@@ -35,108 +83,125 @@
   a critical path and a working calendar with holidays shaded.
 </p>
 
-<h2>What these samples are for</h2>
+<div class="ex-block ex-why" role="region" aria-labelledby="why-title">
+  <div class="ex-wide ex-why__grid" data-appear>
+    <h2 id="why-title">What these samples are for</h2>
+    <div class="ex-why__text">
+      <p>
+        Two situations bring people here. Either you want to see what a Microsoft Project schedule
+        looks like before you have one of your own to open, or you have a file that matters and would
+        rather watch a stranger's plan render correctly before handing over yours. Both are reasonable,
+        and both take one click from here.
+      </p>
+      <p>
+        The plans above are not decoration. Each one exists because it breaks something that commonly
+        goes wrong when a schedule is
+        <a href="/open-mpp-file-without-ms-project">read outside Microsoft Project</a>. The filename under each shows the
+        format it was read from, because that is where a good many readers give up first.
+      </p>
+    </div>
+  </div>
+</div>
 
-<p>
-  Two situations bring people here. Either you want to see what a Microsoft Project schedule
-  looks like before you have one of your own to open, or you have a file that matters and would
-  rather watch a stranger's plan render correctly before handing over yours. Both are reasonable,
-  and both take one click from here.
-</p>
+<div class="ex-block ex-limits" role="region" aria-labelledby="limits-title">
+  <div class="ex-wide">
+    <h2 id="limits-title" data-appear>A note on what a sample can tell you</h2>
+    <div class="ex-limits__grid">
+      <div class="ex-limits__text" data-appear>
+        <p>
+          These run to fifty or sixty tasks each: real structure, real dependencies, invented content,
+          no client data. Their dates move with the calendar, so the progress you see is always measured
+          against today rather than against the day somebody built the file. A sample proves that
+          hierarchy, dates, dependencies and text render properly. It cannot prove anything about how a
+          fifteen-hundred-task programme behaves, which is a fair question - the honest answer is to open
+          yours and see, and since nothing is stored, that costs you nothing but the time it takes.
+        </p>
+      </div>
+      <div class="ex-verdict" data-appear="card">
+        <div class="ex-verdict__col ex-verdict__col--yes">
+          <p class="ex-verdict__title">A sample shows</p>
+          <ul><li>Hierarchy</li><li>Dates</li><li>Dependencies</li><li>Text in any script</li></ul>
+        </div>
+        <div class="ex-verdict__col ex-verdict__col--no">
+          <p class="ex-verdict__title">It cannot show</p>
+          <ul><li>How a fifteen-hundred-task programme behaves</li></ul>
+          <a class="ex-verdict__link" href="/">Open yours and see <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="ex-aside" data-appear>
+      <span class="ex-aside__icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12"/><path d="M3 3l14 14"/></svg></span>
+      <p>
+        There is no download link on this page, deliberately. The samples open in the viewer; they are
+        not offered as files to take away. If you came looking for an example <code>.mpp</code> to test
+        some other tool with, the file already sitting in your inbox is a better test than anything we
+        could hand you.
+      </p>
+    </div>
+  </div>
+</div>
 
-<p>
-  The plans below are not decoration. Each one exists because it breaks something that commonly
-  goes wrong when a schedule is
-  <a href="/open-mpp-file-without-ms-project">read outside Microsoft Project</a>. The filename under each shows the
-  format it was read from, because that is where a good many readers give up first.
-</p>
+<div class="ex-block ex-check" role="region" aria-labelledby="check-title">
+  <div class="ex-wide ex-check__grid">
+    <div class="ex-check__text" data-appear>
+      <p class="home-eyebrow">The ten-second test</p>
+      <h2 id="check-title">Check the difference before you upload anything</h2>
+      <p>
+        This page has an unusual advantage over the rest of the argument: you do not have to believe
+        any of it. Most free viewers for this format render a plan as pages you scroll and download as
+        a PDF - a picture of the schedule rather than the schedule. The difference sounds small
+        written down and is obvious the moment you touch it, so open the <a href="/example/office-fit-out">office fit-out sample</a> and try
+        the four things a page image cannot do.
+      </p>
+      <p>
+        Switch the scale from day to quarter and back. Collapse a phase and expand it again. Click a
+        task and read its predecessors, resources and notes in the panel. Trace a dependency arrow to
+        where it lands. That is roughly ten seconds of work, it costs nothing, and it is a far better
+        test than any description - including this one - of whether this is the kind of tool you need.
+      </p>
+      <p>
+        Then, if it is, open your own file. Same behaviour, no daily counter running down, and nothing
+        kept afterwards.
+      </p>
+    </div>
+    <div class="ex-test" data-appear="card">
+      <ol class="ex-test__list" aria-label="Four things a page image cannot do">
+        <li><span class="ex-test__icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 10h14M6 7l-3 3 3 3M14 7l3 3-3 3"/></svg></span><span>Switch the scale from day to quarter</span></li>
+        <li><span class="ex-test__icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></svg></span><span>Collapse a phase and expand it</span></li>
+        <li><span class="ex-test__icon" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="3" y="5" width="9" height="4" rx="1.5"/><path d="M11 12l2 6 1.5-2.5L17 17l1-1-2.5-1.5L18 13Z"/></svg></span><span>Click a task for its details</span></li>
+        <li><span class="ex-test__icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 5h6v6h6"/><path d="m12 8 3 3-3 3"/></svg></span><span>Trace a dependency arrow</span></li>
+      </ol>
+      <a class="home-open ex-test__cta" href="/example/office-fit-out">Open the office fit-out sample</a>
+      <p class="ex-test__note">About ten seconds. Nothing to install.</p>
+    </div>
+  </div>
+</div>
 
-<h2>What each one demonstrates</h2>
-
-<ul class="facts">
-  <li>
-    <strong>Office fit-out</strong> - sixty-two tasks, phases inside phases, a full set of
-    dependencies and a critical path that is genuinely under pressure. Four jobs are already
-    past the date they were meant to finish, which is the state most schedules are actually in
-    when somebody forwards you one.
-  </li>
-  <li>
-    <strong>Виадук</strong> - the same structure with task names, resources and calendar
-    entries in Cyrillic. Non-Latin text is where cheap converters fall over, usually producing
-    rows of question marks, because the older <code>.mpp</code> generations store text in a way
-    that punishes a lazy reader. Open it and the names are simply there.
-  </li>
-  <li>
-    <strong>Substation extension</strong> - read from an <code>.mpx</code>, the plain-text format
-    Microsoft dropped a quarter of a century ago and half the industry still exchanges. Fifty
-    tasks, and the critical path runs through a nine-month manufacturing lead time rather than
-    through anything happening on site - which is the answer people are usually after when they
-    ask why a job cannot be pulled forward.
-  </li>
-  <li>
-    <strong>System rollout</strong> - not a building. Fifty-seven tasks across configuration,
-    data migration, testing and cutover, with the delay sitting in one integration that holds up
-    everything behind it. This is the shape of plan most often sent to people who have no way to
-    open it.
-  </li>
-</ul>
-
-<h2>A note on what a sample can tell you</h2>
-
-<p>
-  These run to fifty or sixty tasks each: real structure, real dependencies, invented content,
-  no client data. Their dates move with the calendar, so the progress you see is always measured
-  against today rather than against the day somebody built the file. A sample proves that
-  hierarchy, dates, dependencies and text render properly. It cannot prove anything about how a
-  fifteen-hundred-task programme behaves, which is a fair question - the honest answer is to open
-  yours and see, and since nothing is stored, that costs you nothing but the time it takes.
-</p>
-
-<p>
-  There is no download link on this page, deliberately. The samples open in the viewer; they are
-  not offered as files to take away. If you came looking for an example <code>.mpp</code> to test
-  some other tool with, the file already sitting in your inbox is a better test than anything we
-  could hand you.
-</p>
-
-<h2>Check the difference before you upload anything</h2>
-
-<p>
-  This page has an unusual advantage over the rest of the argument: you do not have to believe
-  any of it. Most free viewers for this format render a plan as pages you scroll and download as
-  a PDF - a picture of the schedule rather than the schedule. The difference sounds small
-  written down and is obvious the moment you touch it, so open the <a href="/example/office-fit-out">office fit-out sample</a> and try
-  the four things a page image cannot do.
-</p>
-
-<p>
-  Switch the scale from day to quarter and back. Collapse a phase and expand it again. Click a
-  task and read its predecessors, resources and notes in the panel. Trace a dependency arrow to
-  where it lands. That is roughly ten seconds of work, it costs nothing, and it is a far better
-  test than any description - including this one - of whether this is the kind of tool you need.
-</p>
-
-<p>
-  Then, if it is, open your own file. Same behaviour, no daily counter running down, and nothing
-  kept afterwards.
-</p>
-
-<h2>Common questions</h2>
-
-<dl class="faq">
-  <dt>Can I download these as .mpp files?</dt>
-  <dd>No. The samples open directly in the viewer; they are not offered as files to download. If you need a real .mpp to test with, the plan someone sent you is the best one to use - opening it here costs nothing and stores nothing.</dd>
-
-  <dt>Why look at a sample before my own plan?</dt>
-  <dd>To see how a schedule is drawn before handing over a file that may be confidential. The samples cover the three things that usually break elsewhere: deep nesting, non-Latin task names and the <a href="/open-microsoft-project-xml">XML flavour of the format</a>.</dd>
-
-  <dt>Are these real schedules?</dt>
-  <dd>They are small plans built to exercise the reader - real structure, real dependencies, invented content. No client data appears in them.</dd>
-
-</dl>
-
+<div class="ex-block ex-faq" role="region" aria-labelledby="faq-title">
+  <div class="ex-wide">
+    <h2 id="faq-title" data-appear>Common questions</h2>
+    <div class="ex-faq__line">
+      <details class="ex-ms" data-appear>
+        <summary><i aria-hidden="true"></i><span>Can I download these as .mpp files?</span></summary>
+        <p>No. The samples open directly in the viewer; they are not offered as files to download. If you need a real .mpp to test with, the plan someone sent you is the best one to use - opening it here costs nothing and stores nothing.</p>
+      </details>
+      <details class="ex-ms" data-appear>
+        <summary><i aria-hidden="true"></i><span>Why look at a sample before my own plan?</span></summary>
+        <p>To see how a schedule is drawn before handing over a file that may be confidential. The samples cover the three things that usually break elsewhere: deep nesting, non-Latin task names and the <a href="/open-microsoft-project-xml">XML flavour of the format</a>.</p>
+      </details>
+      <details class="ex-ms" data-appear>
+        <summary><i aria-hidden="true"></i><span>Are these real schedules?</span></summary>
+        <p>They are small plans built to exercise the reader - real structure, real dependencies, invented content. No client data appears in them.</p>
+      </details>
+    </div>
+  </div>
+</div>
   </section>
 </main>
 
 {{template "sitefooter" .}}
+{{end}}
+
+{{define "scripts"}}
+<script src="/static/js/examples.js?v={{.Version}}-2"></script>
 {{end}}

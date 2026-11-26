@@ -1,25 +1,50 @@
 {{define "title"}}Password required - View MPP{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/auth.css?v={{.Version}}-13">
+<link rel="stylesheet" href="/static/css/error.css?v={{.Version}}-3">
+{{end}}
+
 {{define "main"}}
-<main class="auth centered">
-  <h1>This plan is protected</h1>
+<main class="home auth-page">
+  {{template "authscene" .}}
+  <div class="home-stage">
+    <div class="auth-page__body auth-page__body--airy" data-rise data-rise-visual>
+      <span class="auth-badge unlock-badge" aria-hidden="true">
+        <svg viewBox="0 0 20 20"><rect x="4.5" y="8.5" width="11" height="8.5" rx="2"/><path d="M7 8.5V6.5a3 3 0 0 1 6 0v2"/><path d="M10 12v2"/></svg>
+      </span>
+      <header class="auth-page__header">
+        <h1 data-rise="1">This plan is protected</h1>
+        <p class="auth-page__intro" data-rise="2">
+          {{with .Form.FileName}}<strong>{{.}}</strong> is{{else}}It is{{end}}
+          shared with a password. Ask whoever sent you the link.
+        </p>
+      </header>
 
-  <p class="lead">
-    {{with .Form.FileName}}<strong>{{.}}</strong> is{{else}}It is{{end}}
-    shared with a password. Ask whoever sent you the link.
-  </p>
+      {{$pwError := index .Form.FieldErrors "password"}}
+      <form action="/p/{{.ProjectID}}/unlock" method="POST" novalidate data-busy>
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
 
-  <form action="/p/{{.ProjectID}}/unlock" method="POST" novalidate>
-    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+        {{with $pwError}}
+          <p class="field__error auth-page__error" id="unlock-error" role="alert">{{.}}</p>
+        {{end}}
 
-    <div class="field">
-      <label for="password">Password</label>
-      {{with index .Form.FieldErrors "password"}}<span class="field__error">{{.}}</span>{{end}}
-      <input id="password" type="password" name="password" autocomplete="off" autofocus required>
+        <div class="field" data-rise="3">
+          <label for="password">Password</label>
+          <div class="auth-page__secret">
+            <input id="password" type="password" name="password" autocomplete="off" autofocus required
+                   {{if $pwError}}aria-invalid="true" aria-describedby="unlock-error"{{end}}>
+            {{template "authreveal" .}}
+          </div>
+        </div>
+
+        <button class="btn btn--solid" data-rise="4" type="submit">Open the plan</button>
+      </form>
     </div>
-
-    <button class="btn btn--primary" type="submit">Open the plan</button>
-  </form>
+  </div>
 </main>
 {{end}}
 
+{{define "scripts"}}
+<script src="/static/js/auth.js?v={{.Version}}-3"></script>
+{{end}}

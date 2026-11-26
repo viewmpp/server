@@ -6,50 +6,71 @@
   {{- end -}}
 {{end}}
 
-{{define "main"}}
-<main class="landing centered{{if or .ProjectID .ExampleName}} is-hidden{{end}}" id="landing">
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/index.css?v={{.Version}}-4">
+{{end}}
 
-  <h1>Open an MS&nbsp;Project file</h1>
-  <p class="lead">
+{{define "main"}}
+<main class="landing home centered ix{{if or .ProjectID .ExampleName}} is-hidden{{end}}" id="landing">
+
+  <section class="home-hero" aria-labelledby="home-title">
+  <div class="home-topline" data-rise><span>Online project viewer</span><span>Microsoft Project · Primavera</span></div>
+  <div class="home-stage">
+  <div class="home-intro">
+  <p class="home-eyebrow" data-rise="1">Microsoft Project. Meet your browser.</p>
+
+  <h1 id="home-title" data-rise="2">Open an MS&nbsp;Project file.<br><span>See the whole picture.</span></h1>
+  <p class="lead" data-rise="3">
     Drop an <code>.mpp</code> file here and see the Gantt chart straight away.
     Nothing to install, no signup needed.
   </p>
+  </div>
 
-  <div class="drop" id="drop" data-max-upload="{{.MaxUpload}}" data-open-saved>
-    <input type="file" id="file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" hidden>
-    <p class="drop__hint">Drop a file here or <label for="file" class="link">pick one from disk</label></p>
-    <p class="drop__promise">Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
+  <div class="drop home-drop" id="drop" data-rise="4" data-rise-visual data-max-upload="{{.MaxUpload}}" data-open-saved>
+    <p class="drop__hint">Drop your project file here</p>
+    <p class="home-drop__sub">Drag it here, or choose it from your computer.</p>
+    <label for="file" class="home-open">
+      <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3m-4 4 4-4 4 4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+      Open a file
+      <input type="file" id="file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" aria-label="Open a project file">
+    </label>
     <ul class="drop__terms">
       <li>.mpp .xml .mpx .mpd .xer</li>
       <li>up to {{.MaxUploadLabel}}</li>
-      <li>no signup</li>
     </ul>
   </div>
 
-  <p class="drop__error is-hidden" id="error"></p>
-
-  <p class="aside-link">
-    Just need the data? <a href="/mpp-to-excel">Convert MPP to Excel</a>
-  </p>
+  <p class="drop__error is-hidden" id="error" role="alert"></p>
+  <p class="home-privacy" data-rise="5"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6 3v5c0 4-6 7-6 7s-6-3-6-7V5l6-3Z"/><path d="m7 9 2 2 4-4"/></svg>Your original file is read in memory and never stored.</p>
+  <p class="home-convert" data-rise="6">Just need the data? <a href="/mpp-to-excel" class="arrow-link"><span class="arrow-link__label">Convert MPP to Excel</span> <span aria-hidden="true">↗</span></a></p>
+  </div>
+  </section>
 
   {{if .Form}}
-    <div class="samples">
-      <p class="samples__lead">No file at hand? Open a sample plan</p>
-      <ul class="cards cards--flat cards--grouped">
+    <section class="samples home-samples" aria-labelledby="home-examples">
+      <div class="home-section-inner">
+      <div class="home-section-head" data-appear><div><p class="home-eyebrow">Explore the viewer</p><h2 id="home-examples">Start with a sample plan.</h2></div><a href="/examples" class="arrow-link"><span class="arrow-link__label">All examples</span> <span aria-hidden="true">↗</span></a></div>
+      <ul class="home-examples">
         {{range $i, $e := .Form}}{{if lt $i 3}}
-          <li class="card card--stack">
-            <a class="card__link" href="/example/{{$e.Name}}">
-              <span class="card__main">
-                <span class="card__name">{{$e.Label}}</span>
-                <span class="card__note">{{$e.Note}}</span>
+          <li{{if eq $e.Name "office-fit-out"}} class="home-example-featured"{{end}} data-appear="card">
+            <a class="home-example" href="/example/{{$e.Name}}">
+              <span class="home-example__top"><span class="home-example__format">{{if eq $e.Name "substation"}}MPX{{else}}Project XML{{end}}</span><span class="home-example__arrow" aria-hidden="true">↗</span></span>
+              <span class="home-example__name">{{$e.Label}}</span>
+              <span class="home-example__note">{{$e.Note}}</span>
+              {{if eq $e.Name "office-fit-out"}}
+              <span class="home-preview" aria-hidden="true">
+                <img class="home-preview__light" src="/static/images/office-plan-light.webp?v={{$.Version}}" width="1300" height="456" alt="" loading="lazy" decoding="async">
+                <img class="home-preview__dark" src="/static/images/office-plan-dark.webp?v={{$.Version}}" width="1300" height="456" alt="" loading="lazy" decoding="async">
               </span>
-              <code>{{$e.FileName}}</code>
+              {{end}}
+              <span class="home-example__file">{{$e.FileName}}</span>
             </a>
           </li>
         {{end}}{{end}}
       </ul>
-      {{if gt (len .Form) 3}}<p class="samples__more"><a href="/examples">See all examples</a></p>{{end}}
-    </div>
+      <p class="home-samples__note" data-appear>No file at hand? These sample plans open straight in the viewer.</p>
+      </div>
+    </section>
   {{end}}
 
   <section class="prose">
@@ -61,131 +82,207 @@
   recalculated.
 </p>
 
-<h2>How it works</h2>
+  <div role="region" class="ix-steps" aria-labelledby="steps-title">
+    <div class="ix-wide">
+      <div class="ix-head" data-appear>
+        <p class="home-eyebrow">How it works</p>
+        <h2 id="steps-title">Open a plan<br> in three steps.</h2>
+      </div>
+      <ol class="ix-steps__list" data-appear>
+        <li class="ix-step">
+          <span class="ix-step__icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M18 4H9a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V11l-7-7Z"/><path d="M18 4v7h7"/><path d="M11 17h10M11 21h6"/></svg></span>
+          <p><strong>Drop the file.</strong> An <code>.mpp</code> saved by any modern version of
+          Microsoft Project, a Project <code>.xml</code>, or the older <code>.mpx</code> and
+          <code>.mpd</code> exports - an <code>.mpd</code> from Project 2000 or later, since the Project 98
+          database does not open. Primavera <code>.xer</code> files open too. Nothing is installed
+          and you are not asked to register.</p>
+        </li>
+        <li class="ix-step">
+          <span class="ix-step__icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="7" y="7" width="18" height="18" rx="3"/><rect x="12" y="12" width="8" height="8" rx="1.5"/><path d="M12 3v4M20 3v4M12 25v4M20 25v4M3 12h4M3 20h4M25 12h4M25 20h4"/></svg><i class="ix-step__nodisk"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="6" rx="6" ry="2.5"/><path d="M4 6v8c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V6"/><path d="M3 17 17 3"/></svg></i></span>
+          <p><strong>It is read, not kept.</strong> The file goes straight into a reader that pulls out
+          the schedule and is gone the moment that finishes. It is never written to disk.</p>
+        </li>
+        <li class="ix-step">
+          <span class="ix-step__icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 8h12M9 15h14M7 22h9"/><path d="M5 27h22" opacity=".5"/></svg></span>
+          <p><strong>The plan appears.</strong> Usually in a second or two. From there it is an ordinary
+          interactive chart: scroll it, search it, collapse the parts you do not care about.</p>
+        </li>
+      </ol>
+    </div>
+  </div>
 
-<ol class="steps">
-  <li>
-    <strong>Drop the file.</strong> An <code>.mpp</code> saved by any modern version of
-    Microsoft Project, a Project <code>.xml</code>, or the older <code>.mpx</code> and
-    <code>.mpd</code> exports - an <code>.mpd</code> from Project 2000 or later, since the Project 98
-    database does not open. Primavera <code>.xer</code> files open too. Nothing is installed
-    and you are not asked to register.
-  </li>
-  <li>
-    <strong>It is read, not kept.</strong> The file goes straight into a reader that pulls out
-    the schedule and is gone the moment that finishes. It is never written to disk.
-  </li>
-  <li>
-    <strong>The plan appears.</strong> Usually in a second or two. From there it is an ordinary
-    interactive chart: scroll it, search it, collapse the parts you do not care about.
-  </li>
-</ol>
+  <div role="region" class="ix-live" aria-labelledby="live-title">
+    <div class="ix-wide">
+      <div class="ix-head ix-head--split" data-appear>
+        <div>
+          <p class="home-eyebrow">Try it here, before you have a file</p>
+          <h2 id="live-title">Your schedule,<br> in detail.</h2>
+        </div>
+        <p>
+          A schedule is not just a list of dates, and a viewer that shows only names and dates is
+          useless for the question you are normally trying to answer - which is some version of
+          <em>what is late, and what does it drag with it</em>. Everything below comes out of the file:
+        </p>
+      </div>
 
-<h2>What you can actually read</h2>
+      <div class="ix-demo" data-live data-appear="card">
+        <img class="ix-demo__still ix-demo__still--light" src="/static/images/office-plan-light.webp?v={{.Version}}" width="1300" height="456" alt="The office fit-out sample plan drawn as a Gantt chart" loading="lazy" decoding="async">
+        <img class="ix-demo__still ix-demo__still--dark" src="/static/images/office-plan-dark.webp?v={{.Version}}" width="1300" height="456" alt="" loading="lazy" decoding="async">
+      </div>
 
-<p>
-  A schedule is not just a list of dates, and a viewer that shows only names and dates is
-  useless for the question you are normally trying to answer - which is some version of
-  <em>what is late, and what does it drag with it</em>. Everything below comes out of the file:
-</p>
+      <ul class="ix-facts" data-live-facts>
+        <li class="ix-fact" data-fact="tree" data-appear="card">
+          <span class="ix-fact__mark" aria-hidden="true"></span>
+          <p><strong>The task hierarchy.</strong> Phases contain tasks contain subtasks, to whatever depth
+          the planner used. Collapse a phase to see the shape of the project on one screen, expand it
+          when you need the detail.</p>
+          <button type="button" class="ix-fact__try">Show me</button>
+        </li>
+        <li class="ix-fact" data-fact="links" data-appear="card">
+          <span class="ix-fact__mark" aria-hidden="true"></span>
+          <p><strong>Dependencies.</strong> Arrows between bars, covering all four link types, so you can
+          follow what waits on what instead of guessing from the order of rows.</p>
+          <button type="button" class="ix-fact__try">Show me</button>
+        </li>
+        <li class="ix-fact" data-fact="critical" data-appear="card">
+          <span class="ix-fact__mark" aria-hidden="true"></span>
+          <p><strong>The critical path.</strong> Tasks with no slack are highlighted - these are the ones
+          where a day lost is a day lost for the whole project.</p>
+          <button type="button" class="ix-fact__try">Show me</button>
+        </li>
+        <li class="ix-fact" data-fact="calendar" data-appear="card">
+          <span class="ix-fact__mark" aria-hidden="true"></span>
+          <p><strong>Non-working days.</strong> Shaded from the project calendar, so a bar that looks two
+          days too long usually turns out to be spanning a weekend.</p>
+          <button type="button" class="ix-fact__try">Show me</button>
+        </li>
+        <li class="ix-fact" data-fact="detail" data-appear="card">
+          <span class="ix-fact__mark" aria-hidden="true"></span>
+          <p><strong>Everything on a single task.</strong> Click any bar: start and finish, duration,
+          percent complete, its predecessors, the people assigned to it and any notes the planner left.</p>
+          <button type="button" class="ix-fact__try">Show me</button>
+        </li>
+      </ul>
 
-<ul class="facts">
-  <li>
-    <strong>The task hierarchy.</strong> Phases contain tasks contain subtasks, to whatever depth
-    the planner used. Collapse a phase to see the shape of the project on one screen, expand it
-    when you need the detail.
-  </li>
-  <li>
-    <strong>Dependencies.</strong> Arrows between bars, covering all four link types, so you can
-    follow what waits on what instead of guessing from the order of rows.
-  </li>
-  <li>
-    <strong>The critical path.</strong> Tasks with no slack are highlighted - these are the ones
-    where a day lost is a day lost for the whole project.
-  </li>
-  <li>
-    <strong>Non-working days.</strong> Shaded from the project calendar, so a bar that looks two
-    days too long usually turns out to be spanning a weekend.
-  </li>
-  <li>
-    <strong>Everything on a single task.</strong> Click any bar: start and finish, duration,
-    percent complete, its predecessors, the people assigned to it and any notes the planner left.
-  </li>
-</ul>
+      <p class="ix-live__after" data-appear>
+        There is also a search box over the task table, and four zoom levels - day, week, month and
+        quarter - because a two-year programme and a two-week sprint need very different scales to be
+        legible.
+      </p>
+    </div>
+  </div>
 
-<p>
-  There is also a search box over the task table, and four zoom levels - day, week, month and
-  quarter - because a two-year programme and a two-week sprint need very different scales to be
-  legible.
-</p>
+  <div role="region" class="ix-saved" aria-labelledby="saved-title">
+    <div class="ix-wide ix-saved__grid">
+      <div class="ix-saved__text" data-appear>
+        <p class="home-eyebrow">Read-only, on purpose</p>
+        <h2 id="saved-title">Your plan.<br> Exactly as saved.</h2>
+        <p>
+          This is a viewer, deliberately. You cannot drag a bar, change a date or re-plan anything, and
+          that is the point: nothing you do while reading can alter the plan its owner is working from.
+          If the schedule is wrong, the conversation belongs with the person who sent it - not with a
+          copy you quietly edited.
+        </p>
+        <p>
+          It also never recalculates the schedule. The critical path, the summary dates and the calendars
+          are read out of the file exactly as Microsoft Project saved them, so what you see is what the
+          planner sees, not a second opinion produced by different arithmetic. Nothing is rescheduled, no
+          date is derived and no task is moved.
+        </p>
+      </div>
+      <div class="ix-mirror" data-appear="card" aria-hidden="true">
+        <div class="ix-mirror__pane">
+          <p class="ix-mirror__label">As the planner saved it</p>
+          <div class="ix-mirror__chart"><i class="s"></i><i class="c a"></i><i class="c b"></i><i class="c d"></i><i class="g e"></i><i class="m f"></i></div>
+        </div>
+        <span class="ix-mirror__eq">=</span>
+        <div class="ix-mirror__pane ix-mirror__pane--here">
+          <p class="ix-mirror__label">As you see it here <span class="ix-mirror__lock"><svg viewBox="0 0 20 20"><rect x="5" y="9" width="10" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>Read-only</span></p>
+          <div class="ix-mirror__chart"><i class="s"></i><i class="c a"></i><i class="c b"></i><i class="c d"></i><i class="g e"></i><i class="m f"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<h2>What it will not do</h2>
+  <div role="region" class="ix-explore" aria-labelledby="explore-title">
+    <div class="ix-wide">
+      <div class="ix-explore__head" data-appear>
+        <p class="home-eyebrow">A plan, not pages</p>
+        <h2 id="explore-title">Explore tasks<br> and dependencies.</h2>
+      </div>
+      <div class="ix-explore__body">
+        <div class="ix-explore__text" data-appear>
+          <p>
+            Most free viewers for this format do something subtly different from what they appear to
+            promise: they turn the plan into pages. You scroll a picture of the schedule, a page at a time,
+            and download it as a PDF. That is a rendering of the plan, and it is genuinely useful when what
+            you need is to print it or forward it. It is close to useless for the question people actually
+            arrive with,
+          </p>
+          <p class="ix-pull">because you cannot ask a picture anything.</p>
+          <p>
+            Everything on this page is the opposite of that, and you can check all of it in the time it
+            takes to read this paragraph. Change the time scale between day, week, month and quarter and
+            watch a two-year programme collapse to one screen. Fold a phase away to see the shape of the
+            project without its detail. Click any bar and get its dates, progress, predecessors, resources
+            and notes. Follow a dependency arrow to the task it points at. The critical path is already
+            highlighted, so the tasks where a lost day is lost for good are visible before you look for
+            them.
+          </p>
+        </div>
+        <div class="ix-revs" data-appear="card">
+          <ol class="ix-revs__list" aria-label="A schedule arriving in revisions">
+            <li><span class="ix-revs__file">Plan rev A.mpp</span><span class="ix-revs__ok">Opened</span></li>
+            <li><span class="ix-revs__file">Plan rev B.mpp</span><span class="ix-revs__ok">Opened</span></li>
+            <li><span class="ix-revs__file">Plan rev B corrected.mpp</span><span class="ix-revs__ok">Opened</span></li>
+            <li><span class="ix-revs__file">Plan rev C.mpp</span><span class="ix-revs__ok">Opened</span></li>
+          </ol>
+          <p>
+            There is also no daily quota here. Viewers that ration you to a handful of files a day are
+            making a reasonable business decision, but it lands badly on the person this exists for: you
+            rarely get sent one schedule, you get sent a revision, then a corrected revision, then the
+            version someone else edited, and running out of attempts halfway through that is exactly the
+            wrong moment.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<p>
-  This is a viewer, deliberately. You cannot drag a bar, change a date or re-plan anything, and
-  that is the point: nothing you do while reading can alter the plan its owner is working from.
-  If the schedule is wrong, the conversation belongs with the person who sent it - not with a
-  copy you quietly edited.
-</p>
-
-<p>
-  It also never recalculates the schedule. The critical path, the summary dates and the calendars
-  are read out of the file exactly as Microsoft Project saved them, so what you see is what the
-  planner sees, not a second opinion produced by different arithmetic. Nothing is rescheduled, no
-  date is derived and no task is moved.
-</p>
-
-<h2>A chart you operate, not a document you page through</h2>
-
-<p>
-  Most free viewers for this format do something subtly different from what they appear to
-  promise: they turn the plan into pages. You scroll a picture of the schedule, a page at a time,
-  and download it as a PDF. That is a rendering of the plan, and it is genuinely useful when what
-  you need is to print it or forward it. It is close to useless for the question people actually
-  arrive with, because you cannot ask a picture anything.
-</p>
-
-<p>
-  Everything on this page is the opposite of that, and you can check all of it in the time it
-  takes to read this paragraph. Change the time scale between day, week, month and quarter and
-  watch a two-year programme collapse to one screen. Fold a phase away to see the shape of the
-  project without its detail. Click any bar and get its dates, progress, predecessors, resources
-  and notes. Follow a dependency arrow to the task it points at. The critical path is already
-  highlighted, so the tasks where a lost day is lost for good are visible before you look for
-  them.
-</p>
-
-<p>
-  There is also no daily quota here. Viewers that ration you to a handful of files a day are
-  making a reasonable business decision, but it lands badly on the person this exists for: you
-  rarely get sent one schedule, you get sent a revision, then a corrected revision, then the
-  version someone else edited, and running out of attempts halfway through that is exactly the
-  wrong moment.
-</p>
-
-<h2>Common questions</h2>
-
-<dl class="faq">
-  <dt>Do I need Microsoft Project installed?</dt>
-  <dd>No. The file is read on the server and drawn as a chart in your browser. Nothing is installed on your machine, and no licence is involved.</dd>
-
-  <dt>Is my file stored anywhere?</dt>
-  <dd>No. The file is read in memory and never written to disk or to a database. If you are not signed in, nothing about the plan survives the request - reloading the page loses it, which is why there is nothing to delete later.</dd>
-
-  <dt>Which versions of .mpp open?</dt>
-  <dd>Files saved by Microsoft Project 2003, 2010, 2016 and 2021 all open through the same reader, along with Project XML (MSPDI) files. The format generation is detected automatically.</dd>
-
-  <dt>Can I edit the schedule here?</dt>
-  <dd>No. This is a viewer: it shows what the file already contains and never changes dates, durations or dependencies. Nothing you do here can alter the plan the sender holds.</dd>
-
-  <dt>How large a file can I open?</dt>
-  <dd>Up to 10 MB, with or without an account. A plan with well over a thousand tasks fits comfortably inside that. Pro raises the limit to 50 MB.</dd>
-
-  <dt>Does it work on a Mac or on Linux?</dt>
-  <dd>Yes. Everything happens in the browser, so the operating system does not matter. This is the usual reason people arrive: Microsoft Project has no macOS version at all.</dd>
-
-</dl>
-
+  <div role="region" class="ix-faq" aria-labelledby="faq-title">
+    <div class="ix-wide">
+      <div class="ix-head" data-appear>
+        <p class="home-eyebrow">Before you drop a file</p>
+        <h2 id="faq-title">Questions<br> about the viewer.</h2>
+      </div>
+      <div class="ix-faq__grid">
+        <details class="ix-q" data-appear="card">
+          <summary><span class="ix-q__n">Q1</span><span class="ix-q__text">Do I need Microsoft Project installed?</span><i aria-hidden="true"></i></summary>
+          <p>No. The file is read on the server and drawn as a chart in your browser. Nothing is installed on your machine, and no licence is involved.</p>
+        </details>
+        <details class="ix-q" data-appear="card">
+          <summary><span class="ix-q__n">Q2</span><span class="ix-q__text">Is my file stored anywhere?</span><i aria-hidden="true"></i></summary>
+          <p>No. The file is read in memory and never written to disk or to a database. If you are not signed in, nothing about the plan survives the request - reloading the page loses it, which is why there is nothing to delete later.</p>
+        </details>
+        <details class="ix-q" data-appear="card">
+          <summary><span class="ix-q__n">Q3</span><span class="ix-q__text">Which versions of .mpp open?</span><i aria-hidden="true"></i></summary>
+          <p>Files saved by Microsoft Project 2003, 2010, 2016 and 2021 all open through the same reader, along with Project XML (MSPDI) files. The format generation is detected automatically.</p>
+        </details>
+        <details class="ix-q" data-appear="card">
+          <summary><span class="ix-q__n">Q4</span><span class="ix-q__text">Can I edit the schedule here?</span><i aria-hidden="true"></i></summary>
+          <p>No. This is a viewer: it shows what the file already contains and never changes dates, durations or dependencies. Nothing you do here can alter the plan the sender holds.</p>
+        </details>
+        <details class="ix-q" data-appear="card">
+          <summary><span class="ix-q__n">Q5</span><span class="ix-q__text">How large a file can I open?</span><i aria-hidden="true"></i></summary>
+          <p>Up to 10 MB, with or without an account. A plan with well over a thousand tasks fits comfortably inside that. Pro raises the limit to 50 MB.</p>
+        </details>
+        <details class="ix-q" data-appear="card">
+          <summary><span class="ix-q__n">Q6</span><span class="ix-q__text">Does it work on a Mac or on Linux?</span><i aria-hidden="true"></i></summary>
+          <p>Yes. Everything happens in the browser, so the operating system does not matter. This is the usual reason people arrive: Microsoft Project has no macOS version at all.</p>
+        </details>
+      </div>
+    </div>
+  </div>
   </section>
 </main>
 
@@ -202,5 +299,6 @@
 <script src="/static/js/version.js?v={{.Version}}"></script>
 <script src="/static/js/save.js?v={{.Version}}"></script>
 <script src="/static/js/send.js?v={{.Version}}"></script>
+<script src="/static/js/index.js?v={{.Version}}-9"></script>
 {{end}}
 

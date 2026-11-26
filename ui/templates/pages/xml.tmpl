@@ -1,32 +1,77 @@
 {{define "title"}}Open a Microsoft Project .xml file | View MPP{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-6">
+<link rel="stylesheet" href="/static/css/mspdi.css?v={{.Version}}-3">
+{{end}}
+
 {{define "main"}}
-<main class="landing centered" id="landing">
-{{template "crumbs" .}}
+<main class="landing home landing-page ms" id="landing">
+  <header class="ms-hero">
+    <div class="home-topline landing-topline" data-rise>{{template "crumbs" .}}<a href="/examples" class="arrow-link"><span class="arrow-link__label">Open a sample plan</span> <span aria-hidden="true">↗</span></a></div>
+    <div class="ms-wide ms-hero__grid">
+      <div class="ms-hero__copy">
+        <p class="ms-chip" data-rise="1"><code>&lt;Project&gt;</code>MSPDI, the Project XML format</p>
+        <h1 data-rise="2">Open a Microsoft Project XML file</h1>
+        <p class="lead" data-rise="3">
+          A Project <code>.xml</code> file holds the whole schedule as text. Drop it below and read it
+          as a Gantt chart in your browser - no Microsoft Project, no install, no signup.
+        </p>
 
-  <h1>Open a Microsoft Project XML file</h1>
-  <p class="lead">
-    A Project <code>.xml</code> file holds the whole schedule as text. Drop it below and read it
-    as a Gantt chart in your browser - no Microsoft Project, no install, no signup.
-  </p>
+        <div class="drop home-drop ms-drop" id="drop" data-rise="4" data-rise-visual data-max-upload="{{.MaxUpload}}" data-open-saved>
+          <p class="drop__hint">Drop your .xml file here</p>
+          <p class="home-drop__sub">Drag it here, or choose it from your computer.</p>
+          <label for="file" class="home-open">
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3m-4 4 4-4 4 4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+            Open a file
+            <input type="file" id="file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" aria-label="Open a project file">
+          </label>
+          <ul class="drop__terms">
+            <li>.mpp .xml .mpx .mpd .xer</li>
+            <li>up to {{.MaxUploadLabel}}</li>
+            <li>no signup</li>
+          </ul>
+        </div>
 
-  <div class="drop" id="drop" data-max-upload="{{.MaxUpload}}" data-open-saved>
-    <input type="file" id="file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" hidden>
-    <p class="drop__hint">Drop a file here or <label for="file" class="link">pick one from disk</label></p>
-    <p class="drop__promise">Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
-    <ul class="drop__terms">
-      <li>.mpp .xml .mpx .mpd .xer</li>
-      <li>up to {{.MaxUploadLabel}}</li>
-      <li>no signup</li>
-    </ul>
-  </div>
+        <p class="drop__error is-hidden" id="error" role="alert"></p>
+        <p class="home-privacy" data-rise="5"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6 3v5c0 4-6 7-6 7s-6-3-6-7V5l6-3Z"/><path d="m7 9 2 2 4-4"/></svg>Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
+        <ul class="ms-next" data-rise="6">
+          <li>Need the task list as a spreadsheet instead? <a href="/mpp-to-excel">Export the schedule to Excel</a></li>
+          <li>Got two versions of the plan? <a href="/schedule-comparison">See what changed between them</a></li>
+        </ul>
+      </div>
 
-  <p class="drop__error is-hidden" id="error"></p>
-
-  <p class="aside-link">
-    Need the task list as a spreadsheet instead? <a href="/mpp-to-excel">Export the schedule to Excel</a>
-    <br>Got two versions of the plan? <a href="/schedule-comparison">See what changed between them</a>
-  </p>
+      <figure class="ms-code" data-rise="4" data-rise-visual aria-hidden="true">
+        <div class="ms-code__bar"><span class="ms-dots"><i></i><i></i><i></i></span><span class="ms-code__name">office-fit-out.xml</span><span class="ms-code__tag">3 notes</span></div>
+        <div class="ms-code__body">
+          <ol class="ms-lines">
+            <li style="--i:0"><span class="p">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span></li>
+            <li style="--i:1"><span class="t">&lt;Project</span> <span class="a">xmlns</span>=<span class="v">"http://schemas.microsoft.com/project"</span><span class="t">&gt;</span></li>
+            <li style="--i:2" class="d1"><span class="t">&lt;MinutesPerDay&gt;</span><span class="n">480</span><span class="t">&lt;/MinutesPerDay&gt;</span></li>
+            <li style="--i:3" class="d1"><span class="t">&lt;Calendars&gt;</span><span class="ms-fold">⋯</span><span class="t">&lt;/Calendars&gt;</span></li>
+            <li style="--i:4" class="d1"><span class="t">&lt;Tasks&gt;</span></li>
+            <li style="--i:5" class="d2"><span class="t">&lt;Task&gt;</span></li>
+            <li style="--i:6" class="d3"><span class="t">&lt;UID&gt;</span><span class="n">3</span><span class="t">&lt;/UID&gt;</span></li>
+            <li style="--i:7" class="d3"><span class="t">&lt;Name&gt;</span>Measured survey of existing floor<span class="t">&lt;/Name&gt;</span></li>
+            <li style="--i:8" class="d3 is-noted"><span class="t">&lt;OutlineLevel&gt;</span><span class="n">2</span><span class="t">&lt;/OutlineLevel&gt;</span></li>
+            <li style="--i:9" class="d3"><span class="t">&lt;Start&gt;</span><span class="v">2026-01-13T08:00:00</span><span class="t">&lt;/Start&gt;</span></li>
+            <li style="--i:10" class="d3"><span class="t">&lt;Finish&gt;</span><span class="v">2026-01-16T17:00:00</span><span class="t">&lt;/Finish&gt;</span></li>
+            <li style="--i:11" class="d3 is-noted"><span class="t">&lt;Duration&gt;</span><span class="v">PT32H0M0S</span><span class="t">&lt;/Duration&gt;</span></li>
+            <li style="--i:12" class="d3"><span class="t">&lt;Critical&gt;</span><span class="n">1</span><span class="t">&lt;/Critical&gt;</span></li>
+            <li style="--i:13" class="d3"><span class="t">&lt;PredecessorLink&gt;</span></li>
+            <li style="--i:14" class="d4 is-noted"><span class="t">&lt;PredecessorUID&gt;</span><span class="n">2</span><span class="t">&lt;/PredecessorUID&gt;</span></li>
+            <li style="--i:15" class="d3"><span class="t">&lt;/PredecessorLink&gt;</span></li>
+            <li style="--i:16" class="d2"><span class="t">&lt;/Task&gt;</span></li>
+          </ol>
+          <div class="ms-notes">
+            <p class="ms-note" style="--row:8; --n:0"><b>OutlineLevel 2</b>Inside Pre-construction. The file never says so.</p>
+            <p class="ms-note" style="--row:11; --n:1"><b>PT32H0M0S</b>4 working days, at 480 minutes a day.</p>
+            <p class="ms-note" style="--row:14; --n:2"><b>PredecessorUID 2</b>Agreement for lease signed, found by searching for UID 2.</p>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </header>
 
   <section class="prose">
 <p class="prose__answer">
@@ -37,138 +82,262 @@
   the way in.
 </p>
 
-<h2>It opens in a text editor, and that is exactly the problem</h2>
+<div class="ms-block ms-problem" role="region" aria-labelledby="problem-title">
+  <div class="ms-wide">
+    <div class="ms-problem__grid">
+      <div class="ms-problem__text" data-appear>
+        <p class="ms-kicker">&lt;!-- the first attempt --&gt;</p>
+        <h2 id="problem-title">It opens in a text editor, and that is exactly the problem</h2>
+        <p>
+          This is the format people are most confident they can handle themselves, because the first
+          attempt goes so well. Open the file in Notepad and there it is: task names in plain sight,
+          dates you can read, a tag around every value. Nothing is encrypted, nothing is binary, nothing
+          is hiding.
+        </p>
+        <p>
+          Then you try to answer a question with it. How long is that task? The file says
+          <code>PT40H0M0S</code>. What does it wait for? The file says
+          <code>&lt;PredecessorUID&gt;24&lt;/PredecessorUID&gt;</code>, so you scroll back through a few
+          thousand lines looking for the task whose identifier is 24, and when you find it you learn that
+          it in turn waits for 19 and 21. Where does this task sit in the plan? There is no tree in the
+          file at all - only an <code>&lt;OutlineLevel&gt;</code> number on each task, from which the
+          hierarchy has to be rebuilt in your head, in order, without losing your place.
+        </p>
+        <p>
+          A schedule is a structure, and the text is only its raw material. Reading the values one at a
+          time is not the same as reading the plan, and no amount of patience closes that gap.
+        </p>
+      </div>
 
-<p>
-  This is the format people are most confident they can handle themselves, because the first
-  attempt goes so well. Open the file in Notepad and there it is: task names in plain sight,
-  dates you can read, a tag around every value. Nothing is encrypted, nothing is binary, nothing
-  is hiding.
-</p>
+      <div class="ms-lab" data-ms-lab data-appear="card">
+        <div class="ms-tabs" role="tablist" aria-label="Three questions to ask the file">
+          <button type="button" role="tab" id="tab-long" aria-controls="pane-long" aria-selected="true">How long?</button>
+          <button type="button" role="tab" id="tab-wait" aria-controls="pane-wait" aria-selected="false" tabindex="-1">What does it wait for?</button>
+          <button type="button" role="tab" id="tab-sit" aria-controls="pane-sit" aria-selected="false" tabindex="-1">Where does it sit?</button>
+        </div>
 
-<p>
-  Then you try to answer a question with it. How long is that task? The file says
-  <code>PT40H0M0S</code>. What does it wait for? The file says
-  <code>&lt;PredecessorUID&gt;24&lt;/PredecessorUID&gt;</code>, so you scroll back through a few
-  thousand lines looking for the task whose identifier is 24, and when you find it you learn that
-  it in turn waits for 19 and 21. Where does this task sit in the plan? There is no tree in the
-  file at all - only an <code>&lt;OutlineLevel&gt;</code> number on each task, from which the
-  hierarchy has to be rebuilt in your head, in order, without losing your place.
-</p>
+        <div class="ms-pane" role="tabpanel" id="pane-long" aria-labelledby="tab-long" data-ms-duration>
+          <p class="ms-pane__lead">Pick a duration from the sample file.</p>
+          <div class="ms-chips" role="group" aria-label="Durations from the sample">
+            <button type="button" data-dur="PT0H0M0S" data-task="Agreement for lease signed" aria-pressed="false">PT0H0M0S</button>
+            <button type="button" data-dur="PT32H0M0S" data-task="Measured survey of existing floor" aria-pressed="true">PT32H0M0S</button>
+            <button type="button" data-dur="PT64H0M0S" data-task="Test fits and space plan" aria-pressed="false">PT64H0M0S</button>
+            <button type="button" data-dur="PT248H0M0S" data-task="Pre-construction" aria-pressed="false">PT248H0M0S</button>
+          </div>
+          <p class="ms-line"><span class="t">&lt;Duration&gt;</span><span class="v" data-dur-raw>PT32H0M0S</span><span class="t">&lt;/Duration&gt;</span></p>
+          <div class="ms-answer" aria-live="polite">
+            <p class="ms-answer__big" data-dur-days>4 working days</p>
+            <p class="ms-answer__sub" data-dur-note>32 hours, at 480 minutes a day. Measured survey of existing floor.</p>
+          </div>
+        </div>
 
-<p>
-  A schedule is a structure, and the text is only its raw material. Reading the values one at a
-  time is not the same as reading the plan, and no amount of patience closes that gap.
-</p>
+        <div class="ms-pane" role="tabpanel" id="pane-wait" aria-labelledby="tab-wait" hidden data-ms-chase>
+          <p class="ms-pane__lead">Follow task 19 back through the file, one UID at a time.</p>
+          <div class="ms-chase">
+            <div class="ms-map" aria-hidden="true"><i data-map-mark></i></div>
+            <div class="ms-chase__body">
+              <p class="ms-line ms-line--name" data-chase-name><span class="t">&lt;UID&gt;</span><span class="n">19</span><span class="t">&lt;/UID&gt;</span> Bespoke joinery ordered</p>
+              <p class="ms-line" data-chase-link><span class="t">&lt;PredecessorUID&gt;</span><span class="n">13</span><span class="t">&lt;/PredecessorUID&gt;</span> <span class="t">&lt;PredecessorUID&gt;</span><span class="n">18</span><span class="t">&lt;/PredecessorUID&gt;</span></p>
+              <p class="ms-answer__sub" data-chase-note aria-live="polite">Task 19 of 62. It waits for 13 and 18, written as numbers, not names.</p>
+              <div class="ms-chase__actions">
+                <button type="button" class="ms-btn" data-chase-step>Jump to UID 13</button>
+                <button type="button" class="ms-btn ms-btn--ghost" data-chase-reset hidden>Start again</button>
+              </div>
+              <p class="ms-answer__count"><b data-chase-count>0</b> jumps through the file</p>
+            </div>
+          </div>
+        </div>
 
-<h2>Why you were sent one</h2>
+        <div class="ms-pane" role="tabpanel" id="pane-sit" aria-labelledby="tab-sit" hidden data-ms-tree>
+          <p class="ms-pane__lead">The first eleven tasks, as the file lists them.</p>
+          <ol class="ms-tree" data-tree>
+            <li class="is-sum" style="--lvl:1"><span class="ms-tree__lvl">1</span>Pre-construction</li>
+            <li style="--lvl:2"><span class="ms-tree__lvl">2</span>Agreement for lease signed</li>
+            <li style="--lvl:2"><span class="ms-tree__lvl">2</span>Measured survey of existing floor</li>
+            <li style="--lvl:2"><span class="ms-tree__lvl">2</span>Test fits and space plan</li>
+            <li style="--lvl:2"><span class="ms-tree__lvl">2</span>Client sign-off on layout</li>
+            <li style="--lvl:2"><span class="ms-tree__lvl">2</span>Landlord consent pack</li>
+            <li style="--lvl:2"><span class="ms-tree__lvl">2</span>Landlord licence to alter granted</li>
+            <li class="is-sum" style="--lvl:1"><span class="ms-tree__lvl">1</span>Design and procurement</li>
+            <li class="is-sum" style="--lvl:2"><span class="ms-tree__lvl">2</span>Detailed design</li>
+            <li style="--lvl:3"><span class="ms-tree__lvl">3</span>Partition and ceiling drawings</li>
+            <li style="--lvl:3"><span class="ms-tree__lvl">3</span>Mechanical and electrical coordination</li>
+          </ol>
+          <button type="button" class="ms-btn" data-tree-toggle aria-pressed="false">Rebuild the tree</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-<p>
-  Someone asked for a file you could open, and this is what Microsoft Project offers. It is the
-  export people reach for precisely when
-  <a href="/open-mpp-file-without-ms-project">the recipient has no Project</a> - and also the
-  format other scheduling tools import, so it is what travels between ecosystems. Primavera P6
-  is the exception: it has an exchange format of its own, the
-  <a href="/open-xer-file-without-primavera">.xer</a>.
-</p>
+<div class="ms-block ms-why" role="region" aria-labelledby="why-title">
+  <div class="ms-wide ms-why__grid">
+    <div class="ms-why__text" data-appear>
+      <p class="ms-kicker">&lt;!-- where it comes from --&gt;</p>
+      <h2 id="why-title">Why you were sent one</h2>
+      <p>
+        Someone asked for a file you could open, and this is what Microsoft Project offers. It is the
+        export people reach for precisely when
+        <a href="/open-mpp-file-without-ms-project">the recipient has no Project</a> - and also the
+        format other scheduling tools import, so it is what travels between ecosystems. Primavera P6
+        is the exception: it has an exchange format of its own, the
+        <a href="/open-xer-file-without-primavera">.xer</a>.
+      </p>
+      <p>
+        The schema has a name, <strong>MSPDI</strong>, which is worth knowing only because you will meet
+        it in documentation and in the export dialog. It describes the same file: one XML document
+        holding tasks, assignments, resources, calendars and the links between them.
+      </p>
+    </div>
+    <div class="ms-save" data-appear="card" aria-hidden="true">
+      <p class="ms-save__label">Save as type</p>
+      <ul class="ms-save__list">
+        <li>Project (*.mpp)</li>
+        <li>PDF Files (*.pdf)</li>
+        <li>Excel Workbook (*.xlsx)</li>
+        <li class="is-picked">XML Format (*.xml)<span>MSPDI</span></li>
+      </ul>
+      <div class="ms-route">
+        <span class="ms-route__node">Microsoft Project</span><span class="ms-route__arrow"></span><span class="ms-route__node is-file">.xml</span><span class="ms-route__arrow"></span><span class="ms-route__node">Other planning tools</span>
+      </div>
+      <div class="ms-route ms-route--alt">
+        <span class="ms-route__node">Primavera P6</span><span class="ms-route__arrow"></span><span class="ms-route__node is-file">.xer</span><span class="ms-route__note">its own format</span>
+      </div>
+    </div>
+  </div>
+</div>
 
-<p>
-  The schema has a name, <strong>MSPDI</strong>, which is worth knowing only because you will meet
-  it in documentation and in the export dialog. It describes the same file: one XML document
-  holding tasks, assignments, resources, calendars and the links between them.
-</p>
+<div class="ms-block ms-shows" role="region" aria-labelledby="shows-title">
+  <div class="ms-wide">
+    <div class="ms-shows__head" data-appear>
+      <p class="ms-kicker">&lt;!-- tag in, answer out --&gt;</p>
+      <h2 id="shows-title">What the chart shows you</h2>
+      <p>The same four things anyone wants from someone else's plan, without the scrolling.</p>
+    </div>
+    <ul class="ms-tags">
+      <li data-appear="card"><code class="ms-tags__tag"><span class="t">&lt;Summary&gt;</span><span class="n">1</span><span class="t">&lt;/Summary&gt;</span></code><p><strong>The shape of the schedule.</strong> Phases fold and unfold, so you can collapse the
+      parts that are not yours and look at what is.</p></li>
+      <li data-appear="card"><code class="ms-tags__tag"><span class="t">&lt;Critical&gt;</span><span class="n">1</span><span class="t">&lt;/Critical&gt;</span></code><p><strong>The critical path</strong>, marked as the file records it, so you can see which chain
+      actually drives the finish date.</p></li>
+      <li data-appear="card"><code class="ms-tags__tag"><span class="t">&lt;Finish&gt;</span><span class="v">2026-01-16T17:00:00</span><span class="t">&lt;/Finish&gt;</span></code><p><strong>What is already late</strong>, because every task is set against today's date rather
+      than against the day the file was made.</p></li>
+      <li data-appear="card"><code class="ms-tags__tag"><span class="t">&lt;PredecessorLink&gt;</span></code><p><strong>What any task waits for</strong> - click it and its predecessors and successors are
+      listed by name, with the link type and any lag, instead of by number.</p></li>
+    </ul>
+  </div>
+</div>
 
-<h2>What the chart shows you</h2>
+<div class="ms-block ms-trip" role="region" aria-labelledby="trip-title">
+  <div class="ms-wide">
+    <div class="ms-trip__head" data-appear>
+      <p class="ms-kicker">&lt;!-- what travels --&gt;</p>
+      <h2 id="trip-title">This format survives the trip better than most</h2>
+    </div>
+    <div class="ms-trip__grid">
+      <div class="ms-trip__card ms-trip__card--in" data-appear="card">
+        <p class="ms-trip__title">Written out as explicit values</p>
+        <p class="ms-trip__chips" aria-hidden="true"><code>&lt;Start&gt;</code><code>&lt;Finish&gt;</code><code>&lt;Duration&gt;</code><code>&lt;PercentComplete&gt;</code></p>
+        <p>
+          Worth saying plainly, because it is not true of every format. A Project XML writes its dates,
+          durations and progress out as explicit values rather than leaving them to be worked out again
+          by whatever opens it. So what the chart shows is what the file says - task by task, date by
+          date, and percentage by percentage, with nothing recalculated on the way in.
+        </p>
+      </div>
+      <div class="ms-trip__card ms-trip__card--out" data-appear="card">
+        <p class="ms-trip__title">Kept for Project's own use</p>
+        <p>
+          What still stays behind is what the format keeps for Microsoft Project's own use rather than
+          for a reader:
+        </p>
+        <ul class="ms-trip__list">
+          <li><strong>Slack and float figures.</strong> You see which tasks are critical, not how many days of float the others have.</li>
+          <li><strong>Costs, rates and resource levelling.</strong> Resource names and assignments come across; money does not.</li>
+          <li><strong>Custom fields, flags and outline codes</strong> that a planner defined for their own reporting.</li>
+          <li><strong>More than one baseline</strong>, and any comparison between them.</li>
+          <li><strong>Views, tables, filters and groupings</strong> saved inside the plan.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="ms-oneway" data-appear>
+      And it reads one way. Nothing here writes an <code>.xml</code> back, and the file you drop is
+      never altered.
+    </p>
+  </div>
+</div>
 
-<p>
-  The same four things anyone wants from someone else's plan, without the scrolling.
-</p>
+<div class="ms-block ms-vs" role="region" aria-labelledby="vs-title">
+  <div class="ms-wide ms-vs__grid">
+    <div class="ms-vs__text" data-appear>
+      <p class="ms-kicker">&lt;!-- if you get to ask --&gt;</p>
+      <h2 id="vs-title">XML or .mpp - does it matter which they send you?</h2>
+      <p>
+        Not here; both open. It is worth knowing the difference anyway, because you may get to ask.
+      </p>
+      <p>
+        An <code>.mpp</code> is Microsoft's own binary format - compact, and completely unreadable
+        without software that understands it. An <code>.xml</code> is the same plan written out as
+        text: several times larger on disk, openable in any editor, and, as above, still not readable
+        in any useful sense. The choice changes the file size and nothing about whether you can make
+        sense of it unaided.
+      </p>
+      <p>
+        If someone asks which to send, ask for whichever they already have. If they are exporting
+        specially, XML is the safer bet - it is a documented format, and it is what other tools import.
+      </p>
+    </div>
+    <div class="ms-pair" data-appear="card" aria-hidden="true">
+      <div class="ms-pair__win ms-pair__win--bin">
+        <p class="ms-pair__head"><b>.mpp</b><span>binary</span></p>
+        <pre>d0 cf 11 e0 a1 b1 1a e1
+00 00 00 00 00 00 00 00
+3e 00 03 00 fe ff 09 00
+50 00 72 00 65 00 2d 00</pre>
+      </div>
+      <div class="ms-pair__win ms-pair__win--txt">
+        <p class="ms-pair__head"><b>.xml</b><span>text</span></p>
+        <pre><span class="t">&lt;Task&gt;</span>
+  <span class="t">&lt;UID&gt;</span><span class="n">3</span><span class="t">&lt;/UID&gt;</span>
+  <span class="t">&lt;Duration&gt;</span><span class="v">PT32H0M0S</span><span class="t">&lt;/Duration&gt;</span>
+<span class="t">&lt;/Task&gt;</span></pre>
+      </div>
+      <dl class="ms-pair__facts">
+        <div><dt>On disk</dt><dd>Compact</dd><dd>Several times larger</dd></div>
+        <div><dt>In a text editor</dt><dd>Noise</dd><dd>Tags and values</dd></div>
+        <div><dt>Documented</dt><dd>No</dd><dd>Yes</dd></div>
+        <div><dt>Opens here</dt><dd class="is-yes">Yes</dd><dd class="is-yes">Yes</dd></div>
+      </dl>
+    </div>
+  </div>
+</div>
 
-<ul class="facts">
-  <li>
-    <strong>The shape of the schedule.</strong> Phases fold and unfold, so you can collapse the
-    parts that are not yours and look at what is.
-  </li>
-  <li>
-    <strong>The critical path</strong>, marked as the file records it, so you can see which chain
-    actually drives the finish date.
-  </li>
-  <li>
-    <strong>What is already late</strong>, because every task is set against today's date rather
-    than against the day the file was made.
-  </li>
-  <li>
-    <strong>What any task waits for</strong> - click it and its predecessors and successors are
-    listed by name, with the link type and any lag, instead of by number.
-  </li>
-</ul>
-
-<h2>This format survives the trip better than most</h2>
-
-<p>
-  Worth saying plainly, because it is not true of every format. A Project XML writes its dates,
-  durations and progress out as explicit values rather than leaving them to be worked out again
-  by whatever opens it. So what the chart shows is what the file says - task by task, date by
-  date, and percentage by percentage, with nothing recalculated on the way in.
-</p>
-
-<p>
-  What still stays behind is what the format keeps for Microsoft Project's own use rather than
-  for a reader:
-</p>
-
-<ul class="facts">
-  <li><strong>Slack and float figures.</strong> You see which tasks are critical, not how many days of float the others have.</li>
-  <li><strong>Costs, rates and resource levelling.</strong> Resource names and assignments come across; money does not.</li>
-  <li><strong>Custom fields, flags and outline codes</strong> that a planner defined for their own reporting.</li>
-  <li><strong>More than one baseline</strong>, and any comparison between them.</li>
-  <li><strong>Views, tables, filters and groupings</strong> saved inside the plan.</li>
-</ul>
-
-<p>
-  And it reads one way. Nothing here writes an <code>.xml</code> back, and the file you drop is
-  never altered.
-</p>
-
-<h2>XML or .mpp - does it matter which they send you?</h2>
-
-<p>
-  Not here; both open. It is worth knowing the difference anyway, because you may get to ask.
-</p>
-
-<p>
-  An <code>.mpp</code> is Microsoft's own binary format - compact, and completely unreadable
-  without software that understands it. An <code>.xml</code> is the same plan written out as
-  text: several times larger on disk, openable in any editor, and, as above, still not readable
-  in any useful sense. The choice changes the file size and nothing about whether you can make
-  sense of it unaided.
-</p>
-
-<p>
-  If someone asks which to send, ask for whichever they already have. If they are exporting
-  specially, XML is the safer bet - it is a documented format, and it is what other tools import.
-</p>
-
-<h2>Common questions</h2>
-
-<dl class="faq">
-  <dt>What is MSPDI?</dt>
-  <dd>The name of the XML schema Microsoft Project uses when it saves a plan as .xml. A file described as MSPDI and a Project .xml file are the same thing.</dd>
-
-  <dt>Is a Project .xml the same as an .mpp?</dt>
-  <dd>The same plan, written differently. The .mpp is binary and compact; the .xml is text and larger. Both open here, and both show the same chart.</dd>
-
-  <dt>Why can I see the data in a text editor but not read the plan?</dt>
-  <dd>Because the structure is implied rather than written. Dependencies are stored as identifiers pointing at other identifiers, the outline is a level number on each task, and durations are written in a machine format such as PT40H0M0S. The values are all there; the shape they make is not.</dd>
-
-  <dt>Is my file stored anywhere?</dt>
-  <dd>No. It is read in memory and gone as soon as the chart is drawn. An account exists only if you want plans kept so you can come back to them or share a link.</dd>
-
-  <dt>Can I turn it into a spreadsheet?</dt>
-  <dd>Yes. The same read produces <a href="/mpp-to-excel">an .xlsx</a> - one row per task, with real dates, durations, resources and predecessors, and a filter already switched on.</dd>
-
-</dl>
-
+<div class="ms-block ms-faq" role="region" aria-labelledby="faq-title">
+  <div class="ms-wide">
+    <h2 id="faq-title" data-appear>Common questions</h2>
+    <div class="ms-qfold" data-appear="card">
+      <details class="ms-q">
+        <summary><i aria-hidden="true"></i><span class="t" aria-hidden="true">&lt;question&gt;</span>What is MSPDI?<span class="t" aria-hidden="true">&lt;/question&gt;</span></summary>
+        <p>The name of the XML schema Microsoft Project uses when it saves a plan as .xml. A file described as MSPDI and a Project .xml file are the same thing.</p>
+      </details>
+      <details class="ms-q">
+        <summary><i aria-hidden="true"></i><span class="t" aria-hidden="true">&lt;question&gt;</span>Is a Project .xml the same as an .mpp?<span class="t" aria-hidden="true">&lt;/question&gt;</span></summary>
+        <p>The same plan, written differently. The .mpp is binary and compact; the .xml is text and larger. Both open here, and both show the same chart.</p>
+      </details>
+      <details class="ms-q">
+        <summary><i aria-hidden="true"></i><span class="t" aria-hidden="true">&lt;question&gt;</span>Why can I see the data in a text editor but not read the plan?<span class="t" aria-hidden="true">&lt;/question&gt;</span></summary>
+        <p>Because the structure is implied rather than written. Dependencies are stored as identifiers pointing at other identifiers, the outline is a level number on each task, and durations are written in a machine format such as PT40H0M0S. The values are all there; the shape they make is not.</p>
+      </details>
+      <details class="ms-q">
+        <summary><i aria-hidden="true"></i><span class="t" aria-hidden="true">&lt;question&gt;</span>Is my file stored anywhere?<span class="t" aria-hidden="true">&lt;/question&gt;</span></summary>
+        <p>No. It is read in memory and gone as soon as the chart is drawn. An account exists only if you want plans kept so you can come back to them or share a link.</p>
+      </details>
+      <details class="ms-q">
+        <summary><i aria-hidden="true"></i><span class="t" aria-hidden="true">&lt;question&gt;</span>Can I turn it into a spreadsheet?<span class="t" aria-hidden="true">&lt;/question&gt;</span></summary>
+        <p>Yes. The same read produces <a href="/mpp-to-excel">an .xlsx</a> - one row per task, with real dates, durations, resources and predecessors, and a filter already switched on.</p>
+      </details>
+    </div>
+  </div>
+</div>
   </section>
 </main>
 
@@ -183,4 +352,5 @@
 <script src="/static/js/wish.js?v={{.Version}}"></script>
 <script src="/static/js/compare.js?v={{.Version}}"></script>
 <script src="/static/js/save.js?v={{.Version}}"></script>
+<script src="/static/js/mspdi.js?v={{.Version}}-1"></script>
 {{end}}

@@ -1,33 +1,135 @@
 {{define "title"}}{{.ExampleLabel}} - an MS Project plan | View MPP{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/example-page.css?v={{.Version}}-2">
+{{end}}
+
+{{define "xs-other"}}
+<li class="xs-other__item" data-appear="card">
+  <a class="xs-other__card" href="/example/{{.}}">
+    <span class="xs-other__shot" aria-hidden="true">
+      <img class="xs-shot xs-shot--light" src="/static/images/showcase-{{.}}-light.webp" width="2148" height="1052" alt="" loading="lazy" decoding="async">
+      <img class="xs-shot xs-shot--dark" src="/static/images/showcase-{{.}}-dark.webp" width="2148" height="1052" alt="" loading="lazy" decoding="async">
+    </span>
+    <span class="xs-other__body">
+      {{if eq . "office-fit-out"}}<b>Office fit-out</b><small>62 tasks, a critical path under pressure and four jobs already late</small>
+      {{else if eq . "viaduct"}}<b>Виадук (Cyrillic)</b><small>non-Latin names throughout, Russian holidays shaded, a milestone missed</small>
+      {{else if eq . "substation"}}<b>Substation extension</b><small>read from an .mpx, with a nine-month lead time holding the critical path</small>
+      {{else}}<b>System rollout</b><small>57 tasks across build, data, testing and cutover</small>{{end}}
+    </span>
+    <span class="xs-other__arrow" aria-hidden="true">→</span>
+  </a>
+</li>
+{{end}}
+
 {{define "main"}}
-<header class="sample__head centered">
-{{template "crumbs" .}}
-  <h1>{{.ExampleLabel}} - a sample MS Project plan</h1>
-  <p class="lead">{{.Form.Lead}}</p>
+<header class="sample__head home xs xs-head">
+  <div class="xs-head__inner">
+    <div class="xs-head__copy">
+      {{template "crumbs" .}}
+      <p class="xs-meta" data-rise="1">
+        <span class="xs-meta__n">Sample plan {{if eq .ExampleName "office-fit-out"}}01{{else if eq .ExampleName "viaduct"}}02{{else if eq .ExampleName "substation"}}03{{else}}04{{end}} of 04</span>
+        <span class="xs-chip">{{if eq .ExampleName "substation"}}MPX{{else}}Project XML{{end}}</span>
+        <span class="xs-tag">{{if eq .ExampleName "office-fit-out"}}Phases inside phases{{else if eq .ExampleName "viaduct"}}Cyrillic throughout{{else if eq .ExampleName "substation"}}Read from an .mpx{{else}}Not a building{{end}}</span>
+      </p>
+      <h1 data-rise="2">{{.ExampleLabel}}<span><span class="xs-dash"> - </span>a sample MS Project plan</span></h1>
+      <p class="lead" data-rise="3">{{.Form.Lead}}</p>
+    </div>
+    {{with .Form.Stats}}
+    <dl class="xs-glance" data-rise="3">
+      <div><dt>Tasks</dt><dd>{{.Tasks}}</dd></div>
+      <div><dt>Critical</dt><dd>{{.Critical}}</dd></div>
+      <div><dt>Milestones</dt><dd>{{.Milestones}}</dd></div>
+    </dl>
+    {{end}}
+  </div>
 </header>
 
 {{template "viewer" .}}
 
-<section class="sample centered">
-  <ul class="sample__facts">
-    <li><b>{{.Form.Stats.Tasks}}</b> tasks</li>
-    <li><b>{{.Form.Stats.Summaries}}</b> summaries</li>
-    <li><b>{{.Form.Stats.Milestones}}</b> milestones</li>
-    <li><b>{{.Form.Stats.Critical}}</b> on the critical path</li>
-    <li><b>{{.Form.Stats.Depth}}</b> levels of nesting</li>
-    <li><b>{{.Form.Stats.Relations}}</b> dependencies</li>
-    <li><b>{{.Form.Stats.Resources}}</b> resources over <b>{{.Form.Stats.Assignments}}</b> assignments</li>
-    <li><b>{{.Form.Stats.Exceptions}}</b> calendar exceptions</li>
-  </ul>
+<section class="sample-tour home xs xs-tour" aria-labelledby="tour-title">
+  <div class="xs-wide">
+    <div class="xs-tour__head" data-appear>
+      <p class="home-eyebrow">A short tour</p>
+      <h2 id="tour-title">Three things to notice in this plan</h2>
+      <p class="xs-tour__hint">Each button changes the live chart above.</p>
+    </div>
+    <ol class="xs-chapters">
+      {{$n := .ExampleName}}
+      {{range $i, $p := .Form.Story}}
+      <li class="xs-chapter" data-appear="card">
+        <span class="xs-chapter__n" aria-hidden="true"></span>
+        {{if eq $i 0}}
+          <h3>Phases and milestones</h3>
+          <p>{{$p}}</p>
+          <button type="button" class="xs-try" data-tour="filter:milestones">Show the milestones</button>
+        {{else if eq $i 1}}
+          {{if eq $n "viaduct"}}
+          <h3>Cyrillic, read correctly</h3>
+          <p>{{$p}}</p>
+          <button type="button" class="xs-try" data-tour="search:Опора">Search for «Опора»</button>
+          {{else}}
+          <h3>The critical path</h3>
+          <p>{{$p}}</p>
+          <button type="button" class="xs-try" data-tour="filter:critical">Show the critical path</button>
+          {{end}}
+        {{else}}
+          {{if eq $n "viaduct"}}
+          <h3>Length is not criticality</h3>
+          <p>{{$p}}</p>
+          <button type="button" class="xs-try" data-tour="filter:critical">Show the critical path</button>
+          {{else if eq $n "substation"}}
+          <h3>What an .mpx keeps</h3>
+          <p>{{$p}}</p>
+          <button type="button" class="xs-try" data-tour="scale:25">Zoom to weeks</button>
+          {{else}}
+          <h3>A calendar that moves</h3>
+          <p>{{$p}}</p>
+          <button type="button" class="xs-try" data-tour="scale:25">Zoom to weeks</button>
+          {{end}}
+        {{end}}
+      </li>
+      {{end}}
+    </ol>
+    <p class="xs-reset is-hidden" data-tour-reset><button type="button" class="xs-reset__btn">Reset the chart</button></p>
+  </div>
+</section>
 
-  {{range .Form.Story}}<p>{{.}}</p>
-  {{end}}
-  <p class="sample__more">
-    This one was read from <a href="{{.Form.Format.Path}}">{{.Form.Format.Label}}</a>.
-    There are <a href="/examples">more sample plans</a>, or you can
-    <a href="/">open a file of your own</a> - nothing is stored either way.
-  </p>
+<section class="home xs xs-passport" aria-labelledby="passport-title">
+  <div class="xs-wide">
+    <h2 id="passport-title" data-appear>What is inside the file</h2>
+    {{with .Form.Stats}}
+    <ul class="xs-facts">
+      <li data-appear="card"><span class="xs-fact__label">Tasks</span><b>{{.Tasks}}</b> tasks<span class="xs-fact__sub"><b>{{.Summaries}}</b> summaries</span></li>
+      <li data-appear="card"><span class="xs-fact__label">Critical path</span><b>{{.Critical}}</b> on the critical path<span class="xs-meter" aria-hidden="true"><i style="width: {{percent .Critical .Tasks}}%"></i></span><span class="xs-fact__sub">{{percent .Critical .Tasks}}% of all tasks</span></li>
+      <li data-appear="card"><span class="xs-fact__label">Milestones</span><b>{{.Milestones}}</b> milestones</li>
+      <li data-appear="card"><span class="xs-fact__label">Structure</span><b>{{.Depth}}</b> levels of nesting</li>
+      <li data-appear="card"><span class="xs-fact__label">Links</span><b>{{.Relations}}</b> dependencies</li>
+      <li data-appear="card"><span class="xs-fact__label">People</span><b>{{.Resources}}</b> resources over <b>{{.Assignments}}</b> assignments</li>
+      <li data-appear="card"><span class="xs-fact__label">Calendar</span><b>{{.Exceptions}}</b> calendar exceptions</li>
+    </ul>
+    {{end}}
+    <p class="xs-more" data-appear>
+      This one was read from <a href="{{.Form.Format.Path}}">{{.Form.Format.Label}}</a>.
+      There are <a href="/examples">more sample plans</a>, or you can
+      <a href="/">open a file of your own</a> - nothing is stored either way.
+    </p>
+  </div>
+</section>
+
+<section class="home xs xs-others" aria-labelledby="others-title">
+  <div class="xs-wide">
+    <div class="xs-others__head" data-appear>
+      <h2 id="others-title">More sample plans</h2>
+      <a class="arrow-link xs-link" href="/examples"><span class="arrow-link__label">All examples</span> <span aria-hidden="true">↗</span></a>
+    </div>
+    <ul class="xs-other">
+      {{if ne .ExampleName "office-fit-out"}}{{template "xs-other" "office-fit-out"}}{{end}}
+      {{if ne .ExampleName "viaduct"}}{{template "xs-other" "viaduct"}}{{end}}
+      {{if ne .ExampleName "substation"}}{{template "xs-other" "substation"}}{{end}}
+      {{if ne .ExampleName "wms-rollout"}}{{template "xs-other" "wms-rollout"}}{{end}}
+    </ul>
+  </div>
 </section>
 
 {{template "sitefooter" .}}
@@ -38,4 +140,5 @@
 <script src="/static/js/app.js?v={{.Version}}"></script>
 <script src="/static/js/wish.js?v={{.Version}}"></script>
 <script src="/static/js/compare.js?v={{.Version}}"></script>
+<script src="/static/js/example-page.js?v={{.Version}}-1"></script>
 {{end}}

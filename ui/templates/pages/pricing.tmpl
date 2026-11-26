@@ -1,79 +1,42 @@
 {{define "title"}}Pricing - View MPP{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/pricing.css?v={{.Version}}-6">
+{{end}}
+
 {{define "main"}}
-<main class="page page--text centered">
-{{template "crumbs" .}}
-  <header class="page__head">
-    <h1>Pricing</h1>
-  </header>
-
-
-  <p class="lead">
-    Opening a plan is free and always will be. What is paid for is the second party - the
-    colleague who opens your schedule <a href="/share-a-project-plan">through a link</a> without
-    installing anything.
-  </p>
-
-  <div class="plans__wrap">
-    <table class="plans">
-      <thead>
-        <tr>
-          <th></th>
-          <th>No account</th>
-          <th>Free account</th>
-          <th class="plans__best">Pro</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr class="plans__row-price">
-          <td>Price</td>
-          <td>Free</td>
-          <td>Free</td>
-          <td class="plans__best">
-            <strong>$6.99</strong> / month<br>
-            <strong>$59</strong> / year
-          </td>
-        </tr>
-        <tr>
-          <td>Open and read a plan</td>
-          <td class="plans__yes"><span class="sr-only">Yes</span></td>
-          <td class="plans__yes"><span class="sr-only">Yes</span></td>
-          <td class="plans__yes plans__best"><span class="sr-only">Yes</span></td>
-        </tr>
-        <tr>
-          <td>Export to Excel</td>
-          <td class="plans__yes"><span class="sr-only">Yes</span></td>
-          <td class="plans__yes"><span class="sr-only">Yes</span></td>
-          <td class="plans__yes plans__best"><span class="sr-only">Yes</span></td>
-        </tr>
-        <tr>
-          <td>Keep plans to come back to</td>
-          <td class="plans__none"><span class="sr-only">-</span></td>
-          <td>20 plans</td>
-          <td class="plans__best">Unlimited</td>
-        </tr>
-        <tr>
-          <td>Share a read-only link</td>
-          <td class="plans__none"><span class="sr-only">-</span></td>
-          <td>2 at a time</td>
-          <td class="plans__best">Unlimited</td>
-        </tr>
-        <tr>
-          <td>Put a password on a link</td>
-          <td class="plans__none"><span class="sr-only">-</span></td>
-          <td class="plans__none"><span class="sr-only">-</span></td>
-          <td class="plans__best plans__yes"><span class="sr-only">Yes</span></td>
-        </tr>
-        <tr>
-          <td>Upload size</td>
-          <td>10 MB</td>
-          <td>10 MB</td>
-          <td class="plans__best">50 MB</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
+<main class="home pricing-page">
+  <header class="pricing-hero">
+    <div class="home-topline pricing-topline" data-rise>{{template "crumbs" .}}<a href="/examples" class="arrow-link"><span class="arrow-link__label">Explore the examples</span> <span aria-hidden="true">↗</span></a></div>
+    <div class="home-stage">
+      <div class="pricing-intro">
+        <div>
+          <p class="home-eyebrow" data-rise="1">Pricing</p>
+          <h1 data-rise="2">Free to read.<br><span>More with Pro.</span></h1>
+        </div>
+        <p class="pricing-intro__copy" data-rise="3">Open a schedule without an account. Choose Pro for more saved plans, more sharing, and larger files.</p>
+      </div>
+      <div class="pricing-offers" aria-label="Free and Pro plans">
+        <article class="pricing-offer pricing-offer--free" aria-labelledby="free-title" data-rise="4" data-rise-visual>
+          <h2 id="free-title">ViewMPP</h2>
+          <p class="pricing-offer__description">For reading and occasional sharing.</p>
+          <div class="pricing-offer__price"><strong>Free</strong><span>Always.</span></div>
+          <div class="pricing-free-options">
+            <div><h3>No account needed</h3><p>Open a plan. Read the Gantt chart.<br>Export to Excel.</p></div>
+            <div><h3>More with a free account</h3><p>Keep up to 20 plans.<br>Share 2 read-only links at a time.</p></div>
+          </div>
+          <a class="pricing-open arrow-link" href="/"><span class="arrow-link__label">Open a file</span> <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="pricing-offer pricing-offer--pro" aria-labelledby="pro-title" data-rise="5" data-rise-visual>
+          <h2 id="pro-title">ViewMPP <span>Pro</span></h2>
+          <p class="pricing-offer__description">For plans you keep and share.</p>
+          <div class="pricing-offer__price"><strong>$6.99</strong><span>/ month</span></div>
+          <p class="pricing-annual">Or <strong>$59 / year</strong><span>Save $24.88 over 12 monthly payments.</span></p>
+          <ul class="pricing-inclusions">
+            <li>Unlimited saved plans and share links</li>
+            <li>Password-protected sharing</li>
+            <li>Files up to 50 MB</li>
+          </ul>
   {{if .Billing}}
     <div class="plans__buy">
       {{if .Pro}}
@@ -83,31 +46,89 @@
       {{end}}
     </div>
   {{end}}
+        </article>
+      </div>
+      <a class="pricing-details-link arrow-link" href="#plan-details" data-rise="6"><span class="arrow-link__label">Compare all features</span> <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
 
-  <p class="plans__note">
+  <section class="pricing-comparison" id="plan-details" aria-labelledby="comparison-title">
+  <div class="home-section-inner">
+    <div class="pricing-section-head" data-appear>
+      <h2 id="comparison-title">Every plan. Every detail.</h2>
+      <p>Reading and Excel export are free for everyone.</p>
+    </div>
+
+  <div class="plans__wrap" data-appear="card">
+    <table class="plans">
+      <caption class="sr-only">Compare features for No account, Free account and Pro</caption>
+      <thead>
+        <tr>
+          <th scope="col"><span class="pricing-table-label">Included features</span></th>
+          <th scope="col">No account</th>
+          <th scope="col">Free account</th>
+          <th scope="col" class="plans__best">Pro</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Open and read a plan</th>
+          <td class="plans__yes"><span class="sr-only">Yes</span></td>
+          <td class="plans__yes"><span class="sr-only">Yes</span></td>
+          <td class="plans__yes plans__best"><span class="sr-only">Yes</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Export to Excel</th>
+          <td class="plans__yes"><span class="sr-only">Yes</span></td>
+          <td class="plans__yes"><span class="sr-only">Yes</span></td>
+          <td class="plans__yes plans__best"><span class="sr-only">Yes</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Keep plans to come back to</th>
+          <td class="plans__none"><span class="sr-only">-</span></td>
+          <td>20 plans</td>
+          <td class="plans__best">Unlimited</td>
+        </tr>
+        <tr>
+          <th scope="row">Share a read-only link</th>
+          <td class="plans__none"><span class="sr-only">-</span></td>
+          <td>2 at a time</td>
+          <td class="plans__best">Unlimited</td>
+        </tr>
+        <tr>
+          <th scope="row">Put a password on a link</th>
+          <td class="plans__none"><span class="sr-only">-</span></td>
+          <td class="plans__none"><span class="sr-only">-</span></td>
+          <td class="plans__best plans__yes"><span class="sr-only">Yes</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Upload size</th>
+          <td>10 MB</td>
+          <td>10 MB</td>
+          <td class="plans__best">50 MB</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="plans__note" data-appear>
     Revoking a link is free on any plan - making a project private again kills its link for
     everyone, immediately. Sharing needs a confirmed email address on any plan. A link sent from an unproven mailbox is
     a reputation problem, so the address is checked once before the first link goes out.
   </p>
+  </div>
+  </section>
 
-  <section class="prose">
-    <h2>What the price pays for</h2>
-
-    <p>
-      Reading costs nothing and always will, and so does
-      <a href="/mpp-to-excel">the Excel export</a>. What Pro pays for is everything that outlives the
-      request: plans kept without a cap, links that stay open for the colleague you sent them to,
-      a password on those links, and files up to 50 MB instead of 10.
-    </p>
-
-    <p>
-      The yearly plan is the cheaper way in - $59 against $83.88 for twelve monthly charges, so
-      roughly two and a half months come off the bill.
-    </p>
-
-    <h2>Common questions</h2>
-
-    <dl class="faq">
+  <section class="pricing-reassurance">
+    <div class="home-section-inner pricing-reassurance__inner">
+      <h2 data-appear>The viewer stays free.</h2>
+      <p data-appear>Reading a plan and <a href="/mpp-to-excel">exporting it to Excel</a> cost nothing. Pro pays for what stays with you: saved plans without a cap, more <a href="/share-a-project-plan">share links</a>, passwords on those links, and larger files.</p>
+    </div>
+  </section>
+  <section class="pricing-faq" aria-labelledby="pricing-faq-title">
+    <div class="home-section-inner">
+      <div class="pricing-section-head" data-appear><h2 id="pricing-faq-title">A few things to know.</h2></div>
+    <dl class="faq" data-appear>
       <dt>Do I have to pay to read a file someone sent me?</dt>
       <dd>No, and you do not need an account either. <a href="/">Drop the file</a>, read the chart, download the spreadsheet if you want one. Nothing is stored and nothing is charged.</dd>
 
@@ -131,6 +152,7 @@
       <dt>Who handles the payment?</dt>
       <dd>Paddle.com, our reseller and merchant of record. Paddle takes the payment, adds sales tax or VAT where it applies and sends the receipt. Your card details go to Paddle and never reach us.</dd>
     </dl>
+    </div>
   </section>
 </main>
 

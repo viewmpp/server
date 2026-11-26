@@ -1,101 +1,313 @@
 {{define "title"}}3-week lookahead schedule from MS Project or P6 | View MPP{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-6">
+<link rel="stylesheet" href="/static/css/lookahead.css?v={{.Version}}-1">
+{{end}}
+
 {{define "main"}}
-<main class="landing centered" id="landing">
-{{template "crumbs" .}}
+<main class="landing home landing-page la" id="landing">
+  <header class="la-hero">
+    <div class="home-topline landing-topline" data-rise>{{template "crumbs" .}}<a href="/examples" class="arrow-link"><span class="arrow-link__label">Open a sample plan</span> <span aria-hidden="true">↗</span></a></div>
+    <div class="la-wide la-hero__grid">
+      <div class="la-hero__copy">
+        <p class="la-chip" data-rise="1"><code>3w</code>Counted from the data date</p>
+        <h1 data-rise="2">3-week lookahead schedule from MS Project or P6</h1>
+        <p class="lead" data-rise="3">
+          Drop the master schedule - an <code>.mpp</code> or a Primavera <code>.xer</code> - and see only
+          the work running in the next three weeks, counted from the file's data date. Switch to two or six
+          weeks, then take it to the site meeting as an Excel sheet. No P6, no Project, nothing to install.
+        </p>
 
-  <h1>3-week lookahead schedule from MS Project or P6</h1>
-  <p class="lead">
-    Drop the master schedule - an <code>.mpp</code> or a Primavera <code>.xer</code> - and see only
-    the work running in the next three weeks, counted from the file's data date. Switch to two or six
-    weeks, then take it to the site meeting as an Excel sheet. No P6, no Project, nothing to install.
-  </p>
+        <div class="drop home-drop la-drop" id="drop" data-rise="4" data-max-upload="{{.MaxUpload}}" data-lookahead="3" data-open-saved>
+          <p class="drop__hint">Drop a schedule here</p>
+          <p class="home-drop__sub">Drag the master schedule in, or pick one from disk.</p>
+          <label for="file" class="home-open">
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3m-4 4 4-4 4 4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+            Pick one from disk
+            <input type="file" id="file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" aria-label="Open a schedule file">
+          </label>
+          <ul class="drop__terms">
+            <li>.mpp .xml .mpx .mpd .xer</li>
+            <li>up to {{.MaxUploadLabel}}</li>
+            <li>no signup</li>
+          </ul>
+        </div>
 
-  <div class="drop" id="drop" data-max-upload="{{.MaxUpload}}" data-lookahead="3" data-open-saved>
-    <input type="file" id="file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" hidden>
-    <p class="drop__hint">Drop a schedule here or <label for="file" class="link">pick one from disk</label></p>
-    <p class="drop__promise">Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
-    <ul class="drop__terms">
-      <li>.mpp .xml .mpx .mpd .xer</li>
-      <li>up to {{.MaxUploadLabel}}</li>
-      <li>no signup</li>
-    </ul>
-  </div>
+        <p class="drop__error is-hidden" id="error" role="alert"></p>
+        <p class="home-privacy" data-rise="5"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6 3v5c0 4-6 7-6 7s-6-3-6-7V5l6-3Z"/><path d="m7 9 2 2 4-4"/></svg>Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
+        <p class="aside-link la-try" data-rise="6">
+          No schedule to hand? <a href="/example/office-fit-out?lookahead=3">See a 3-week lookahead of an example fit-out</a>
+        </p>
+      </div>
 
-  <p class="drop__error is-hidden" id="error"></p>
-
-  <p class="aside-link">
-    No schedule to hand? <a href="/example/office-fit-out?lookahead=3">See a 3-week lookahead of an example fit-out</a>
-  </p>
+      <figure class="la-master" data-rise="4" data-rise-visual data-la-master aria-hidden="true">
+        <div class="la-master__bar">
+          <span class="la-dots"><i></i><i></i><i></i></span>
+          <span class="la-master__title">Master schedule</span>
+          <span class="la-weeks" role="group">
+            <button type="button" data-weeks="2" aria-pressed="false" tabindex="-1">2 weeks</button>
+            <button type="button" data-weeks="3" aria-pressed="true" tabindex="-1">3 weeks</button>
+            <button type="button" data-weeks="6" aria-pressed="false" tabindex="-1">6 weeks</button>
+          </span>
+        </div>
+        <div class="la-master__body">
+          <div class="la-ruler"><span>9 Mar</span><span>23 Mar</span><span>6 Apr</span><span>20 Apr</span><span>4 May</span><span>18 May</span><span>1 Jun</span><span>15 Jun</span></div>
+          <ol class="la-rows">
+            <li class="is-phase is-done" style="--s: 0; --d: 30"><span>Design and approvals</span><i></i></li>
+            <li class="is-done" style="--s: 0; --d: 6"><span>Measured survey</span><i></i></li>
+            <li class="is-done" style="--s: 6; --d: 8"><span>Space plan sign-off</span><i></i></li>
+            <li style="--s: 10; --d: 26"><span>Landlord licence to alter</span><i></i></li>
+            <li class="is-ms" style="--s: 40; --d: 0"><span>Licence granted</span><i></i></li>
+            <li class="is-phase" style="--s: 18; --d: 42"><span>Strip out and first fix</span><i></i></li>
+            <li class="is-done" style="--s: 18; --d: 12"><span>Strip out</span><i></i></li>
+            <li class="is-late" style="--s: 26; --d: 4"><span>Asbestos re-inspection</span><i></i></li>
+            <li style="--s: 30; --d: 16"><span>Mechanical first fix</span><i></i></li>
+            <li style="--s: 35; --d: 14"><span>Electrical first fix</span><i></i></li>
+            <li style="--s: 38; --d: 18"><span>Partitions</span><i></i></li>
+            <li style="--s: 50; --d: 10"><span>Ceiling grid and tiles</span><i></i></li>
+            <li class="is-phase" style="--s: 56; --d: 44"><span>Finishes</span><i></i></li>
+            <li style="--s: 56; --d: 12"><span>Electrical second fix</span><i></i></li>
+            <li style="--s: 60; --d: 14"><span>Joinery install</span><i></i></li>
+            <li style="--s: 66; --d: 16"><span>Decoration</span><i></i></li>
+            <li style="--s: 76; --d: 10"><span>Carpet tiles and vinyl</span><i></i></li>
+            <li class="is-phase" style="--s: 4; --d: 76"><span>Long-lead items</span><i></i></li>
+            <li style="--s: 4; --d: 52"><span>Bespoke joinery ordered</span><i></i></li>
+            <li style="--s: 24; --d: 40"><span>AV equipment delivery</span><i></i></li>
+            <li class="is-ms" style="--s: 45; --d: 0"><span>Fire strategy approved</span><i></i></li>
+            <li style="--s: 44; --d: 30"><span>Furniture order</span><i></i></li>
+            <li style="--s: 70; --d: 24"><span>Lift car refurbishment</span><i></i></li>
+            <li style="--s: 84; --d: 12"><span>Commissioning</span><i></i></li>
+            <li style="--s: 90; --d: 14"><span>O and M manuals</span><i></i></li>
+            <li class="is-ms" style="--s: 104; --d: 0"><span>Practical completion</span><i></i></li>
+          </ol>
+          <div class="la-lens" style="--a: 32; --b: 53">
+            <span class="la-shade la-shade--l"></span>
+            <span class="la-shade la-shade--r"></span>
+            <span class="la-win"><b class="la-win__label" data-la-label>Next 3 weeks · 10 Apr - 30 Apr</b></span>
+            <span class="la-date"><b>data date</b></span>
+          </div>
+        </div>
+        <div class="la-master__foot">
+          <span><b data-la-count>11</b> tasks in the window</span>
+          <span class="la-foot__key"><i class="is-late"></i>overdue, left out<i class="is-done"></i>finished</span>
+        </div>
+      </figure>
+    </div>
+  </header>
 
   <section class="prose">
-    <h2>What a lookahead is for</h2>
-    <p>
-      A master schedule of several hundred or a few thousand activities is the right tool for the
-      planner and the wrong one for a foreman. On site the question is narrower: what is my crew
-      doing in the next two or three weeks, and what has to be ready before it can start. So the
-      lookahead gets cut out of the master schedule every week, usually by filtering and copying
-      rows into a spreadsheet by hand. Here the file does that itself.
-    </p>
+<div class="la-block la-for" role="region" aria-labelledby="for-title">
+  <div class="la-wide la-for__grid">
+    <div class="la-for__text" data-appear>
+      <p class="la-kicker">Week 15 · site meeting</p>
+      <h2 id="for-title">What a lookahead is for</h2>
+      <p>
+        A master schedule of several hundred or a few thousand activities is the right tool for the
+        planner and the wrong one for a foreman. On site the question is narrower: what is my crew
+        doing in the next two or three weeks, and what has to be ready before it can start. So the
+        lookahead gets cut out of the master schedule every week, usually by filtering and copying
+        rows into a spreadsheet by hand. Here the file does that itself.
+      </p>
+    </div>
+    <div class="la-cut" data-appear="card" aria-hidden="true">
+      <div class="la-cut__master">
+        <p class="la-cut__tag">Master schedule</p>
+        <div class="la-cut__lines"><span class="la-cut__band"></span></div>
+      </div>
+      <svg class="la-cut__arrow" viewBox="0 0 40 20"><path d="M2 10h34m-6-6 6 6-6 6"/></svg>
+      <div class="la-crew">
+        <p class="la-crew__head"><b>Drylining crew</b><span>next 3 weeks</span></p>
+        <ul>
+          <li><span class="la-crew__task">Partitions, east wing</span><span class="la-crew__when">16 Apr</span><span class="la-crew__need is-ok">needs Mechanical first fix</span></li>
+          <li><span class="la-crew__task">Partitions, west wing</span><span class="la-crew__when">22 Apr</span><span class="la-crew__need is-ok">needs Electrical first fix</span></li>
+          <li><span class="la-crew__task">Ceiling grid and tiles</span><span class="la-crew__when">28 Apr</span><span class="la-crew__need is-wait">needs Partitions</span></li>
+          <li><span class="la-crew__task">Bulkheads to reception</span><span class="la-crew__when">29 Apr</span><span class="la-crew__need is-wait">needs Joinery details</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <h2>Which tasks make it in</h2>
-    <ul>
-      <li>Every unfinished task that runs at any point in the window - already under way, starting inside it, or long enough to span it.</li>
-      <li>Milestones that fall inside the window.</li>
-      <li>The phases above those tasks, so each line still shows which part of the job it belongs to.</li>
-    </ul>
-    <p>
-      Finished tasks are left out, and so is work that should have finished before the window
-      opens: in a schedule that has not been updated for a while that would bury the lookahead.
-      The <strong>Overdue</strong> filter shows that work on its own.
-    </p>
+<div class="la-block la-rules" role="region" aria-labelledby="rules-title">
+  <div class="la-wide">
+    <div class="la-rules__head" data-appear>
+      <p class="la-kicker">In or out</p>
+      <h2 id="rules-title">Which tasks make it in</h2>
+    </div>
+    <div class="la-rules__grid" data-la-rules>
+      <div class="la-rules__text" data-appear>
+        <ul class="la-ins">
+          <li data-hl="under inside span" tabindex="0"><span class="la-mark is-in" aria-hidden="true"></span>Every unfinished task that runs at any point in the window - already under way, starting inside it, or long enough to span it.</li>
+          <li data-hl="ms" tabindex="0"><span class="la-mark is-in" aria-hidden="true"></span>Milestones that fall inside the window.</li>
+          <li data-hl="phase" tabindex="0"><span class="la-mark is-in" aria-hidden="true"></span>The phases above those tasks, so each line still shows which part of the job it belongs to.</li>
+        </ul>
+        <p class="la-outs" data-hl="done late after" tabindex="0">
+          <span class="la-mark is-out" aria-hidden="true"></span>Finished tasks are left out, and so is work that should have finished before the window
+          opens: in a schedule that has not been updated for a while that would bury the lookahead.
+          The <strong>Overdue</strong> filter shows that work on its own.
+        </p>
+      </div>
+      <div class="la-chart" data-appear="card" aria-hidden="true">
+        <div class="la-chart__scale"><span class="la-chart__win"><b>window</b></span></div>
+        <ul class="la-chart__rows">
+          <li data-k="phase" class="is-in is-phase" style="--s: 8; --e: 88"><span class="la-chart__name">Strip out and first fix</span><span class="la-chart__track"><i></i></span><em>phase above</em></li>
+          <li data-k="done" style="--s: 4; --e: 26"><span class="la-chart__name">Strip out</span><span class="la-chart__track"><i></i></span><em>finished</em></li>
+          <li data-k="late" class="is-late" style="--s: 12; --e: 30"><span class="la-chart__name">Asbestos re-inspection</span><span class="la-chart__track"><i></i></span><em>overdue</em></li>
+          <li data-k="under" class="is-in" style="--s: 22; --e: 52"><span class="la-chart__name">Mechanical first fix</span><span class="la-chart__track"><i></i></span><em>under way</em></li>
+          <li data-k="inside" class="is-in" style="--s: 46; --e: 62"><span class="la-chart__name">Partitions</span><span class="la-chart__track"><i></i></span><em>starts inside</em></li>
+          <li data-k="span" class="is-in" style="--s: 10; --e: 92"><span class="la-chart__name">Bespoke joinery ordered</span><span class="la-chart__track"><i></i></span><em>spans it</em></li>
+          <li data-k="ms" class="is-in is-ms" style="--s: 58; --e: 58"><span class="la-chart__name">Fire strategy approved</span><span class="la-chart__track"><i></i></span><em>milestone inside</em></li>
+          <li data-k="after" style="--s: 76; --e: 94"><span class="la-chart__name">Decoration</span><span class="la-chart__track"><i></i></span><em>after the window</em></li>
+        </ul>
+        <p class="la-chart__overdue"><span>Overdue</span> filter picks up the amber one</p>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <h2>Where the window starts</h2>
-    <p>
-      A lookahead is counted from the date the schedule was last updated to, not from the day you
-      happen to open it. If the file carries one, the window starts there: the data date of a P6
-      export, or the status date set in Microsoft Project. Without one it starts today. The filter
-      button shows the exact dates, for example <em>Next 3 weeks · 10 Apr - 30 Apr</em>, and the
-      chart scrolls to the start of the window.
-    </p>
+<div class="la-block la-start" role="region" aria-labelledby="start-title">
+  <div class="la-wide la-start__grid">
+    <div class="la-start__text" data-appear>
+      <p class="la-kicker">Not today, the data date</p>
+      <h2 id="start-title">Where the window starts</h2>
+      <p>
+        A lookahead is counted from the date the schedule was last updated to, not from the day you
+        happen to open it. If the file carries one, the window starts there: the data date of a P6
+        export, or the status date set in Microsoft Project. Without one it starts today. The filter
+        button shows the exact dates, for example <em>Next 3 weeks · 10 Apr - 30 Apr</em>, and the
+        chart scrolls to the start of the window.
+      </p>
+    </div>
+    <div class="la-cal" data-appear="card" aria-hidden="true">
+      <div class="la-cal__filter"><svg viewBox="0 0 20 20"><path d="M3 5h14M6 10h8m-5 5h2"/></svg>Next 3 weeks · 10 Apr - 30 Apr<span class="la-cal__caret"></span></div>
+      <div class="la-cal__grid">
+        <span class="la-cal__dow">Mon</span><span class="la-cal__dow">Tue</span><span class="la-cal__dow">Wed</span><span class="la-cal__dow">Thu</span><span class="la-cal__dow">Fri</span><span class="la-cal__dow">Sat</span><span class="la-cal__dow">Sun</span>
+        <span>6</span><span>7</span><span>8</span><span>9</span><span class="is-in is-first"><b>10</b><em>data date</em></span><span class="is-in is-we">11</span><span class="is-in is-we">12</span>
+        <span class="is-in">13</span><span class="is-in">14</span><span class="is-in">15</span><span class="is-in">16</span><span class="is-in is-today"><b>17</b><em>today</em></span><span class="is-in is-we">18</span><span class="is-in is-we">19</span>
+        <span class="is-in">20</span><span class="is-in">21</span><span class="is-in">22</span><span class="is-in">23</span><span class="is-in">24</span><span class="is-in is-we">25</span><span class="is-in is-we">26</span>
+        <span class="is-in">27</span><span class="is-in">28</span><span class="is-in">29</span><span class="is-in is-last">30</span><span>1</span><span class="is-we">2</span><span class="is-we">3</span>
+      </div>
+      <p class="la-cal__note"><i></i>The window opens on the date the plan was updated to, a week before the day it was opened.</p>
+    </div>
+  </div>
+</div>
 
-    <h2>Take it to the site meeting</h2>
-    <p>
-      With a lookahead on, <strong>Export to Excel</strong> becomes <strong>Export 3-week
-      lookahead</strong> and the workbook holds only the window:
-    </p>
-    <ul>
-      <li><strong>Lookahead</strong> - the tasks in the order of the schedule, with their phases, dates, durations, progress, resources and predecessors. The ID column is the row number from the full plan, so a line in the sheet can be found in Project or P6 straight away.</li>
-      <li><strong>By resource</strong> - the same tasks listed under each assigned resource, with tasks that have nobody assigned at the end. A subcontractor set up as a resource gets their own block to hand over.</li>
-    </ul>
-    <p>
-      Grouping follows resources assigned in the schedule. Primavera activity codes, which some
-      planners use for the subcontractor instead, are not read yet.
-    </p>
+<div class="la-block la-take" role="region" aria-labelledby="take-title">
+  <div class="la-wide la-take__grid">
+    <div class="la-take__text" data-appear>
+      <p class="la-kicker">Two sheets</p>
+      <h2 id="take-title">Take it to the site meeting</h2>
+      <p>
+        With a lookahead on, <strong>Export to Excel</strong> becomes <strong>Export 3-week
+        lookahead</strong> and the workbook holds only the window:
+      </p>
+      <ul class="la-sheetlist">
+        <li><strong>Lookahead</strong> - the tasks in the order of the schedule, with their phases, dates, durations, progress, resources and predecessors. The ID column is the row number from the full plan, so a line in the sheet can be found in Project or P6 straight away.</li>
+        <li><strong>By resource</strong> - the same tasks listed under each assigned resource, with tasks that have nobody assigned at the end. A subcontractor set up as a resource gets their own block to hand over.</li>
+      </ul>
+      <p class="la-callout">
+        Grouping follows resources assigned in the schedule. Primavera activity codes, which some
+        planners use for the subcontractor instead, are not read yet.
+      </p>
+    </div>
+    <div class="la-book" data-appear="card" data-la-book>
+      <div class="la-book__bar" aria-hidden="true">
+        <span class="la-book__btn"><s>Export to Excel</s><b>Export 3-week lookahead</b></span>
+        <span class="la-book__file">Level 6 fit-out - 3-week lookahead.xlsx</span>
+      </div>
+      <div class="la-book__sheet" id="sheet-look" role="tabpanel" aria-labelledby="tab-look" tabindex="0">
+        <table>
+          <thead><tr><th>ID</th><th>Task</th><th>Start</th><th>Finish</th><th>Duration</th><th>Complete</th><th>Resources</th><th>Predecessors</th></tr></thead>
+          <tbody>
+            <tr class="is-phase"><td>1</td><td>Design and approvals</td><td>9 Mar</td><td>24 Apr</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>4</td><td>Landlord licence to alter</td><td>19 Mar</td><td>14 Apr</td><td>19 days</td><td>80%</td><td>Client team</td><td>3</td></tr>
+            <tr class="is-phase"><td>6</td><td>Strip out and first fix</td><td>27 Mar</td><td>8 May</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>9</td><td>Mechanical first fix</td><td>8 Apr</td><td>24 Apr</td><td>13 days</td><td>20%</td><td>M&amp;E contractor</td><td>7</td></tr>
+            <tr><td>10</td><td>Electrical first fix</td><td>13 Apr</td><td>27 Apr</td><td>11 days</td><td>0%</td><td>M&amp;E contractor</td><td>7</td></tr>
+            <tr><td>11</td><td>Partitions</td><td>16 Apr</td><td>4 May</td><td>13 days</td><td>0%</td><td>Drylining Ltd</td><td>9</td></tr>
+            <tr><td>12</td><td>Ceiling grid and tiles</td><td>28 Apr</td><td>8 May</td><td>9 days</td><td>0%</td><td>Drylining Ltd</td><td>11</td></tr>
+            <tr class="is-phase"><td>18</td><td>Long-lead items</td><td>13 Mar</td><td>28 May</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>19</td><td>Bespoke joinery ordered</td><td>13 Mar</td><td>4 May</td><td>37 days</td><td>60%</td><td></td><td>3</td></tr>
+            <tr><td>21</td><td>Fire strategy approved</td><td>24 Apr</td><td>24 Apr</td><td>0 days</td><td>0%</td><td>Fire engineer</td><td>4</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="la-book__sheet" id="sheet-res" role="tabpanel" aria-labelledby="tab-res" tabindex="0" hidden>
+        <table>
+          <thead><tr><th>Resource</th><th>ID</th><th>Task</th><th>Phase</th><th>Start</th><th>Finish</th><th>Complete</th></tr></thead>
+          <tbody>
+            <tr class="is-first"><td>Drylining Ltd</td><td>11</td><td>Partitions</td><td>Strip out and first fix</td><td>16 Apr</td><td>4 May</td><td>0%</td></tr>
+            <tr><td>Drylining Ltd</td><td>12</td><td>Ceiling grid and tiles</td><td>Strip out and first fix</td><td>28 Apr</td><td>8 May</td><td>0%</td></tr>
+            <tr class="is-first"><td>M&amp;E contractor</td><td>9</td><td>Mechanical first fix</td><td>Strip out and first fix</td><td>8 Apr</td><td>24 Apr</td><td>20%</td></tr>
+            <tr><td>M&amp;E contractor</td><td>10</td><td>Electrical first fix</td><td>Strip out and first fix</td><td>13 Apr</td><td>27 Apr</td><td>0%</td></tr>
+            <tr class="is-first"><td>Client team</td><td>4</td><td>Landlord licence to alter</td><td>Design and approvals</td><td>19 Mar</td><td>14 Apr</td><td>80%</td></tr>
+            <tr class="is-first"><td>Fire engineer</td><td>21</td><td>Fire strategy approved</td><td>Long-lead items</td><td>24 Apr</td><td>24 Apr</td><td>0%</td></tr>
+            <tr class="is-first is-none"><td>No resource</td><td>19</td><td>Bespoke joinery ordered</td><td>Long-lead items</td><td>13 Mar</td><td>4 May</td><td>60%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="la-book__tabs" role="tablist" aria-label="Workbook sheets">
+        <button type="button" role="tab" id="tab-look" aria-controls="sheet-look" aria-selected="true">Lookahead</button>
+        <button type="button" role="tab" id="tab-res" aria-controls="sheet-res" aria-selected="false" tabindex="-1">By resource</button>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <h2>Without Primavera P6 or Microsoft Project</h2>
-    <p>
-      In P6 a lookahead is a filter and a layout someone has to build and keep; in Project it is a
-      filter on the status date. Both need the program. Here the file opens in a browser on any
-      computer, Mac included. And when you share the plan by link, whoever opens it can switch the
-      lookahead on for themselves, so the foreman reads the current three weeks rather than last
-      week's printout.
-    </p>
+<div class="la-block la-free" role="region" aria-labelledby="free-title">
+  <div class="la-wide la-free__grid">
+    <div class="la-free__text" data-appear>
+      <h2 id="free-title">Without Primavera P6 or Microsoft Project</h2>
+      <p>
+        In P6 a lookahead is a filter and a layout someone has to build and keep; in Project it is a
+        filter on the status date. Both need the program. Here the file opens in a browser on any
+        computer, Mac included. And when you share the plan by link, whoever opens it can switch the
+        lookahead on for themselves, so the foreman reads the current three weeks rather than last
+        week's printout.
+      </p>
+    </div>
+    <div class="la-versus" data-appear="card" aria-hidden="true">
+      <div class="la-paper">
+        <span class="la-paper__stamp">last week</span>
+        <p class="la-paper__head">Lookahead · 3 Apr - 23 Apr</p>
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="la-link">
+        <p class="la-link__url"><span class="la-link__lock"></span>viewmpp.com/p/…?lookahead=3</p>
+        <p class="la-link__now"><span class="la-live"></span>Next 3 weeks · 10 Apr - 30 Apr</p>
+        <span class="la-link__bars"><i style="--s: 6; --w: 40"></i><i style="--s: 20; --w: 46"></i><i style="--s: 30; --w: 52"></i><i style="--s: 52; --w: 34"></i></span>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <h2>Common questions</h2>
-    <dl class="faq">
-      <dt>Two, three or six weeks?</dt>
-      <dd>Three is the usual site rhythm: refreshed every week, so there is always one week of overlap. Two weeks suits a fast-moving fit-out, six weeks a long-lead procurement review. All three are in the <strong>Filter</strong> menu.</dd>
-
-      <dt>Can I start the window on another date?</dt>
-      <dd>Not from the page yet. Set the status date in Project, or reschedule in P6 to the data date you want, and the window follows the file.</dd>
-
-      <dt>Does it change my schedule?</dt>
-      <dd>No. Nothing is recalculated and nothing is written back: the dates come from the file exactly as Project or P6 saved them, and the file itself is never stored.</dd>
-
-      <dt>Is it free?</dt>
-      <dd>Yes - the lookahead and its Excel export cost nothing and need no account.</dd>
-    </dl>
+<div class="la-block la-faq" role="region" aria-labelledby="faq-title">
+  <div class="la-wide">
+    <div class="la-agenda" data-appear="card">
+      <div class="la-agenda__head">
+        <h2 id="faq-title">Common questions</h2>
+        <p class="la-agenda__meta" aria-hidden="true">Agenda · 4 items</p>
+      </div>
+      <details class="la-item">
+        <summary><span class="la-item__n" aria-hidden="true">01</span>Two, three or six weeks?<span class="la-item__t" aria-hidden="true"></span></summary>
+        <p>Three is the usual site rhythm: refreshed every week, so there is always one week of overlap. Two weeks suits a fast-moving fit-out, six weeks a long-lead procurement review. All three are in the <strong>Filter</strong> menu.</p>
+      </details>
+      <details class="la-item">
+        <summary><span class="la-item__n" aria-hidden="true">02</span>Can I start the window on another date?<span class="la-item__t" aria-hidden="true"></span></summary>
+        <p>Not from the page yet. Set the status date in Project, or reschedule in P6 to the data date you want, and the window follows the file.</p>
+      </details>
+      <details class="la-item">
+        <summary><span class="la-item__n" aria-hidden="true">03</span>Does it change my schedule?<span class="la-item__t" aria-hidden="true"></span></summary>
+        <p>No. Nothing is recalculated and nothing is written back: the dates come from the file exactly as Project or P6 saved them, and the file itself is never stored.</p>
+      </details>
+      <details class="la-item">
+        <summary><span class="la-item__n" aria-hidden="true">04</span>Is it free?<span class="la-item__t" aria-hidden="true"></span></summary>
+        <p>Yes - the lookahead and its Excel export cost nothing and need no account.</p>
+      </details>
+    </div>
+  </div>
+</div>
   </section>
 </main>
 
@@ -110,4 +322,5 @@
 <script src="/static/js/wish.js?v={{.Version}}"></script>
 <script src="/static/js/compare.js?v={{.Version}}"></script>
 <script src="/static/js/save.js?v={{.Version}}"></script>
+<script src="/static/js/lookahead.js?v={{.Version}}-1"></script>
 {{end}}

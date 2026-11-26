@@ -23,6 +23,11 @@ func (h *Handler) VerifyPage(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) writeVerify(w http.ResponseWriter, r *http.Request, status int, form VerifyForm) {
+	if form.Email == "" {
+		if u := GetUserContext(r); !u.IsAnonymous() {
+			form.Email = u.Email
+		}
+	}
 	htmlutil.WriteHTML(w, r, status, h.templates.Verify, NewPage(r, form), h.logger)
 }
 

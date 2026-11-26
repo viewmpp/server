@@ -1,29 +1,83 @@
 {{define "title"}}Open an .mpp file without Microsoft Project | View MPP{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-6">
+<link rel="stylesheet" href="/static/css/decode.css?v={{.Version}}-3">
+{{end}}
+
 {{define "main"}}
-<main class="landing centered" id="landing">
-{{template "crumbs" .}}
+<main class="landing home landing-page wp" id="landing">
+  <header class="wp-hero">
+    <div class="home-topline landing-topline" data-rise>{{template "crumbs" .}}<a href="/examples" class="arrow-link"><span class="arrow-link__label">Open a sample plan</span> <span aria-hidden="true">↗</span></a></div>
+    <div class="wp-wide wp-hero__grid">
+      <div class="wp-hero__copy">
+        <p class="wp-chip" data-rise="1"><code>D0 CF 11 E0</code>No Microsoft Project needed</p>
+        <h1 data-rise="2">Open an .mpp file without Microsoft&nbsp;Project</h1>
+        <p class="lead" data-rise="3">You were sent a schedule, you do not have Microsoft Project, and you need to read the thing now. Drop the file below and the plan appears - no install, no licence, no signup.</p>
 
-  <h1>Open an .mpp file without Microsoft Project</h1>
-  <p class="lead">You were sent a schedule, you do not have Microsoft Project, and you need to read the thing now. Drop the file below and the plan appears - no install, no licence, no signup.</p>
+        <div class="drop home-drop wp-drop" id="drop" data-rise="4" data-rise-visual data-max-upload="{{.MaxUpload}}" data-open-saved>
+          <p class="drop__hint">Drop your .mpp file here</p>
+          <p class="home-drop__sub">Drag it here, or choose it from your computer.</p>
+          <label for="file" class="home-open">
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3m-4 4 4-4 4 4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+            Open a file
+            <input type="file" id="file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" aria-label="Open a project file">
+          </label>
+          <ul class="drop__terms">
+            <li>.mpp .xml .mpx .mpd .xer</li>
+            <li>up to {{.MaxUploadLabel}}</li>
+          </ul>
+        </div>
 
-  <div class="drop" id="drop" data-max-upload="{{.MaxUpload}}" data-open-saved>
-    <input type="file" id="file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" hidden>
-    <p class="drop__hint">Drop a file here or <label for="file" class="link">pick one from disk</label></p>
-    <p class="drop__promise">Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
-    <ul class="drop__terms">
-      <li>.mpp .xml .mpx .mpd .xer</li>
-      <li>up to {{.MaxUploadLabel}}</li>
-      <li>no signup</li>
-    </ul>
-  </div>
+        <p class="drop__error is-hidden" id="error" role="alert"></p>
+        <p class="home-privacy" data-rise="5"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6 3v5c0 4-6 7-6 7s-6-3-6-7V5l6-3Z"/><path d="m7 9 2 2 4-4"/></svg>Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
+        <p class="landing-related wp-related" data-rise="6">Two versions of the plan? <a href="/schedule-comparison">See what changed</a><span aria-hidden="true">·</span>Only the next three weeks? <a href="/lookahead-schedule">Cut a lookahead</a></p>
+      </div>
 
-  <p class="drop__error is-hidden" id="error"></p>
-
-  <p class="aside-link">
-    Got two versions of the plan? <a href="/schedule-comparison">See what changed between them</a>
-    <br>Need only the next three weeks? <a href="/lookahead-schedule">Cut a 3-week lookahead</a>
-  </p>
+      <figure class="wp-compare" data-wp-compare data-rise="4" data-rise-visual>
+        <div class="wp-compare__bar" aria-hidden="true">
+          <span class="wp-compare__dots"><i></i><i></i><i></i></span>
+          <span class="wp-compare__name">fit-out.mpp</span>
+          <span class="wp-compare__modes"><span class="is-raw">Text editor</span><span class="is-plan">View MPP</span></span>
+        </div>
+        <div class="wp-compare__stage">
+          <a class="wp-compare__plan" href="/example/office-fit-out" tabindex="-1" aria-hidden="true">
+            <img class="wp-shot wp-shot--light" src="/static/images/showcase-office-fit-out-light.webp?v={{.Version}}" width="2148" height="1052" alt="" decoding="async">
+            <img class="wp-shot wp-shot--dark" src="/static/images/showcase-office-fit-out-dark.webp?v={{.Version}}" width="2148" height="1052" alt="" decoding="async">
+          </a>
+          <div class="wp-hex" aria-hidden="true">
+<span class="wp-hex__row"><i>00000000</i><span><b>d0</b> <b>cf</b> <b>11</b> <b>e0</b> <b>a1</b> <b>b1</b> <b>1a</b> <b>e1</b> 00 00 00 00 00 00 00 00</span><code>................</code></span>
+<span class="wp-hex__row"><i>00000010</i><span>00 00 00 00 00 00 00 00 3e 00 03 00 fe ff 09 00</span><code>........&gt;.......</code></span>
+<span class="wp-hex__row"><i>00000020</i><span>06 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00</span><code>................</code></span>
+<span class="wp-hex__row"><i>00000030</i><span>81 00 00 00 82 00 00 00 83 00 <em>50</em> 00 <em>72</em> 00 <em>65</em> 00</span><code>..........<em>P</em>.<em>r</em>.<em>e</em>.</code></span>
+<span class="wp-hex__row"><i>00000040</i><span><em>2d</em> 00 <em>63</em> 00 <em>6f</em> 00 <em>6e</em> 00 <em>73</em> 00 <em>74</em> 00 <em>72</em> 00 <em>75</em> 00</span><code><em>-</em>.<em>c</em>.<em>o</em>.<em>n</em>.<em>s</em>.<em>t</em>.<em>r</em>.<em>u</em>.</code></span>
+<span class="wp-hex__row"><i>00000050</i><span><em>63</em> 00 <em>74</em> 00 <em>69</em> 00 <em>6f</em> 00 <em>6e</em> 00 00 00 93 00 00 00</span><code><em>c</em>.<em>t</em>.<em>i</em>.<em>o</em>.<em>n</em>.......</code></span>
+<span class="wp-hex__row"><i>00000060</i><span><em>41</em> 00 <em>67</em> 00 <em>72</em> 00 <em>65</em> 00 <em>65</em> 00 <em>6d</em> 00 <em>65</em> 00 <em>6e</em> 00</span><code><em>A</em>.<em>g</em>.<em>r</em>.<em>e</em>.<em>e</em>.<em>m</em>.<em>e</em>.<em>n</em>.</code></span>
+<span class="wp-hex__row"><i>00000070</i><span><em>74</em> 00 <em>20</em> 00 <em>66</em> 00 <em>6f</em> 00 <em>72</em> 00 <em>20</em> 00 <em>6c</em> 00 <em>65</em> 00</span><code><em>t</em>.<em> </em>.<em>f</em>.<em>o</em>.<em>r</em>.<em> </em>.<em>l</em>.<em>e</em>.</code></span>
+<span class="wp-hex__row"><i>00000080</i><span><em>61</em> 00 <em>73</em> 00 <em>65</em> 00 <em>20</em> 00 <em>73</em> 00 <em>69</em> 00 <em>67</em> 00 <em>6e</em> 00</span><code><em>a</em>.<em>s</em>.<em>e</em>.<em> </em>.<em>s</em>.<em>i</em>.<em>g</em>.<em>n</em>.</code></span>
+<span class="wp-hex__row"><i>00000090</i><span><em>65</em> 00 <em>64</em> 00 9d 00 00 00 9e 00 00 00 9f 00 00 00</span><code><em>e</em>.<em>d</em>.............</code></span>
+<span class="wp-hex__row"><i>000000a0</i><span><em>52</em> 00 <em>75</em> 00 <em>74</em> 00 <em>68</em> 00 <em>20</em> 00 <em>45</em> 00 <em>6e</em> 00 <em>77</em> 00</span><code><em>R</em>.<em>u</em>.<em>t</em>.<em>h</em>.<em> </em>.<em>E</em>.<em>n</em>.<em>w</em>.</code></span>
+<span class="wp-hex__row"><i>000000b0</i><span><em>72</em> 00 <em>69</em> 00 <em>67</em> 00 <em>68</em> 00 <em>74</em> 00 b8 00 00 00 c5 00</span><code><em>r</em>.<em>i</em>.<em>g</em>.<em>h</em>.<em>t</em>.......</code></span>
+<span class="wp-hex__row"><i>000000c0</i><span>00 00 <em>4d</em> 00 <em>65</em> 00 <em>61</em> 00 <em>73</em> 00 <em>75</em> 00 <em>72</em> 00 <em>65</em> 00</span><code>..<em>M</em>.<em>e</em>.<em>a</em>.<em>s</em>.<em>u</em>.<em>r</em>.<em>e</em>.</code></span>
+<span class="wp-hex__row"><i>000000d0</i><span><em>64</em> 00 <em>20</em> 00 <em>73</em> 00 <em>75</em> 00 <em>72</em> 00 <em>76</em> 00 <em>65</em> 00 <em>79</em> 00</span><code><em>d</em>.<em> </em>.<em>s</em>.<em>u</em>.<em>r</em>.<em>v</em>.<em>e</em>.<em>y</em>.</code></span>
+<span class="wp-hex__row"><i>000000e0</i><span><em>20</em> 00 <em>6f</em> 00 <em>66</em> 00 <em>20</em> 00 <em>65</em> 00 <em>78</em> 00 <em>69</em> 00 <em>73</em> 00</span><code><em> </em>.<em>o</em>.<em>f</em>.<em> </em>.<em>e</em>.<em>x</em>.<em>i</em>.<em>s</em>.</code></span>
+<span class="wp-hex__row"><i>000000f0</i><span><em>74</em> 00 <em>69</em> 00 <em>6e</em> 00 <em>67</em> 00 <em>20</em> 00 <em>66</em> 00 <em>6c</em> 00 <em>6f</em> 00</span><code><em>t</em>.<em>i</em>.<em>n</em>.<em>g</em>.<em> </em>.<em>f</em>.<em>l</em>.<em>o</em>.</code></span>
+<span class="wp-hex__row"><i>00000100</i><span><em>6f</em> 00 <em>72</em> 00 c0 00 00 00 c1 00 00 00 c2 00 00 00</span><code><em>o</em>.<em>r</em>.............</code></span>
+<span class="wp-hex__row"><i>00000110</i><span>c3 00 <em>42</em> 00 <em>61</em> 00 <em>6e</em> 00 <em>6b</em> 00 <em>20</em> 00 <em>68</em> 00 <em>6f</em> 00</span><code>..<em>B</em>.<em>a</em>.<em>n</em>.<em>k</em>.<em> </em>.<em>h</em>.<em>o</em>.</code></span>
+<span class="wp-hex__row"><i>00000120</i><span><em>6c</em> 00 <em>69</em> 00 <em>64</em> 00 <em>61</em> 00 <em>79</em> 00 00 00 1f 01 00 00</span><code><em>l</em>.<em>i</em>.<em>d</em>.<em>a</em>.<em>y</em>.......</code></span>
+<span class="wp-hex__row"><i>00000130</i><span><em>4c</em> 00 <em>61</em> 00 <em>6e</em> 00 <em>64</em> 00 <em>6c</em> 00 <em>6f</em> 00 <em>72</em> 00 <em>64</em> 00</span><code><em>L</em>.<em>a</em>.<em>n</em>.<em>d</em>.<em>l</em>.<em>o</em>.<em>r</em>.<em>d</em>.</code></span>
+<span class="wp-hex__row"><i>00000140</i><span><em>20</em> 00 <em>63</em> 00 <em>6f</em> 00 <em>6e</em> 00 <em>73</em> 00 <em>65</em> 00 <em>6e</em> 00 <em>74</em> 00</span><code><em> </em>.<em>c</em>.<em>o</em>.<em>n</em>.<em>s</em>.<em>e</em>.<em>n</em>.<em>t</em>.</code></span>
+<span class="wp-hex__row"><i>00000150</i><span><em>20</em> 00 <em>70</em> 00 <em>61</em> 00 <em>63</em> 00 <em>6b</em> 00 19 01 00 00 e4 00</span><code><em> </em>.<em>p</em>.<em>a</em>.<em>c</em>.<em>k</em>.......</code></span>
+<span class="wp-hex__row"><i>00000160</i><span>00 00 e5 00 <em>50</em> 00 <em>72</em> 00 <em>69</em> 00 <em>79</em> 00 <em>61</em> 00 <em>20</em> 00</span><code>....<em>P</em>.<em>r</em>.<em>i</em>.<em>y</em>.<em>a</em>.<em> </em>.</code></span>
+<span class="wp-hex__row"><i>00000170</i><span><em>52</em> 00 <em>61</em> 00 <em>6d</em> 00 <em>61</em> 00 <em>6e</em> 00 00 00 f5 00 00 00</span><code><em>R</em>.<em>a</em>.<em>m</em>.<em>a</em>.<em>n</em>.......</code></span>
+          </div>
+          <span class="wp-compare__line" aria-hidden="true"><i><svg viewBox="0 0 20 20"><path d="m7 6-4 4 4 4M13 6l4 4-4 4"/></svg></i></span>
+          <input class="wp-compare__range" type="range" min="0" max="100" value="62" data-wp-range aria-label="Slide between the raw bytes of the file and the chart drawn from them">
+        </div>
+        <figcaption class="wp-compare__cap">Drag the line. Left: the plan as View MPP draws it. Right: the same kind of file in a text editor.</figcaption>
+      </figure>
+    </div>
+  </header>
 
   <section class="prose">
 <p class="prose__answer">
@@ -33,140 +87,232 @@
   file you were sent is read, never altered, and never written to disk.
 </p>
 
-<h2>What is actually inside an .mpp file</h2>
+<div class="wp-block wp-anatomy" role="region" aria-labelledby="inside-title">
+  <div class="wp-wide wp-anatomy__grid">
+    <div class="wp-anatomy__text" data-appear>
+      <p class="wp-kicker">0x00 · Inside the file</p>
+      <h2 id="inside-title">What is actually inside an .mpp file</h2>
+      <p>
+        An <code>.mpp</code> file is a binary document. Not text, not a zip archive, not a database you
+        can point something at - a structured binary container that Microsoft Project writes for its
+        own use, holding tasks, calendars, resources, links between tasks and a great deal of internal
+        bookkeeping that only means anything to the program that wrote it.
+      </p>
+      <p>
+        It is also not one format but several. The layout changed across product generations, and a
+        file saved by Project 2003 is put together differently from one saved by Project 2021. Anything
+        claiming to read <code>.mpp</code> files has to understand all of them, which is most of the
+        reason there are so few tools that do.
+      </p>
+      <p>
+        One consequence is worth knowing, because it explains a lot of frustration: the format is
+        readable but not writable. There is no library anywhere that can produce a
+        valid <code>.mpp</code> file. Only Microsoft Project writes them. So every tool you find will
+        read the file and hand you something else - a chart, a spreadsheet, a PDF - and none of them
+        will offer to save your changes back.
+      </p>
+    </div>
+    <div class="wp-anatomy__art" data-appear="card">
+      <div class="wp-sig">
+        <p class="wp-sig__label">The first eight bytes</p>
+        <p class="wp-sig__bytes" aria-label="D0 CF 11 E0 A1 B1 1A E1"><span>D0</span><span>CF</span><span>11</span><span>E0</span><span>A1</span><span>B1</span><span>1A</span><span>E1</span></p>
+        <p class="wp-sig__note">The signature of a Microsoft compound document. Every <code>.mpp</code> starts with it.</p>
+      </div>
+      <div class="wp-tree" aria-label="Storages and streams found in a real .mpp file">
+        <p class="wp-tree__root">Root Entry</p>
+        <ul>
+          <li><code>TBkndTask</code><span>tasks</span>
+            <ul><li><code>FixedMeta</code></li><li><code>FixedData</code></li><li><code>VarMeta</code></li><li><code>Var2Data</code></li></ul>
+          </li>
+          <li><code>TBkndRsc</code><span>resources</span></li>
+          <li><code>TBkndAssn</code><span>assignments</span></li>
+          <li><code>TBkndCal</code><span>calendars</span></li>
+          <li><code>TBkndCons</code><span>links between tasks</span></li>
+          <li><code>Props</code><span>project properties</span></li>
+        </ul>
+      </div>
+      <div class="wp-rw" aria-hidden="true">
+        <span class="wp-rw__ok"><svg viewBox="0 0 20 20"><path d="m5 10 3.5 3.5L15 7"/></svg>Read</span>
+        <span class="wp-rw__no"><svg viewBox="0 0 20 20"><path d="m6 6 8 8M14 6l-8 8"/></svg>Write</span>
+        <small>Only Microsoft Project writes this format</small>
+      </div>
+    </div>
+  </div>
+</div>
 
-<p>
-  An <code>.mpp</code> file is a binary document. Not text, not a zip archive, not a database you
-  can point something at - a structured binary container that Microsoft Project writes for its
-  own use, holding tasks, calendars, resources, links between tasks and a great deal of internal
-  bookkeeping that only means anything to the program that wrote it.
-</p>
+<div class="wp-block wp-garbage" role="region" aria-labelledby="garbage-title">
+  <div class="wp-wide wp-garbage__grid">
+    <div class="wp-garbage__text" data-appear>
+      <p class="wp-kicker">0x01 · The text editor</p>
+      <h2 id="garbage-title">Why a text editor shows garbage</h2>
+      <p>
+        Almost everyone tries this first, and it is a sensible thing to try. Opening the file in
+        Notepad or VS Code produces a wall of unreadable characters with occasional recognisable
+        fragments - a task name, a resource, the name of the person who saved it. Those fragments are
+        real, which is what makes it tempting to keep digging.
+      </p>
+      <p>
+        It never pays off. What you are seeing is text stored inside binary records, stripped of the
+        structure that gives it meaning. The editor has no idea which string is a task name and which
+        is a leftover, no idea that task 47 comes after task 12, and no access to the dates at all -
+        those are numbers, not text, and they do not survive the trip through a text editor even to be
+        looked at.
+      </p>
+      <p>
+        Renaming the file changes nothing. <code>.xlsx</code> and <code>.docx</code> really are zip
+        archives you can unpack, so the instinct is well earned - but <code>.mpp</code> is not one of
+        them, and renaming it to <code>.zip</code> or <code>.xml</code> just produces an archive that
+        will not open.
+      </p>
+    </div>
+    <div class="wp-rename" data-wp-rename data-appear="card">
+      <p class="wp-rename__title">Try renaming it</p>
+      <p class="wp-rename__file"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 2.5H5.5A1.5 1.5 0 0 0 4 4v12a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 16 16V7.5L11 2.5Z"/><path d="M11 2.5V7a.5.5 0 0 0 .5.5H16"/></svg>plan<span data-wp-ext>.mpp</span></p>
+      <div class="wp-rename__opts" role="group" aria-label="Rename the file to">
+        <button type="button" data-ext=".txt" aria-pressed="false">.txt</button>
+        <button type="button" data-ext=".zip" aria-pressed="false">.zip</button>
+        <button type="button" data-ext=".xml" aria-pressed="false">.xml</button>
+      </div>
+      <div class="wp-rename__out" aria-live="polite">
+        <div class="wp-out is-shown" data-out="">
+          <p class="wp-out__screen">Choose an extension above.</p>
+          <p class="wp-out__note">The bytes inside stay exactly the same whatever the name says.</p>
+        </div>
+        <div class="wp-out" data-out=".txt">
+          <p class="wp-out__screen">ÐÏà¡±á····P·r·e·-·c·o·n·s·t·r·u·c·t·i·o·n··ÿÿ··¤·R·u·t·h· ·E·n·w·r·i·g·h·t··</p>
+          <p class="wp-out__note">Fragments of task names floating in unreadable data. The dates are numbers, so they never show up.</p>
+        </div>
+        <div class="wp-out" data-out=".zip">
+          <p class="wp-out__screen wp-out__screen--err">The archive is either in an unknown format or damaged.</p>
+          <p class="wp-out__note">An <code>.mpp</code> is not a zip archive, unlike <code>.xlsx</code> and <code>.docx</code>.</p>
+        </div>
+        <div class="wp-out" data-out=".xml">
+          <p class="wp-out__screen wp-out__screen--err">XML parsing error: not well-formed, line 1, column 1.</p>
+          <p class="wp-out__note">A real Project XML file is a different export, saved from Project itself.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-<p>
-  It is also not one format but several. The layout changed across product generations, and a
-  file saved by Project 2003 is put together differently from one saved by Project 2021. Anything
-  claiming to read <code>.mpp</code> files has to understand all of them, which is most of the
-  reason there are so few tools that do.
-</p>
+<div class="wp-block wp-options" role="region" aria-labelledby="options-title">
+  <div class="wp-wide">
+    <div class="wp-options__head" data-appear>
+      <p class="wp-kicker">0x02 · The alternatives</p>
+      <h2 id="options-title">The options, and what each one costs</h2>
+    </div>
+    <div class="wp-matrix" data-appear="card">
+      <table>
+        <thead><tr><th scope="col">Route</th><th scope="col">Money</th><th scope="col">Waiting</th><th scope="col">Install</th><th scope="col">Keeps your file</th><th scope="col">On a Mac</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Buy Microsoft Project</th><td class="is-bad">A licence</td><td class="is-good">None</td><td class="is-bad">Yes</td><td class="is-good">No</td><td class="is-bad">No</td></tr>
+          <tr><th scope="row">Ask the sender to export</th><td class="is-good">Free</td><td class="is-bad">Until they reply</td><td class="is-good">No</td><td class="is-mid">Their copy</td><td class="is-good">Yes</td></tr>
+          <tr><th scope="row">Install a desktop viewer</th><td class="is-mid">Free, then often paid</td><td class="is-good">None</td><td class="is-bad">Yes</td><td class="is-good">No</td><td class="is-bad">Mostly not</td></tr>
+          <tr><th scope="row">An online converter</th><td class="is-mid">Varies</td><td class="is-good">None</td><td class="is-good">No</td><td class="is-bad">Often</td><td class="is-good">Yes</td></tr>
+          <tr class="is-here"><th scope="row">This page</th><td class="is-good">Free</td><td class="is-good">None</td><td class="is-good">No</td><td class="is-good">Never</td><td class="is-good">Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="wp-notes">
+      <li data-appear><h3>Buy Microsoft Project</h3><p>Solves it completely, at a price that is difficult to justify for reading one file someone emailed you. It is also Windows-only, which is a dead end outright <a href="/open-mpp-file-on-mac">if you are on a Mac</a>.</p></li>
+      <li data-appear><h3>Ask the sender to export</h3><p>Free and often the right answer - a PDF or a spreadsheet from their copy of Project costs them a minute. The catch is that it costs them a minute, it puts you back in the queue behind their other work, and what comes back is a flat snapshot you cannot expand, collapse or search.</p></li>
+      <li data-appear><h3>Install a desktop viewer</h3><p>Several exist. You are installing a program with permanent access to your machine in order to read one attachment, most of them are Windows-only, and the free ones tend to become paid ones at the point where you have already committed.</p></li>
+      <li data-appear><h3>An online converter</h3><p>Closest to what you want, and the category to be careful in: many quietly keep an indefinite copy of whatever you upload, which for a project schedule means client names, staff names and internal dates sitting on someone else's disk.</p></li>
+    </ul>
+  </div>
+</div>
 
-<p>
-  One consequence is worth knowing, because it explains a lot of frustration: the format is
-  <strong>readable but not writable</strong>. There is no library anywhere that can produce a
-  valid <code>.mpp</code> file. Only Microsoft Project writes them. So every tool you find will
-  read the file and hand you something else - a chart, a spreadsheet, a PDF - and none of them
-  will offer to save your changes back.
-</p>
+<div class="wp-block wp-here" role="region" aria-labelledby="here-title">
+  <div class="wp-wide wp-here__grid">
+    <div data-appear>
+      <p class="wp-kicker">0x03 · What happens here</p>
+      <h2 id="here-title">What happens here instead</h2>
+    </div>
+    <div class="wp-here__text" data-appear>
+      <p>
+        The file is read in memory and never written to disk or to a database. There is no copy to
+        expire, no retention window to trust and nothing to ask us to delete later - without an
+        account, nothing about the plan survives the request that carried it. Reload the page and it is
+        genuinely gone.
+      </p>
+      <p>
+        What you get back is the schedule as a chart you can work with: the task hierarchy with phases
+        you can collapse, dependency arrows, the critical path, non-working days shaded from the
+        project calendar, and a click on any bar for its dates, progress, predecessors, resources and
+        notes. If what you actually need is <a href="/mpp-to-excel">the numbers in a spreadsheet</a>, that route exists too.
+      </p>
+    </div>
+  </div>
+</div>
 
-<h2>Why a text editor shows garbage</h2>
+<div class="wp-block wp-picture" role="region" aria-labelledby="picture-title">
+  <div class="wp-wide">
+    <div class="wp-picture__head" data-appear>
+      <p class="wp-kicker">0x04 · Pages versus a plan</p>
+      <h2 id="picture-title">A picture of the plan is not the plan</h2>
+    </div>
+    <div class="wp-picture__grid">
+      <div class="wp-picture__text" data-appear>
+        <p>
+          Worth separating out, because the online viewers in this category mostly land in the same
+          place: they render the schedule as pages you scroll through and offer a PDF at the end. That
+          solves the narrow problem of seeing the file at all, which is real. It leaves the wider one
+          untouched.
+        </p>
+        <p>
+          Think about why the file was sent to you. Almost nobody needs to admire a schedule. They need
+          to find the one task their own work hangs off, see what it waits for, work out whether the date
+          they were given has any slack behind it, and find the person whose name is against it. Every
+          one of those is a question, and a page image cannot answer questions - it has no notion of what
+          a task is, so there is nothing to click, nothing to fold away and no way to change the scale
+          when the plan runs two years and the page shows you three weeks.
+        </p>
+        <p>
+          What loads above keeps the structure instead of flattening it: four time scales, phases that
+          collapse, dependency arrows you can follow, a highlighted critical path, a searchable task
+          table, and full detail on any task you click. It also does not ration you - no counter limiting
+          you to a few files a day, which matters more than it sounds when the plan arrives three times
+          in a week with corrections. If your own file has not arrived yet, the
+          <a href="/examples">sample plans</a> open the same way.
+        </p>
+      </div>
+      <div class="wp-qa" data-appear="card" aria-hidden="true">
+        <div class="wp-qa__page"><span>Page 1 of 9</span><img class="wp-shot wp-shot--light" src="/static/images/showcase-office-fit-out-light.webp?v={{.Version}}" width="2148" height="1052" alt="" loading="lazy" decoding="async"><img class="wp-shot wp-shot--dark" src="/static/images/showcase-office-fit-out-dark.webp?v={{.Version}}" width="2148" height="1052" alt="" loading="lazy" decoding="async"></div>
+        <ul class="wp-qa__list">
+          <li><q>Which task does my work hang off?</q><span>Search the task table</span></li>
+          <li><q>What does it wait for?</q><span>Follow the arrow</span></li>
+          <li><q>Is there slack behind this date?</q><span>Check the critical path</span></li>
+          <li><q>Whose name is against it?</q><span>Click the bar</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
 
-<p>
-  Almost everyone tries this first, and it is a sensible thing to try. Opening the file in
-  Notepad or VS Code produces a wall of unreadable characters with occasional recognisable
-  fragments - a task name, a resource, the name of the person who saved it. Those fragments are
-  real, which is what makes it tempting to keep digging.
-</p>
-
-<p>
-  It never pays off. What you are seeing is text stored inside binary records, stripped of the
-  structure that gives it meaning. The editor has no idea which string is a task name and which
-  is a leftover, no idea that task 47 comes after task 12, and no access to the dates at all -
-  those are numbers, not text, and they do not survive the trip through a text editor even to be
-  looked at.
-</p>
-
-<p>
-  Renaming the file changes nothing. <code>.xlsx</code> and <code>.docx</code> really are zip
-  archives you can unpack, so the instinct is well earned - but <code>.mpp</code> is not one of
-  them, and renaming it to <code>.zip</code> or <code>.xml</code> just produces an archive that
-  will not open.
-</p>
-
-<h2>The options, and what each one costs</h2>
-
-<ul class="facts">
-  <li>
-    <strong>Buy Microsoft Project.</strong> Solves it completely, at a price that is difficult to
-    justify for reading one file someone emailed you. It is also Windows-only, which is a
-    dead end outright <a href="/open-mpp-file-on-mac">if you are on a Mac</a>.
-  </li>
-  <li>
-    <strong>Ask the sender to export.</strong> Free and often the right answer - a PDF or a
-    spreadsheet from their copy of Project costs them a minute. The catch is that it costs
-    <em>them</em> a minute, it puts you back in the queue behind their other work, and what comes
-    back is a flat snapshot you cannot expand, collapse or search.
-  </li>
-  <li>
-    <strong>Install a desktop viewer.</strong> Several exist. You are installing a program with
-    permanent access to your machine in order to read one attachment, most of them are Windows-only,
-    and the free ones tend to become paid ones at the point where you have already committed.
-  </li>
-  <li>
-    <strong>An online converter.</strong> Closest to what you want, and the category to be
-    careful in: many quietly keep an indefinite copy of whatever you upload, which for a project
-    schedule means client names, staff names and internal dates sitting on someone else's disk.
-  </li>
-</ul>
-
-<h2>What happens here instead</h2>
-
-<p>
-  The file is read in memory and never written to disk or to a database. There is no copy to
-  expire, no retention window to trust and nothing to ask us to delete later - without an
-  account, nothing about the plan survives the request that carried it. Reload the page and it is
-  genuinely gone.
-</p>
-
-<p>
-  What you get back is the schedule as a chart you can work with: the task hierarchy with phases
-  you can collapse, dependency arrows, the critical path, non-working days shaded from the
-  project calendar, and a click on any bar for its dates, progress, predecessors, resources and
-  notes. If what you actually need is <a href="/mpp-to-excel">the numbers in a spreadsheet</a>, that route exists too.
-</p>
-
-<h2>A picture of the plan is not the plan</h2>
-
-<p>
-  Worth separating out, because the online viewers in this category mostly land in the same
-  place: they render the schedule as pages you scroll through and offer a PDF at the end. That
-  solves the narrow problem of seeing the file at all, which is real. It leaves the wider one
-  untouched.
-</p>
-
-<p>
-  Think about why the file was sent to you. Almost nobody needs to admire a schedule. They need
-  to find the one task their own work hangs off, see what it waits for, work out whether the date
-  they were given has any slack behind it, and find the person whose name is against it. Every
-  one of those is a question, and a page image cannot answer questions - it has no notion of what
-  a task is, so there is nothing to click, nothing to fold away and no way to change the scale
-  when the plan runs two years and the page shows you three weeks.
-</p>
-
-<p>
-  What loads below keeps the structure instead of flattening it: four time scales, phases that
-  collapse, dependency arrows you can follow, a highlighted critical path, a searchable task
-  table, and full detail on any task you click. It also does not ration you - no counter limiting
-  you to a few files a day, which matters more than it sounds when the plan arrives three times
-  in a week with corrections. If your own file has not arrived yet, the
-  <a href="/examples">sample plans</a> open the same way.
-</p>
-
-<h2>Common questions</h2>
-
-<dl class="faq">
-  <dt>Can I just rename the .mpp file to .txt or .xml?</dt>
-  <dd>No. Renaming changes nothing about the contents. An .mpp file is a binary document, not text in disguise, so a text editor will only ever show fragments of task names floating in unreadable data.</dd>
-
-  <dt>Is an .mpp file a zip archive?</dt>
-  <dd>No. Some Microsoft formats such as .xlsx and .docx are zip archives you can unpack, which is why people try it. The .mpp format is not one of them; it is a structured binary document and unpacking it does nothing.</dd>
-
-  <dt>What about a .xml file from Microsoft Project?</dt>
-  <dd>That is <a href="/open-microsoft-project-xml">Project XML</a>, also called MSPDI. It is genuinely text and opens here the same way an .mpp does. If the sender has not sent the file yet, asking for XML costs them one extra step in the Save As dialog.</dd>
-
-  <dt>Is a free viewer safer than uploading the file?</dt>
-  <dd>It is a fair question to ask. Here the file is read in memory and never written to disk or to a database, and without an account nothing about it survives the request. A desktop viewer, by contrast, is an installed program with permanent access to your machine.</dd>
-
-</dl>
-
+<div class="wp-block wp-faq" role="region" aria-labelledby="faq-title">
+  <div class="wp-wide">
+    <h2 id="faq-title" data-appear>Common questions</h2>
+    <div class="wp-term" data-appear="card">
+      <div class="wp-term__bar" aria-hidden="true"><span class="wp-compare__dots"><i></i><i></i><i></i></span><span>questions.txt</span></div>
+      <details class="wp-cmd">
+        <summary><span class="wp-cmd__p" aria-hidden="true">&gt;</span>Can I just rename the .mpp file to .txt or .xml?</summary>
+        <p>No. Renaming changes nothing about the contents. An .mpp file is a binary document, not text in disguise, so a text editor will only ever show fragments of task names floating in unreadable data.</p>
+      </details>
+      <details class="wp-cmd">
+        <summary><span class="wp-cmd__p" aria-hidden="true">&gt;</span>Is an .mpp file a zip archive?</summary>
+        <p>No. Some Microsoft formats such as .xlsx and .docx are zip archives you can unpack, which is why people try it. The .mpp format is not one of them; it is a structured binary document and unpacking it does nothing.</p>
+      </details>
+      <details class="wp-cmd">
+        <summary><span class="wp-cmd__p" aria-hidden="true">&gt;</span>What about a .xml file from Microsoft Project?</summary>
+        <p>That is <a href="/open-microsoft-project-xml">Project XML</a>, also called MSPDI. It is genuinely text and opens here the same way an .mpp does. If the sender has not sent the file yet, asking for XML costs them one extra step in the Save As dialog.</p>
+      </details>
+      <details class="wp-cmd">
+        <summary><span class="wp-cmd__p" aria-hidden="true">&gt;</span>Is a free viewer safer than uploading the file?</summary>
+        <p>It is a fair question to ask. Here the file is read in memory and never written to disk or to a database, and without an account nothing about it survives the request. A desktop viewer, by contrast, is an installed program with permanent access to your machine.</p>
+      </details>
+    </div>
+  </div>
+</div>
   </section>
 </main>
 
@@ -181,4 +327,5 @@
 <script src="/static/js/wish.js?v={{.Version}}"></script>
 <script src="/static/js/compare.js?v={{.Version}}"></script>
 <script src="/static/js/save.js?v={{.Version}}"></script>
+<script src="/static/js/decode.js?v={{.Version}}-1"></script>
 {{end}}

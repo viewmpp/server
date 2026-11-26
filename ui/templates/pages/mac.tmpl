@@ -1,24 +1,52 @@
 {{define "title"}}MPP viewer for Mac - open .mpp files on macOS{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-6">
+<link rel="stylesheet" href="/static/css/mac.css?v={{.Version}}-1">
+{{end}}
+
 {{define "main"}}
-<main class="landing centered" id="landing">
-{{template "crumbs" .}}
+<main class="landing home landing-page mac" id="landing">
+  <header class="mac-hero">
+    <div class="home-topline landing-topline" data-rise>{{template "crumbs" .}}<a href="/examples" class="arrow-link"><span class="arrow-link__label">Open a sample plan</span> <span aria-hidden="true">↗</span></a></div>
 
-  <h1>Open an .mpp file on a Mac</h1>
-  <p class="lead">Microsoft Project has never had a macOS version. Drop the file below and read the plan in Safari or Chrome - no virtual machine, no Windows licence, no signup.</p>
+    <div class="mac-stage">
+      <div class="mac-stage__copy">
+        <p class="mac-stage__eyebrow" data-rise="1"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.8" y="4" width="14.4" height="9.5" rx="1.5"/><path d="M7 16.5h6"/></svg>For macOS, in Safari, Chrome or Firefox</p>
+        <h1 data-rise="2">Open an .mpp file on a&nbsp;Mac</h1>
+        <p class="lead" data-rise="3">Microsoft Project has never had a macOS version. Drop the file below and read the plan in Safari or Chrome - no virtual machine, no Windows licence, no signup.</p>
 
-  <div class="drop" id="drop" data-max-upload="{{.MaxUpload}}" data-open-saved>
-    <input type="file" id="file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" hidden>
-    <p class="drop__hint">Drop a file here or <label for="file" class="link">pick one from disk</label></p>
-    <p class="drop__promise">Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
-    <ul class="drop__terms">
-      <li>.mpp .xml .mpx .mpd .xer</li>
-      <li>up to {{.MaxUploadLabel}}</li>
-      <li>no signup</li>
-    </ul>
-  </div>
+        <div class="drop home-drop mac-drop" id="drop" data-rise="4" data-rise-visual data-max-upload="{{.MaxUpload}}" data-open-saved>
+          <p class="drop__hint">Drop your .mpp file here</p>
+          <p class="home-drop__sub">Drag it from Finder, or choose it from your Mac.</p>
+          <label for="file" class="home-open">
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3m-4 4 4-4 4 4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+            Open a file
+            <input type="file" id="file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" aria-label="Open a project file">
+          </label>
+          <ul class="drop__terms">
+            <li>.mpp .xml .mpx .mpd .xer</li>
+            <li>up to {{.MaxUploadLabel}}</li>
+          </ul>
+        </div>
 
-  <p class="drop__error is-hidden" id="error"></p>
+        <p class="drop__error is-hidden" id="error" role="alert"></p>
+        <p class="home-privacy" data-rise="5"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6 3v5c0 4-6 7-6 7s-6-3-6-7V5l6-3Z"/><path d="m7 9 2 2 4-4"/></svg>Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
+      </div>
+
+      <a class="mac-window" href="/example/office-fit-out" data-rise="4" data-rise-visual aria-label="Open the office fit-out sample plan">
+        <span class="mac-window__bar">
+          <span class="mac-window__lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="mac-window__url"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="9" width="10" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>viewmpp.com</span>
+        </span>
+        <span class="mac-window__shot">
+          <img src="/static/images/landing-mpp-dark.webp?v={{.Version}}" width="1324" height="706" alt="" decoding="async" fetchpriority="high">
+        </span>
+      </a>
+    </div>
+
+    <p class="landing-related mac-related" data-rise="6">Sent a .xer instead? <a href="/open-xer-file-without-primavera">Open Primavera files</a><span aria-hidden="true">·</span>Need the task list? <a href="/mpp-to-excel">Convert to Excel</a></p>
+  </header>
 
   <section class="prose">
 <p class="prose__answer">
@@ -28,56 +56,140 @@
   dependencies, critical path - with no virtual machine underneath it.
 </p>
 
+<div class="mac-essay" data-appear>
 <h2>There is no Mac version. That is the whole problem.</h2>
-
 <p>
   This is not a case of a Mac version being worse, or lagging behind, or missing a few features.
   Microsoft Project's desktop application runs on Windows and has no macOS build at all. There is
   nothing to buy, at any price, that puts it on your machine.
 </p>
-
 <p>
   Which makes the ordinary advice useless. Every thread on the subject ends in the same place:
-  run Windows somehow. That is a real answer for someone who plans projects for a living. It is
-  an absurd answer for someone who was sent one file and needs to read it before a meeting.
+  run Windows somehow. That is a real answer for someone who plans projects for a living.
 </p>
+<p class="mac-pull">It is an absurd answer for someone who was sent one file and needs to read it before a meeting.</p>
+</div>
+  </section>
 
-<h2>The workarounds, honestly priced</h2>
+  <section class="mac-zero" aria-labelledby="zero-title">
+    <div class="mac-wide mac-zero__inner">
+      <p class="mac-zero__figure" aria-hidden="true" data-appear>0</p>
+      <div class="mac-zero__copy" data-appear>
+        <h2 id="zero-title"><span class="sr-only">Zero </span>versions of Microsoft Project for&nbsp;macOS</h2>
+        <p>There were Mac editions once, for the old Mac OS, and the last of them came out in 1993. Since Mac OS X arrived in 2001, every desktop release has been for Windows only.</p>
+      </div>
+      <ol class="mac-zero__rail" aria-label="Microsoft Project desktop releases since 2001">
+        <li data-appear="card"><strong>2002</strong><span>Windows</span></li>
+        <li data-appear="card"><strong>2003</strong><span>Windows</span></li>
+        <li data-appear="card"><strong>2007</strong><span>Windows</span></li>
+        <li data-appear="card"><strong>2010</strong><span>Windows</span></li>
+        <li data-appear="card"><strong>2013</strong><span>Windows</span></li>
+        <li data-appear="card"><strong>2016</strong><span>Windows</span></li>
+        <li data-appear="card"><strong>2019</strong><span>Windows</span></li>
+        <li data-appear="card"><strong>2021</strong><span>Windows</span></li>
+        <li data-appear="card"><strong>2024</strong><span>Windows</span></li>
+      </ol>
+    </div>
+  </section>
 
-<ul class="facts">
-  <li>
-    <strong>A virtual machine.</strong> The standard recommendation, and it works. It also means
-    paying for the virtualisation app, then a Windows licence, then Microsoft Project itself -
-    three purchases - followed by a long download and an install, all to open an attachment.
-    Expect to give up a meaningful part of your afternoon and a good chunk of disk and memory.
-  </li>
-  <li>
-    <strong>Boot Camp.</strong> Frequently suggested, and no longer possible. It only ever worked
-    on Intel Macs; on Apple Silicon it simply does not exist. If your Mac is recent, this option
-    is not on the table regardless of what an older article tells you.
-  </li>
-  <li>
-    <strong>A remote Windows machine.</strong> A work laptop, a colleague's desk, a cloud desktop.
-    Effective when one is available, and entirely dependent on one being available right now.
-  </li>
-  <li>
-    <strong>Microsoft's browser-based Project.</strong> Reasonable to assume this closes the gap,
-    but it is a separate paid subscription built for planning your own work, not for reading a
-    file that has just arrived from someone else.
-  </li>
-  <li>
-    <strong>A Mac project-management app.</strong> Several will import a schedule, most are paid,
-    and you are installing and learning a planning tool in order to read one document. If you
-    genuinely plan projects on a Mac this may be worth it anyway - but it is not a reading tool.
-  </li>
-  <li>
-    <strong>Ask the sender for a PDF.</strong> Free, and often the sane move. It also costs them
-    a favour and their attention, and what comes back cannot be expanded, collapsed or searched.
-  </li>
-</ul>
+  <section class="mac-plan" aria-labelledby="plan-title">
+    <div class="mac-wide">
+      <div class="mac-plan__head" data-appear>
+        <h2 id="plan-title">The workarounds, honestly priced</h2>
+        <p>Drawn the way we draw any schedule: one row per option, and a bar that starts when the file lands in your inbox and ends when you can actually read it.</p>
+      </div>
 
+      <div class="mac-gantt">
+        <div class="mac-gantt__scale" aria-hidden="true">
+          <span>Option</span>
+          <span class="mac-gantt__ticks"><i>Minutes</i><i>Hours</i><i>A day</i><i>Open-ended</i></span>
+        </div>
+        <ol class="mac-gantt__rows">
+          <li class="mac-gantt__row mac-gantt__row--vm" data-appear>
+            <div class="mac-gantt__task">
+              <span class="mac-gantt__cost">Three purchases</span>
+              <h3>A virtual machine</h3>
+              <p>The standard recommendation, and it works. It also means paying for the virtualisation app, then a Windows licence, then Microsoft Project itself - three purchases - followed by a long download and an install, all to open an attachment. Expect to give up a meaningful part of your afternoon and a good chunk of disk and memory.</p>
+            </div>
+            <div class="mac-gantt__track" aria-hidden="true">
+              <span class="mac-gantt__label">Most of an afternoon</span>
+              <span class="mac-gantt__bar mac-gantt__bar--split"><b>App</b><b>Windows</b><b>Project</b><b>Install</b></span>
+            </div>
+          </li>
+          <li class="mac-gantt__row mac-gantt__row--bootcamp" data-appear>
+            <div class="mac-gantt__task">
+              <span class="mac-gantt__cost">Gone on Apple Silicon</span>
+              <h3>Boot Camp</h3>
+              <p>Frequently suggested, and no longer possible. It only ever worked on Intel Macs; on Apple Silicon it simply does not exist. If your Mac is recent, this option is not on the table regardless of what an older article tells you.</p>
+            </div>
+            <div class="mac-gantt__track" aria-hidden="true">
+              <span class="mac-gantt__label">Not on Apple Silicon</span>
+              <span class="mac-gantt__bar mac-gantt__bar--void"></span>
+            </div>
+          </li>
+          <li class="mac-gantt__row mac-gantt__row--remote" data-appear>
+            <div class="mac-gantt__task">
+              <span class="mac-gantt__cost">If one is free right now</span>
+              <h3>A remote Windows machine</h3>
+              <p>A work laptop, a colleague's desk, a cloud desktop. Effective when one is available, and entirely dependent on one being available right now.</p>
+            </div>
+            <div class="mac-gantt__track" aria-hidden="true">
+              <span class="mac-gantt__label">Whenever one is free</span>
+              <span class="mac-gantt__bar mac-gantt__bar--open"></span>
+            </div>
+          </li>
+          <li class="mac-gantt__row mac-gantt__row--online" data-appear>
+            <div class="mac-gantt__task">
+              <span class="mac-gantt__cost">A separate subscription</span>
+              <h3>Microsoft's browser-based Project</h3>
+              <p>Reasonable to assume this closes the gap, but it is a separate paid subscription built for planning your own work, not for reading a file that has just arrived from someone else.</p>
+            </div>
+            <div class="mac-gantt__track" aria-hidden="true">
+              <span class="mac-gantt__label">Subscribe, then find out</span>
+              <span class="mac-gantt__bar"></span>
+            </div>
+          </li>
+          <li class="mac-gantt__row mac-gantt__row--app" data-appear>
+            <div class="mac-gantt__task">
+              <span class="mac-gantt__cost">A planning tool to learn</span>
+              <h3>A Mac project-management app</h3>
+              <p>Several will import a schedule, most are paid, and you are installing and learning a planning tool in order to read one document. If you genuinely plan projects on a Mac this may be worth it anyway - but it is not a reading tool.</p>
+            </div>
+            <div class="mac-gantt__track" aria-hidden="true">
+              <span class="mac-gantt__label">Install, then learn it</span>
+              <span class="mac-gantt__bar"></span>
+            </div>
+          </li>
+          <li class="mac-gantt__row mac-gantt__row--pdf" data-appear>
+            <div class="mac-gantt__task">
+              <span class="mac-gantt__cost">Free, but flat</span>
+              <h3>Ask the sender for a PDF</h3>
+              <p>Free, and often the sane move. It also costs them a favour and their attention, and what comes back cannot be expanded, collapsed or searched.</p>
+            </div>
+            <div class="mac-gantt__track" aria-hidden="true">
+              <span class="mac-gantt__label">Waiting for a reply</span>
+              <span class="mac-gantt__bar mac-gantt__bar--wait"></span>
+            </div>
+          </li>
+          <li class="mac-gantt__row mac-gantt__row--here" data-appear>
+            <div class="mac-gantt__task">
+              <span class="mac-gantt__cost">Free, nothing to install</span>
+              <h3>This page</h3>
+              <p>Drop the file into the box at the top. The plan is drawn in the browser tab you already have open.</p>
+            </div>
+            <div class="mac-gantt__track" aria-hidden="true">
+              <span class="mac-gantt__label">Seconds</span>
+              <span class="mac-gantt__bar"></span>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="mac-column" aria-label="How it works on a Mac">
+<div class="mac-essay" data-appear>
 <h2>Why the browser is simpler</h2>
-
 <p>
   Every option above answers the question "how do I run Windows software" - but reading a
   schedule does not require Windows software. The file needs to be
@@ -85,13 +197,11 @@
   result needs to be drawn. Neither step cares what operating system you are on, and both can
   happen before you finish reading this sentence.
 </p>
-
 <p>
   So: drop the file in Safari, Chrome or Firefox and the plan appears. Nothing is installed on
   your Mac, no licence is involved, and no account is required. The file is read in memory and
   never written to disk - reload the page and it is gone.
 </p>
-
 <p>
   Nothing about this is specific to <code>.mpp</code> either. A Project
   <a href="/open-microsoft-project-xml">.xml</a> export opens the same way, and so does a
@@ -99,7 +209,6 @@
   rather than in Project - both are Windows-first tools, and both reach Macs with nothing on
   them that will open the file.
 </p>
-
 <p>
   What comes back is the real structure, not a picture of it: phases you can collapse, dependency
   arrows, the critical path, non-working days shaded from the project calendar, a searchable task
@@ -108,9 +217,12 @@
   Windows. Only the styling is ours. If what you need is the task list rather than the chart,
   the same read also produces <a href="/mpp-to-excel">an Excel spreadsheet</a>.
 </p>
+</div>
 
+<div class="mac-sep" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="mac-essay" data-appear>
 <h2>The workarounds exist to get interaction back</h2>
-
 <p>
   Look again at what a virtual machine is actually buying. Nobody installs Windows, then
   Microsoft Project, on a Mac in order to look at a static picture of a schedule - for that, a
@@ -118,40 +230,41 @@
   fold the plan down to the phase you care about, to change the scale, to click a task and see
   what it depends on.
 </p>
-
 <p>
   This matters when choosing between browser-based options, because most of the free ones give
   you exactly the thing that would not have justified the virtual machine: the plan rendered as
-  pages you scroll, with a PDF at the end. You have avoided the Windows licence and lost the
-  reason you wanted Windows.
+  pages you scroll, with a PDF at the end.
 </p>
-
+<p class="mac-pull">You have avoided the Windows licence and lost the reason you wanted Windows.</p>
 <p>
-  What runs in your browser below is the interactive part - day, week, month and quarter scales,
+  What runs in your browser above is the interactive part - day, week, month and quarter scales,
   collapsible phases, clickable tasks with their dates, predecessors, resources and notes,
   dependency arrows and a highlighted critical path - on macOS, with nothing installed and no
   virtual machine underneath it. There is no daily file limit either, which is the other thing
   people hit once the schedule starts arriving in revisions. If the file has not reached you yet,
   the <a href="/examples">sample plans</a> behave exactly the same way.
 </p>
+</div>
 
+<div class="mac-faq" data-appear>
 <h2>Common questions</h2>
-
-<dl class="faq">
-  <dt>Is there a Mac version of Microsoft Project?</dt>
-  <dd>No. The desktop application runs on Windows only, and this has been true for the entire modern history of the product. There is no Mac build to buy at any price.</dd>
-
-  <dt>Can I use Boot Camp on an Apple Silicon Mac?</dt>
-  <dd>No. Boot Camp only ever worked on Intel Macs. On Apple Silicon the remaining route to Windows software is a virtual machine, which means paying for the virtualisation app, a Windows licence and a Project licence on top.</dd>
-
-  <dt>Does Microsoft's browser version solve this?</dt>
-  <dd>Not for this problem. It is a separate paid subscription aimed at planning work, not a way to read a file that has just landed in your inbox from someone else.</dd>
-
-  <dt>Will the chart look the same as it does in Project on Windows?</dt>
-  <dd>The structure will: the same task hierarchy, the same dates, durations, dependency arrows, critical tasks and non-working days, because all of it is read out of the file rather than recalculated. The styling is ours, not a pixel copy of Microsoft's.</dd>
-
-</dl>
-
+<details class="mac-faq__item">
+  <summary><span>Is there a Mac version of Microsoft Project?</span><i aria-hidden="true"></i></summary>
+  <p>No. The desktop application runs on Windows only, and this has been true for the entire modern history of the product. There is no Mac build to buy at any price.</p>
+</details>
+<details class="mac-faq__item">
+  <summary><span>Can I use Boot Camp on an Apple Silicon Mac?</span><i aria-hidden="true"></i></summary>
+  <p>No. Boot Camp only ever worked on Intel Macs. On Apple Silicon the remaining route to Windows software is a virtual machine, which means paying for the virtualisation app, a Windows licence and a Project licence on top.</p>
+</details>
+<details class="mac-faq__item">
+  <summary><span>Does Microsoft's browser version solve this?</span><i aria-hidden="true"></i></summary>
+  <p>Not for this problem. It is a separate paid subscription aimed at planning work, not a way to read a file that has just landed in your inbox from someone else.</p>
+</details>
+<details class="mac-faq__item">
+  <summary><span>Will the chart look the same as it does in Project on Windows?</span><i aria-hidden="true"></i></summary>
+  <p>The structure will: the same task hierarchy, the same dates, durations, dependency arrows, critical tasks and non-working days, because all of it is read out of the file rather than recalculated. The styling is ours, not a pixel copy of Microsoft's.</p>
+</details>
+</div>
   </section>
 </main>
 

@@ -290,6 +290,7 @@ func parsePage(name string) (*template.Template, error) {
 		"templates/partials/billing.tmpl",
 		"templates/partials/footer.tmpl",
 		"templates/partials/crumbs.tmpl",
+		"templates/partials/auth.tmpl",
 		fmt.Sprintf("templates/pages/%s", name))
 }
 

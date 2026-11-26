@@ -1,152 +1,276 @@
 {{define "title"}}Schedule comparison for MS Project and P6 files | View MPP{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-6">
+<link rel="stylesheet" href="/static/css/diff.css?v={{.Version}}-1">
+{{end}}
+
 {{define "main"}}
-<main class="landing centered" id="landing">
-{{template "crumbs" .}}
+<main class="landing home landing-page df" id="landing">
+  <header class="df-hero">
+    <div class="home-topline landing-topline" data-rise>{{template "crumbs" .}}<a href="/examples" class="arrow-link"><span class="arrow-link__label">Open a sample plan</span> <span aria-hidden="true">↗</span></a></div>
+    <div class="df-wide df-hero__grid">
+      <div class="df-hero__copy">
+        <p class="df-chip" data-rise="1"><code>v1 <b>→</b> v2</code>Two versions, one report</p>
+        <h1 data-rise="2">Schedule comparison for .mpp and .xer files</h1>
+        <p class="lead" data-rise="3">
+          Two versions of one schedule - last week's and this week's, or the contractor's and yours.
+          Drop both below and see what moved, what was added or removed, which links changed and how the
+          critical path shifted. No Microsoft Project, no P6, nothing to install.
+        </p>
 
-  <h1>Schedule comparison for .mpp and .xer files</h1>
-  <p class="lead">
-    Two versions of one schedule - last week's and this week's, or the contractor's and yours.
-    Drop both below and see what moved, what was added or removed, which links changed and how the
-    critical path shifted. No Microsoft Project, no P6, nothing to install.
-  </p>
+        <div class="pair df-pair" id="pair" data-max-upload="{{.MaxUpload}}" data-rise="4">
+          <div class="drop pair__slot df-slot" data-slot="previous">
+            <input type="file" id="pair-previous" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" hidden>
+            <span class="df-slot__badge" aria-hidden="true">v1</span>
+            <p class="pair__label">Earlier version</p>
+            <p class="pair__name" data-name></p>
+            <p class="drop__hint">Drop a file here or <label for="pair-previous" class="link">pick one</label></p>
+          </div>
+          <span class="df-pair__arrow" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10h12m-4-4 4 4-4 4"/></svg></span>
+          <div class="drop pair__slot df-slot" data-slot="current">
+            <input type="file" id="pair-current" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" hidden>
+            <span class="df-slot__badge is-new" aria-hidden="true">v2</span>
+            <p class="pair__label">Later version</p>
+            <p class="pair__name" data-name></p>
+            <p class="drop__hint">Drop a file here or <label for="pair-current" class="link">pick one</label></p>
+          </div>
+        </div>
 
-  <div class="pair" id="pair" data-max-upload="{{.MaxUpload}}">
-    <div class="drop pair__slot" data-slot="previous">
-      <input type="file" id="pair-previous" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" hidden>
-      <p class="pair__label">Earlier version</p>
-      <p class="pair__name" data-name></p>
-      <p class="drop__hint">Drop a file here or <label for="pair-previous" class="link">pick one</label></p>
+        <p class="drop__promise df-promise" data-rise="5"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6 3v5c0 4-6 7-6 7s-6-3-6-7V5l6-3Z"/><path d="m7 9 2 2 4-4"/></svg>Neither file is saved. Both are read in memory, compared and forgotten.</p>
+        <ul class="drop__terms pair__terms df-terms" data-rise="5">
+          <li>.mpp .xml .mpx .mpd .xer</li>
+          <li>up to {{.MaxUploadLabel}} each</li>
+          <li>no signup</li>
+        </ul>
+
+        <p class="drop__error is-hidden" id="pair-error" role="alert"></p>
+
+        <p class="aside-link df-try" data-rise="6">
+          No second file to hand? <button class="link df-try__btn" type="button" data-compare-example="{{.Form.Pair}}">Try it with a sample pair</button>
+        </p>
+      </div>
+
+      <figure class="df-overlay" data-rise="4" data-rise-visual aria-hidden="true">
+        <div class="df-overlay__bar">
+          <span class="df-dots"><i></i><i></i><i></i></span>
+          <span class="df-overlay__title">Largest shifts in the sample pair</span>
+          <span class="df-legend"><i class="is-old"></i>earlier<i class="is-new"></i>later</span>
+        </div>
+        <ol class="df-rows">
+          {{range .Form.Moved}}
+          <li style="--days: {{.Days}}">
+            <span class="df-rows__name">{{.Name}}</span>
+            <span class="df-rows__track"><i class="df-ghost"></i><i class="df-bar"></i><b class="df-rows__shift">{{if gt .Days 0}}+{{end}}{{.Days}}d</b></span>
+          </li>
+          {{end}}
+        </ol>
+        {{with .Form}}{{if .FinishOld}}
+        <div class="df-finish">
+          <span class="df-finish__label">Project finish</span>
+          <span class="df-finish__old">{{.FinishOld}}</span>
+          <svg viewBox="0 0 20 20"><path d="M4 10h12m-4-4 4 4-4 4"/></svg>
+          <span class="df-finish__new">{{.FinishNew}}</span>
+          <span class="df-finish__days">+{{.FinishDays}} days</span>
+        </div>
+        {{end}}{{end}}
+      </figure>
     </div>
-    <div class="drop pair__slot" data-slot="current">
-      <input type="file" id="pair-current" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" hidden>
-      <p class="pair__label">Later version</p>
-      <p class="pair__name" data-name></p>
-      <p class="drop__hint">Drop a file here or <label for="pair-current" class="link">pick one</label></p>
-    </div>
-  </div>
-
-  <p class="drop__promise">Neither file is saved. Both are read in memory, compared and forgotten.</p>
-  <ul class="drop__terms pair__terms">
-    <li>.mpp .xml .mpx .mpd .xer</li>
-    <li>up to {{.MaxUploadLabel}} each</li>
-    <li>no signup</li>
-  </ul>
-
-  <p class="drop__error is-hidden" id="pair-error" role="alert"></p>
-
-  <p class="aside-link">
-    No second file to hand? <button class="link" type="button" data-compare-example="{{.Form.Pair}}">Try it with a sample pair</button>
-  </p>
+  </header>
 
   <section class="prose">
-    <h2>What a report looks like</h2>
-    <p>
-      This is a real comparison of two saves of a small office refurbishment plan, made in
-      Microsoft Project two weeks apart. The plan is invented; the dates were recalculated by
-      Project itself when the update went in.
-    </p>
-    <ul>
+<div class="df-block df-report" role="region" aria-labelledby="report-title">
+  <div class="df-wide df-report__grid">
+    <div class="df-report__text" data-appear>
+      <p class="df-kicker">@@ the sample report @@</p>
+      <h2 id="report-title">What a report looks like</h2>
+      <p>
+        This is a real comparison of two saves of a small office refurbishment plan, made in
+        Microsoft Project two weeks apart. The plan is invented; the dates were recalculated by
+        Project itself when the update went in.
+      </p>
+      <p>
+        The survey and the layout sign-off left the critical path because they are finished:
+        Project stops counting a completed task as critical.
+      </p>
+      <p>
+        <button class="home-open df-open" type="button" data-compare-example="{{.Form.Pair}}">Open the full report</button>
+      </p>
+    </div>
+    <div class="df-card" data-appear="card">
       {{with .Form}}
-        {{if .FinishOld}}<li>The project finish moved from <strong>{{.FinishOld}}</strong> to <strong>{{.FinishNew}}</strong> - {{.FinishDays}} days later.</li>{{end}}
-        {{if .Added}}<li>Added: {{range $i, $n := .Added}}{{if $i}}, {{end}}{{$n}}{{end}}.</li>{{end}}
-        {{if .Removed}}<li>Removed: {{range $i, $n := .Removed}}{{if $i}}, {{end}}{{$n}}{{end}}.</li>{{end}}
-        <li>{{.Edited}} tasks edited - durations, progress and a name - and {{.Links}} links changed.</li>
-        <li>{{.MovedCount}} tasks moved. The largest shifts:
-          <ul>
-            {{range .Moved}}<li>{{.Name}}: {{if gt .Days 0}}+{{end}}{{.Days}} days</li>{{end}}
-          </ul>
-        </li>
-        {{if .Entered}}<li>Joined the critical path: {{range $i, $n := .Entered}}{{if $i}}, {{end}}{{$n}}{{end}}.</li>{{end}}
-        {{if .Left}}<li>Left the critical path: {{range $i, $n := .Left}}{{if $i}}, {{end}}{{$n}}{{end}}.</li>{{end}}
+      {{if .FinishOld}}
+      <p class="df-card__finish">The project finish moved from <strong>{{.FinishOld}}</strong> to <strong>{{.FinishNew}}</strong> - {{.FinishDays}} days later.</p>
       {{end}}
-    </ul>
-    <p>
-      The survey and the layout sign-off left the critical path because they are finished:
-      Project stops counting a completed task as critical.
-    </p>
-    <p>
-      <button class="btn btn--sm btn--inline" type="button" data-compare-example="{{.Form.Pair}}">Open the full report</button>
-    </p>
+      <ul class="df-counts" aria-hidden="true">
+        <li><b>{{len .Added}}</b>added</li>
+        <li><b>{{len .Removed}}</b>removed</li>
+        <li><b>{{.Edited}}</b>edited</li>
+        <li><b>{{.Links}}</b>links</li>
+        <li><b>{{.MovedCount}}</b>moved</li>
+      </ul>
+      <ul class="df-lines">
+        {{if .Added}}<li class="is-add"><span class="df-sign" aria-hidden="true">+</span>Added: {{range $i, $n := .Added}}{{if $i}}, {{end}}{{$n}}{{end}}.</li>{{end}}
+        {{if .Removed}}<li class="is-cut"><span class="df-sign" aria-hidden="true">−</span>Removed: {{range $i, $n := .Removed}}{{if $i}}, {{end}}{{$n}}{{end}}.</li>{{end}}
+        <li class="is-edit"><span class="df-sign" aria-hidden="true">~</span>{{.Edited}} tasks edited - durations, progress and a name - and {{.Links}} links changed.</li>
+      </ul>
+      <p class="df-card__label">{{.MovedCount}} tasks moved. The largest shifts:</p>
+      <ul class="df-moves">
+        {{range .Moved}}<li style="--days: {{.Days}}"><span class="df-moves__name">{{.Name}}</span><span class="df-moves__bar" aria-hidden="true"><i></i></span><span class="df-moves__days">{{if gt .Days 0}}+{{end}}{{.Days}} days</span></li>{{end}}
+      </ul>
+      {{if or .Entered .Left}}
+      <div class="df-crit">
+        {{if .Entered}}<p class="df-crit__in"><span class="df-crit__tag">Joined the critical path</span>{{range $i, $n := .Entered}}{{if $i}}, {{end}}{{$n}}{{end}}.</p>{{end}}
+        {{if .Left}}<p class="df-crit__out"><span class="df-crit__tag">Left the critical path</span>{{range $i, $n := .Left}}{{if $i}}, {{end}}{{$n}}{{end}}.</p>{{end}}
+      </div>
+      {{end}}
+      {{end}}
+    </div>
+  </div>
+</div>
 
-    <h2>What the comparison picks up</h2>
-    <ul>
-      <li>The project start and finish, and how far each moved.</li>
-      <li>Tasks added and tasks removed.</li>
-      <li>Edits to a task: its name, duration, percent complete, milestone flag and place in the outline.</li>
-      <li>Every task whose start or finish moved, the largest shift first. Summary tasks are listed apart, so a phase that slipped because of one task inside it does not drown the task itself.</li>
-      <li>Links added, removed or changed - the type and the lag.</li>
-      <li>Tasks that joined or left the critical path.</li>
+<div class="df-block df-picks" role="region" aria-labelledby="picks-title">
+  <div class="df-wide">
+    <div class="df-picks__head" data-appear>
+      <p class="df-kicker">@@ six kinds of change @@</p>
+      <h2 id="picks-title">What the comparison picks up</h2>
+    </div>
+    <ul class="df-kinds">
+      <li data-appear="card"><span class="df-kind" aria-hidden="true">±</span><p>The project start and finish, and how far each moved.</p></li>
+      <li data-appear="card"><span class="df-kind is-add" aria-hidden="true">+</span><p>Tasks added and tasks removed.</p></li>
+      <li data-appear="card"><span class="df-kind is-edit" aria-hidden="true">~</span><p>Edits to a task: its name, duration, percent complete, milestone flag and place in the outline.</p></li>
+      <li data-appear="card"><span class="df-kind is-move" aria-hidden="true">→</span><p>Every task whose start or finish moved, the largest shift first. Summary tasks are listed apart, so a phase that slipped because of one task inside it does not drown the task itself.</p></li>
+      <li data-appear="card"><span class="df-kind is-link" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 7h12m-3-3 3 3-3 3M17 13H5m3-3-3 3 3 3"/></svg></span><p>Links added, removed or changed - the type and the lag.</p></li>
+      <li data-appear="card"><span class="df-kind is-crit" aria-hidden="true">★</span><p>Tasks that joined or left the critical path.</p></li>
     </ul>
-    <p>
+    <p class="df-note" data-appear>
       Shifts are counted in calendar days. The report says what differs between the two files, not
       why: a task that moved because its predecessor slipped looks the same as one moved by hand.
     </p>
+  </div>
+</div>
 
-    <h2>How tasks are matched</h2>
-    <p>
-      Row numbers change every time a task is inserted above, so they cannot tell you which task is
-      which. Microsoft Project gives every task a unique ID that stays with it through renames and
-      re-sorting, and the comparison pairs tasks by that ID. Row numbers are shown next to each task
-      so you can find it in your own copy, but nothing is matched on them.
-    </p>
-    <p>
-      If the two files have few tasks in common by ID and name, they are probably not versions of the
-      same plan, and the report says so at the top before you read anything into it.
-    </p>
+<div class="df-block df-match" role="region" aria-labelledby="match-title">
+  <div class="df-wide df-match__grid">
+    <div class="df-match__text" data-appear>
+      <p class="df-kicker">@@ by ID, not by row @@</p>
+      <h2 id="match-title">How tasks are matched</h2>
+      <p>
+        Row numbers change every time a task is inserted above, so they cannot tell you which task is
+        which. Microsoft Project gives every task a unique ID that stays with it through renames and
+        re-sorting, and the comparison pairs tasks by that ID. Row numbers are shown next to each task
+        so you can find it in your own copy, but nothing is matched on them.
+      </p>
+      <p>
+        If the two files have few tasks in common by ID and name, they are probably not versions of the
+        same plan, and the report says so at the top before you read anything into it.
+      </p>
+    </div>
+    <div class="df-ids" data-appear="card" aria-hidden="true">
+      <div class="df-ids__col">
+        <p class="df-ids__head">Earlier</p>
+        <p class="df-ids__row" data-uid="41"><i>6</i>Strip out<span>ID 41</span></p>
+        <p class="df-ids__row" data-uid="42"><i>7</i>Mechanical first fix<span>ID 42</span></p>
+        <p class="df-ids__row" data-uid="43"><i>8</i>Electrical first fix<span>ID 43</span></p>
+        <p class="df-ids__row" data-uid="44"><i>9</i>Ceiling grid and tiles<span>ID 44</span></p>
+      </div>
+      <svg class="df-ids__links" viewBox="0 0 60 232" preserveAspectRatio="none"><path d="M0 52 C30 52 30 52 60 52"/><path d="M0 92 C30 92 30 132 60 132"/><path d="M0 132 C30 132 30 172 60 172"/><path d="M0 172 C30 172 30 212 60 212"/></svg>
+      <div class="df-ids__col">
+        <p class="df-ids__head">Later</p>
+        <p class="df-ids__row" data-uid="41"><i>6</i>Strip out<span>ID 41</span></p>
+        <p class="df-ids__row is-added"><i>7</i>Asbestos re-inspection<span>ID 58</span></p>
+        <p class="df-ids__row" data-uid="42"><i>8</i>Mechanical first fix<span>ID 42</span></p>
+        <p class="df-ids__row" data-uid="43"><i>9</i>Electrical first fix<span>ID 43</span></p>
+        <p class="df-ids__row" data-uid="44"><i>10</i>Ceiling grid and tiles<span>ID 44</span></p>
+      </div>
+      <p class="df-ids__cap">A task inserted above shifts every row number below it. The IDs stay put.</p>
+    </div>
+  </div>
+</div>
 
-    <h2>Compare .mpp files without Microsoft Project</h2>
-    <p>
-      Project has its own Compare Projects command on the Report tab. It needs a Project licence, both
-      files opened in Project, and a Windows computer, since there is no Project for Mac. Here both
-      files go into a browser on any computer, and the report is on screen a few seconds later.
-      Project <code>.xml</code>, <code>.mpx</code> and <code>.mpd</code> files work the same way.
-    </p>
+<div class="df-block df-tools" role="region" aria-label="Without Microsoft Project or P6">
+  <div class="df-wide">
+    <div class="df-tools__grid">
+      <div class="df-tool" data-appear="card">
+        <p class="df-tool__tag"><code>.mpp</code> <code>.xml</code> <code>.mpx</code> <code>.mpd</code></p>
+        <h2>Compare .mpp files without Microsoft Project</h2>
+        <p>
+          Project has its own Compare Projects command on the Report tab. It needs a Project licence, both
+          files opened in Project, and a Windows computer, since there is no Project for Mac. Here both
+          files go into a browser on any computer, and the report is on screen a few seconds later.
+          Project <code>.xml</code>, <code>.mpx</code> and <code>.mpd</code> files work the same way.
+        </p>
+      </div>
+      <div class="df-tool" data-appear="card">
+        <p class="df-tool__tag"><code>.xer</code></p>
+        <h2>Compare .xer files without Primavera P6</h2>
+        <p>
+          In P6 the same job is done by Schedule Comparison, which needs P6 itself. An <code>.xer</code>
+          export carries an internal ID for each activity, and that is what the comparison matches on.
+        </p>
+        <p class="df-caveat">
+          To be plain about it: comparing <code>.xer</code> updates has not yet been checked against real
+          P6 update cycles the way <code>.mpp</code> has. If a project was imported into P6 again between
+          the two exports, P6 may have given its activities new internal IDs, and they would show as
+          removed and added. Check anything surprising in P6.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <h2>Compare .xer files without Primavera P6</h2>
-    <p>
-      In P6 the same job is done by Schedule Comparison, which needs P6 itself. An <code>.xer</code>
-      export carries an internal ID for each activity, and that is what the comparison matches on.
-    </p>
-    <p>
-      To be plain about it: comparing <code>.xer</code> updates has not yet been checked against real
-      P6 update cycles the way <code>.mpp</code> has. If a project was imported into P6 again between
-      the two exports, P6 may have given its activities new internal IDs, and they would show as
-      removed and added. Check anything surprising in P6.
-    </p>
+<div class="df-block df-keep" role="region" aria-labelledby="keep-title">
+  <div class="df-wide df-keep__grid">
+    <div class="df-keep__item" data-appear>
+      <h2 id="keep-title">Neither file is kept</h2>
+      <p>
+        Both files are read in memory to build the report and then discarded; nothing about them is
+        written to disk, and no account is needed. With an account, the viewer can also compare the
+        plan you have open against one of your saved plans, and uploading a new version to a shared
+        link shows its readers what changed since the last one.
+      </p>
+    </div>
+    <div class="df-keep__item" data-appear>
+      <h2 id="take-title">Take the report with you</h2>
+      <p>
+        Reading the report is free. <a href="/pricing">Pro</a> adds an Excel workbook of every change -
+        a summary, the edited and moved tasks, the links and the critical path on separate sheets - to
+        send to a client or attach to a monthly report.
+      </p>
+      <div class="df-sheets" aria-hidden="true">
+        <span class="is-on">Summary</span><span>Edited</span><span>Moved</span><span>Links</span><span>Critical path</span>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <h2>Neither file is kept</h2>
-    <p>
-      Both files are read in memory to build the report and then discarded; nothing about them is
-      written to disk, and no account is needed. With an account, the viewer can also compare the
-      plan you have open against one of your saved plans, and uploading a new version to a shared
-      link shows its readers what changed since the last one.
-    </p>
-
-    <h2>Take the report with you</h2>
-    <p>
-      Reading the report is free. <a href="/pricing">Pro</a> adds an Excel workbook of every change -
-      a summary, the edited and moved tasks, the links and the critical path on separate sheets - to
-      send to a client or attach to a monthly report.
-    </p>
-
-    <h2>Common questions</h2>
-    <dl class="faq">
-      <dt>Which file goes on the left?</dt>
-      <dd>The earlier save. If they end up the wrong way round, <strong>Swap versions</strong> in the report turns it over.</dd>
-
-      <dt>Can I compare an .mpp with an .xer?</dt>
-      <dd>Not usefully. A plan moved from P6 into Project, or back, gets new task IDs on the way, so nearly every task shows as removed and added. Compare two saves made by the same tool.</dd>
-
-      <dt>Does it compare against the baseline?</dt>
-      <dd>No - it compares two files, using the scheduled dates in each. To see how a plan drifted from its baseline, keep a copy saved when the baseline was set and compare the current file with that copy.</dd>
-
-      <dt>How large can the files be?</dt>
-      <dd>Up to {{.MaxUploadLabel}} each on the free plan, which covers schedules of several thousand tasks. Pro raises the limit to 50 MB.</dd>
-
-      <dt>Is it free?</dt>
-      <dd>Yes. Comparing and reading the report cost nothing and need no account. Only the Excel workbook of the changes is part of Pro.</dd>
-    </dl>
+<div class="df-block df-faq" role="region" aria-labelledby="faq-title">
+  <div class="df-wide">
+    <h2 id="faq-title" data-appear>Common questions</h2>
+    <div class="df-hunks" data-appear="card">
+      <details class="df-hunk">
+        <summary><span class="df-at" aria-hidden="true">@@</span>Which file goes on the left?<span class="df-toggle" aria-hidden="true"></span></summary>
+        <p>The earlier save. If they end up the wrong way round, <strong>Swap versions</strong> in the report turns it over.</p>
+      </details>
+      <details class="df-hunk">
+        <summary><span class="df-at" aria-hidden="true">@@</span>Can I compare an .mpp with an .xer?<span class="df-toggle" aria-hidden="true"></span></summary>
+        <p>Not usefully. A plan moved from P6 into Project, or back, gets new task IDs on the way, so nearly every task shows as removed and added. Compare two saves made by the same tool.</p>
+      </details>
+      <details class="df-hunk">
+        <summary><span class="df-at" aria-hidden="true">@@</span>Does it compare against the baseline?<span class="df-toggle" aria-hidden="true"></span></summary>
+        <p>No - it compares two files, using the scheduled dates in each. To see how a plan drifted from its baseline, keep a copy saved when the baseline was set and compare the current file with that copy.</p>
+      </details>
+      <details class="df-hunk">
+        <summary><span class="df-at" aria-hidden="true">@@</span>How large can the files be?<span class="df-toggle" aria-hidden="true"></span></summary>
+        <p>Up to {{.MaxUploadLabel}} each on the free plan, which covers schedules of several thousand tasks. Pro raises the limit to 50 MB.</p>
+      </details>
+      <details class="df-hunk">
+        <summary><span class="df-at" aria-hidden="true">@@</span>Is it free?<span class="df-toggle" aria-hidden="true"></span></summary>
+        <p>Yes. Comparing and reading the report cost nothing and need no account. Only the Excel workbook of the changes is part of Pro.</p>
+      </details>
+    </div>
+  </div>
+</div>
   </section>
 </main>
 

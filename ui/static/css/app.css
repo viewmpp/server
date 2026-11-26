@@ -140,13 +140,14 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: var(--text-base);
   line-height: 1.5;
-  font-variant-numeric: lining-nums tabular-nums slashed-zero;
+  font-variant-numeric: lining-nums proportional-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-a { color: var(--link); text-decoration: none; }
-a:hover { text-decoration: underline; }
+a { color: var(--link); text-decoration-line: none; }
+a, .link, .linkish { text-decoration-thickness: 1px; text-underline-offset: 4px; }
+a:hover { text-decoration-line: underline; text-decoration-thickness: 1px; }
 
 h1, h2 { margin: 0; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; }
 
@@ -419,7 +420,7 @@ a:focus-visible,
   font: inherit;
   cursor: pointer;
 }
-.linkish:hover { text-decoration: underline; }
+.linkish:hover { text-decoration-line: underline; }
 
 .seg {
   display: inline-flex;
@@ -635,7 +636,7 @@ a:focus-visible,
   font-size: var(--text-sm);
   line-height: 1.45;
 }
-.share__note a { color: inherit; text-decoration: underline; }
+.share__note a { color: inherit; text-decoration-line: underline; }
 .share__note .share__inline { display: inline-flex; }
 .share__note .linkish { color: inherit; }
 
@@ -654,7 +655,7 @@ a:focus-visible,
 .crumbs li { display: flex; align-items: center; gap: calc(var(--unit) * .75); }
 .crumbs li + li::before { content: "/"; color: var(--disabled); }
 .crumbs a { color: var(--secondary); text-decoration: none; border-radius: var(--radius-sm); }
-.crumbs a:hover { color: var(--text); text-decoration: underline; }
+.crumbs a:hover { color: var(--text); text-decoration-line: underline; }
 .crumbs a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .crumbs [aria-current="page"] { color: var(--text); }
 .landing .crumbs ol { justify-content: center; }
@@ -807,7 +808,7 @@ button.link { padding: 0; background: none; border: 0; font: inherit; font-weigh
 }
 
 .link { color: var(--link); font-weight: 500; cursor: pointer; }
-.link:hover { text-decoration: underline; }
+.link:hover { text-decoration-line: underline; }
 
 .samples { margin-top: calc(var(--unit) * 5); text-align: left; }
 .samples__lead { margin: 0 0 11.4px; color: var(--secondary); font-size: var(--text-sm); font-weight: 500; }
@@ -1133,7 +1134,7 @@ input:-webkit-autofill:focus {
   transform: translateY(-50%);
   color: var(--secondary);
   font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums proportional-nums;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -1168,7 +1169,7 @@ input:-webkit-autofill:focus {
   min-width: 4ch;
   color: var(--secondary);
   font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums proportional-nums;
 }
 
 .share__inline { display: inline; }
@@ -1179,7 +1180,7 @@ input:-webkit-autofill:focus {
   min-width: 6ch;
   color: var(--secondary);
   font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums proportional-nums;
 }
 
 .zoom__range, .sizer__range {
@@ -1486,7 +1487,7 @@ input:-webkit-autofill:focus {
 .compare-pick__list { display: flex; flex-direction: column; gap: 2.28px; max-height: 273.6px; overflow-y: auto; }
 .compare-pick__plan { justify-content: space-between; }
 .compare-pick__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.compare-pick__date { flex: none; color: var(--secondary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.compare-pick__date { flex: none; color: var(--secondary); font-size: var(--text-xs); font-variant-numeric: lining-nums proportional-nums; }
 .compare-pick__note { margin: 4.56px 11.4px 6.84px; color: var(--secondary); font-size: var(--text-sm); }
 
 .compare {
@@ -1541,7 +1542,7 @@ input:-webkit-autofill:focus {
 .compare__table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .compare__table th { position: sticky; top: 0; background: var(--bg); text-align: left; font-weight: 500; color: var(--secondary); }
 .compare__table th, .compare__table td { padding: 7.98px 11.4px 7.98px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.compare__table td:first-child { width: 4.5em; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.compare__table td:first-child { width: 4.5em; color: var(--secondary); font-variant-numeric: lining-nums proportional-nums; }
 .compare__body details { margin-top: 15.96px; }
 .compare__body summary { cursor: pointer; color: var(--secondary); font-size: var(--text-sm); }
 @media (max-width: 37.5rem) {

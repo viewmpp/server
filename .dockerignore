@@ -9,3 +9,5 @@ skills-lock.json
 
 .env
 .envrc
+.env.*
+.agents/

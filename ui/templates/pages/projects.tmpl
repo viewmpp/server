@@ -1,34 +1,66 @@
 {{define "title"}}Your projects - View MPP{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/projects.css?v={{.Version}}-1">
+{{end}}
+
 {{define "main"}}
-<main class="page centered">
-  <header class="page__head">
-    <h1>Your projects</h1>
-    <a class="btn btn--primary btn--inline" href="/">Open a file</a>
+<main class="page page--projects pj centered">
+  <header class="page__head pj-head">
+    <div class="pj-head__title">
+      <h1>Your projects</h1>
+      {{if .Form}}<span class="pj-count" aria-label="{{len .Form}} saved">{{len .Form}}</span>{{end}}
+    </div>
+    <a class="btn btn--primary btn--inline pj-open" href="/">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3m-4 4 4-4 4 4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+      Open a file
+    </a>
   </header>
 
-
-  {{with .SavedNote}}<p class="saved-note">{{.}}{{if not $.Pro}} <a href="/pricing">See what Pro adds</a>{{end}}</p>{{end}}
+  {{with .SavedNote}}<p class="saved-note pj-note"><span class="pj-note__dot" aria-hidden="true"></span>{{.}}{{if not $.Pro}} <a href="/pricing">See what Pro adds</a>{{end}}</p>{{end}}
 
   {{if .Form}}
-    <ul class="cards cards--grouped">
+    <div class="pj-tools" data-pj-tools hidden>
+      <label class="pj-search">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8"/></svg>
+        <input type="search" placeholder="Search your plans" aria-label="Search your plans" data-pj-search autocomplete="off">
+      </label>
+    </div>
+
+    <ul class="pj-grid" data-pj-grid>
       {{range .Form}}
-        <li class="card">
-          <a class="card__name" href="/p/{{.PublicID}}">{{.FileName}}</a>
-          <div class="card__meta">
-            <time datetime="{{.CreatedAt.Format "2006-01-02"}}">{{.CreatedAt.Format "2 Jan 2006"}}</time>
-            <span class="tag tag--{{.Access}}">{{.Access}}</span>
-            <form action="/p/{{.PublicID}}/delete" method="POST" data-confirm="Delete {{.FileName}}?">
-              <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
-              <button class="linkish" type="submit">Delete</button>
-            </form>
+        <li class="pj-card" data-name="{{.FileName}}">
+          <div class="pj-cover" data-pj-cover="{{.FileName}}" aria-hidden="true">
+            <span class="pj-cover__bars"></span>
+            <span class="pj-cover__ext" data-pj-ext></span>
           </div>
+          <div class="pj-card__body">
+            <h2 class="pj-card__name"><a href="/p/{{.PublicID}}">{{.FileName}}</a></h2>
+            <div class="pj-card__meta">
+              <time datetime="{{.CreatedAt.Format "2006-01-02"}}">{{.CreatedAt.Format "2 Jan 2006"}}</time>
+              <span class="pj-access pj-access--{{.Access}}">
+                {{if eq .Access "private"}}<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="9" width="10" height="7.5" rx="1.8"/><path d="M7.5 9V7a2.5 2.5 0 0 1 5 0v2"/></svg>
+                {{else if eq .Access "protected"}}<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="12" r="3"/><path d="m9.2 9.8 6-6m-2 2 1.8 1.8"/></svg>
+                {{else}}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.7.7M11.5 8.5a3 3 0 0 0-4.2 0l-2.4 2.4a3 3 0 0 0 4.2 4.2l.7-.7"/></svg>{{end}}
+                {{.Access}}
+              </span>
+            </div>
+          </div>
+          <form class="pj-del" action="/p/{{.PublicID}}/delete" method="POST" data-confirm="Delete {{.FileName}}?">
+            <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+            <button class="pj-del__btn" type="submit">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6h11M8 6V4.5h4V6m-6 0 .6 9.6a1.5 1.5 0 0 0 1.5 1.4h3.8a1.5 1.5 0 0 0 1.5-1.4L14 6"/></svg>
+              <span>Delete</span>
+            </button>
+          </form>
         </li>
       {{end}}
     </ul>
+    <p class="pj-empty-search" data-pj-none hidden>No plan matches that name.</p>
   {{else}}
-    <div class="drop" id="drop" data-max-upload="{{.MaxUpload}}">
+    <div class="drop pj-drop" id="drop" data-max-upload="{{.MaxUpload}}">
       <input type="file" id="file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" hidden>
+      <span class="pj-drop__icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 13V3m-4 4 4-4 4 4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg></span>
       <p class="drop__hint">Drop a file here or <label for="file" class="link">pick one from disk</label></p>
       <p class="drop__note">It will be saved to your projects.</p>
       <ul class="drop__terms">
@@ -38,6 +70,12 @@
     </div>
 
     <p class="drop__error is-hidden" id="error"></p>
+
+    <ul class="pj-ghosts" aria-hidden="true">
+      <li><span class="pj-ghost__cover"></span><span class="pj-ghost__line"></span><span class="pj-ghost__line is-short"></span></li>
+      <li><span class="pj-ghost__cover"></span><span class="pj-ghost__line"></span><span class="pj-ghost__line is-short"></span></li>
+      <li><span class="pj-ghost__cover"></span><span class="pj-ghost__line"></span><span class="pj-ghost__line is-short"></span></li>
+    </ul>
   {{end}}
 </main>
 {{end}}
@@ -58,5 +96,5 @@
     }
   });
 </script>
+<script src="/static/js/projects.js?v={{.Version}}-1"></script>
 {{end}}
-

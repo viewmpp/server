@@ -1,102 +1,155 @@
 {{define "title"}}Terms of use - View MPP{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/legal.css?v={{.Version}}-1">
+{{end}}
+
 {{define "main"}}
-<main class="page page--text legal centered">
+<main class="page legal lg centered">
 {{template "crumbs" .}}
-  <header class="page__head">
+  <nav class="lg-switch" aria-label="Legal documents">
+    <a href="/privacy">Privacy</a>
+    <a href="/cookies">Cookies</a>
+    <a href="/terms" aria-current="page">Terms</a>
+    <a href="/refunds">Refunds</a>
+  </nav>
+
+  <header class="page__head lg-head">
+    <p class="lg-kicker">Legal</p>
     <h1>Terms of use</h1>
+    <p class="legal__meta lg-updated">Last updated: 16 November 2026</p>
   </header>
 
-  <p class="legal__note">
-    These terms describe how the service behaves, in plain language rather than legal drafting.
-  </p>
+  <div class="lg-body">
+    <aside class="lg-toc">
+      <nav aria-label="On this page" data-lg-toc>
+        <p class="lg-toc__title">On this page</p>
+        <ol>
+          <li><a href="#service">What the service does</a></li>
+          <li><a href="#no-account">Using it without an account</a></li>
+          <li><a href="#upload">What you may upload</a></li>
+          <li><a href="#sharing">Sharing</a></li>
+          <li><a href="#limits">Limits</a></li>
+          <li><a href="#paid">Paid plan</a></li>
+          <li><a href="#liability">Availability and liability</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ol>
+      </nav>
+    </aside>
 
-  <h2>What the service does</h2>
-  <p>
-    View MPP reads Microsoft Project files - <code>.mpp</code>, Project <code>.xml</code>, <code>.mpx</code> and <code>.mpd</code>, along with Primavera <code>.xer</code> -
-    and shows the schedule as a Gantt chart in the browser. It can also export the schedule to an
-    Excel spreadsheet. It is a reader: it does not change your file and cannot write one back.
-  </p>
+    <article class="lg-doc">
+      <p class="legal__note lg-note">
+        <span class="lg-note__tag">Plain language</span>
+        These terms describe how the service behaves, in plain language rather than legal drafting.
+      </p>
 
-  <h2>Using it without an account</h2>
-  <p>
-    Opening and converting a plan needs no account. Nothing is stored, so nothing can be returned
-    to you later. An account is needed only to keep plans and to share them by link.
-  </p>
+      <section class="lg-sec" aria-labelledby="service">
+        <h2 id="service">What the service does</h2><a class="lg-anchor" href="#service" aria-label="Link to this section">#</a>
+        <p>
+          View MPP reads Microsoft Project files - <code>.mpp</code>, Project <code>.xml</code>, <code>.mpx</code> and <code>.mpd</code>, along with Primavera <code>.xer</code> -
+          and shows the schedule as a Gantt chart in the browser. It can also export the schedule to an
+          Excel spreadsheet. It is a reader: it does not change your file and cannot write one back.
+        </p>
+      </section>
 
-  <h2>What you may upload</h2>
-  <p>
-    Only files you have the right to use. Do not upload anything you are not permitted to process
-    outside your organisation. You keep every right in your own plans; the service claims none of
-    them and does not use their contents for anything but showing and converting them for you.
-  </p>
+      <section class="lg-sec" aria-labelledby="no-account">
+        <h2 id="no-account">Using it without an account</h2><a class="lg-anchor" href="#no-account" aria-label="Link to this section">#</a>
+        <p>
+          Opening and converting a plan needs no account. Nothing is stored, so nothing can be returned
+          to you later. An account is needed only to keep plans and to share them by link.
+        </p>
+      </section>
 
-  <h2>Sharing</h2>
-  <p>
-    A shared plan is readable by anyone holding the link - or, on the paid plan, by anyone holding
-    the link and the password you set. A password needs an active paid plan: when one lapses, the
-    links it protected turn private and stop opening until it is renewed.
-    Choosing to share is your decision and your responsibility. Sharing can be revoked at any time
-    and the link stops working immediately.
-  </p>
+      <section class="lg-sec" aria-labelledby="upload">
+        <h2 id="upload">What you may upload</h2><a class="lg-anchor" href="#upload" aria-label="Link to this section">#</a>
+        <p>
+          Only files you have the right to use. Do not upload anything you are not permitted to process
+          outside your organisation. You keep every right in your own plans; the service claims none of
+          them and does not use their contents for anything but showing and converting them for you.
+        </p>
+      </section>
 
-  <h2>Limits</h2>
-  <p>
-    Uploads are capped by size, and opening plans, uploading and signing in are limited in
-    frequency, so that one visitor cannot exhaust the service for everyone. Free accounts may share a limited number
-    of plans at a time; the paid plan lifts that limit and raises the upload size.
-  </p>
+      <section class="lg-sec" aria-labelledby="sharing">
+        <h2 id="sharing">Sharing</h2><a class="lg-anchor" href="#sharing" aria-label="Link to this section">#</a>
+        <p>
+          A shared plan is readable by anyone holding the link - or, on the paid plan, by anyone holding
+          the link and the password you set. A password needs an active paid plan: when one lapses, the
+          links it protected turn private and stop opening until it is renewed.
+          Choosing to share is your decision and your responsibility. Sharing can be revoked at any time
+          and the link stops working immediately.
+        </p>
+      </section>
 
-  <h2>Paid plan</h2>
-  <p>
-    Pro costs $6.99 a month or $59 a year. Our order process is conducted by our online reseller
-    Paddle.com, which is the merchant of record for all our orders. Paddle takes the payment, adds
-    sales tax or VAT where it applies, issues the receipt and handles refunds, and its
-    <a href="https://www.paddle.com/legal/buyer-terms" rel="noopener">Buyer Terms</a> apply to the
-    purchase itself. Card details go to Paddle and never reach us.
-  </p>
-  <p>
-    A subscription renews automatically at the end of each month or year until you cancel it.
-    Cancel at any time from the account page, under Manage subscription: the next charge does not
-    happen and Pro stays until the end of the period already paid for. If a renewal payment fails,
-    it is retried for about two weeks and Pro stays on meanwhile; if it never goes through, the
-    account returns to the free plan.
-  </p>
-  <p>
-    <strong>Refunds.</strong> Within 14 days of your first payment you can ask for a full refund,
-    for any reason, at <a href="mailto:support@viewmpp.com">support@viewmpp.com</a>. After that,
-    and for renewals, payments are not refunded for the rest of a period, except where the law
-    where you live requires it. The <a href="/refunds">refund and cancellation policy</a> has the
-    details.
-  </p>
-  <p>
-    <strong>Free trial.</strong> Each account can try Pro once for 7 days without a card. The trial
-    ends by itself and nothing is charged unless you choose a plan. Accounts that received Pro free
-    during early access keep it until the date shown on the account page; that counts as their trial.
-  </p>
-  <p>
-    A price change never applies to a period you have already paid for, and it is announced by
-    email before the renewal it affects. Deleting your account cancels its subscription first.
-  </p>
+      <section class="lg-sec" aria-labelledby="limits">
+        <h2 id="limits">Limits</h2><a class="lg-anchor" href="#limits" aria-label="Link to this section">#</a>
+        <p>
+          Uploads are capped by size, and opening plans, uploading and signing in are limited in
+          frequency, so that one visitor cannot exhaust the service for everyone. Free accounts may share a limited number
+          of plans at a time; the paid plan lifts that limit and raises the upload size.
+        </p>
+      </section>
 
-  <h2>Availability and liability</h2>
-  <p>
-    The service is provided as it is, without a guarantee of uninterrupted availability. Keep your
-    own copy of anything that matters: a plan stored here is a convenience, not a backup.
-  </p>
-  <p>
-    Free or paid, the service is offered as-is: no warranty of any kind, and no liability for
-    loss arising from using it, including a plan that fails to open, an export that is wrong, or a
-    period when the site is unreachable. Your original file is never modified, so nothing here can
-    damage the copy you hold.
-  </p>
+      <section class="lg-sec" aria-labelledby="paid">
+        <h2 id="paid">Paid plan</h2><a class="lg-anchor" href="#paid" aria-label="Link to this section">#</a>
+        <p>
+          Pro costs $6.99 a month or $59 a year. Our order process is conducted by our online reseller
+          Paddle.com, which is the merchant of record for all our orders. Paddle takes the payment, adds
+          sales tax or VAT where it applies, issues the receipt and handles refunds, and its
+          <a href="https://www.paddle.com/legal/buyer-terms" rel="noopener">Buyer Terms</a> apply to the
+          purchase itself. Card details go to Paddle and never reach us.
+        </p>
+        <p>
+          A subscription renews automatically at the end of each month or year until you cancel it.
+          Cancel at any time from the account page, under Manage subscription: the next charge does not
+          happen and Pro stays until the end of the period already paid for. If a renewal payment fails,
+          it is retried for about two weeks and Pro stays on meanwhile; if it never goes through, the
+          account returns to the free plan.
+        </p>
+        <p>
+          <strong>Refunds.</strong> Within 14 days of your first payment you can ask for a full refund,
+          for any reason, at <a href="mailto:support@viewmpp.com">support@viewmpp.com</a>. After that,
+          and for renewals, payments are not refunded for the rest of a period, except where the law
+          where you live requires it. The <a href="/refunds">refund and cancellation policy</a> has the
+          details.
+        </p>
+        <p>
+          <strong>Free trial.</strong> Each account can try Pro once for 7 days without a card. The trial
+          ends by itself and nothing is charged unless you choose a plan. Accounts that received Pro free
+          during early access keep it until the date shown on the account page; that counts as their trial.
+        </p>
+        <p>
+          A price change never applies to a period you have already paid for, and it is announced by
+          email before the renewal it affects. Deleting your account cancels its subscription first.
+        </p>
+      </section>
 
-  <h2>Contact</h2>
-  <p>
-    Anything about these terms: <a href="mailto:support@viewmpp.com">support@viewmpp.com</a>.
-  </p>
-  <p class="legal__meta">Last updated: 16 November 2026</p>
+      <section class="lg-sec" aria-labelledby="liability">
+        <h2 id="liability">Availability and liability</h2><a class="lg-anchor" href="#liability" aria-label="Link to this section">#</a>
+        <p>
+          The service is provided as it is, without a guarantee of uninterrupted availability. Keep your
+          own copy of anything that matters: a plan stored here is a convenience, not a backup.
+        </p>
+        <p>
+          Free or paid, the service is offered as-is: no warranty of any kind, and no liability for
+          loss arising from using it, including a plan that fails to open, an export that is wrong, or a
+          period when the site is unreachable. Your original file is never modified, so nothing here can
+          damage the copy you hold.
+        </p>
+      </section>
+
+      <section class="lg-sec" aria-labelledby="contact">
+        <h2 id="contact">Contact</h2><a class="lg-anchor" href="#contact" aria-label="Link to this section">#</a>
+        <p>
+          Anything about these terms: <a href="mailto:support@viewmpp.com">support@viewmpp.com</a>.
+        </p>
+      </section>
+    </article>
+  </div>
 </main>
 
 {{template "sitefooter" .}}
+{{end}}
+
+{{define "scripts"}}
+<script src="/static/js/legal.js?v={{.Version}}-1"></script>
 {{end}}

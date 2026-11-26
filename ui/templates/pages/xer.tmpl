@@ -1,33 +1,83 @@
 {{define "title"}}Open an .xer file without Primavera P6 | View MPP{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-6">
+<link rel="stylesheet" href="/static/css/xer.css?v={{.Version}}-2">
+{{end}}
+
+{{define "xr-task-rows"}}
+<div class="xr-row xr-row--t"><span class="xr-k">%T</span><span>TASK</span></div>
+<div class="xr-row xr-row--f xr-task"><span class="xr-k">%F</span><span>task_id</span><span>task_code</span><span>task_name</span><span>early_end_date</span></div>
+<div class="xr-row xr-task" data-task="2101"><span class="xr-k">%R</span><span class="xr-id">2101</span><span>A1000</span><span>Site possession</span><span>2026-03-02 08:00</span></div>
+<div class="xr-row xr-task" data-task="2102"><span class="xr-k">%R</span><span class="xr-id">2102</span><span>A1010</span><span>Strip out and protection</span><span>2026-03-13 17:00</span></div>
+<div class="xr-row xr-task" data-task="2103"><span class="xr-k">%R</span><span class="xr-id">2103</span><span>A1020</span><span>First fix services</span><span>2026-04-24 17:00</span></div>
+<div class="xr-row xr-task" data-task="2104"><span class="xr-k">%R</span><span class="xr-id">2104</span><span>A1030</span><span>Partitions and ceilings</span><span>2026-05-29 17:00</span></div>
+<div class="xr-row xr-task" data-task="2105"><span class="xr-k">%R</span><span class="xr-id">2105</span><span>A1040</span><span>Second fix and finishes</span><span>2026-05-29 17:00</span></div>
+<div class="xr-row xr-task" data-task="2106"><span class="xr-k">%R</span><span class="xr-id">2106</span><span>A1050</span><span>Practical completion</span><span>2026-05-29 17:00</span></div>
+{{end}}
+
+{{define "xr-pred-rows"}}
+<div class="xr-row xr-row--t"><span class="xr-k">%T</span><span>TASKPRED</span></div>
+<div class="xr-row xr-row--f xr-pred"><span class="xr-k">%F</span><span>task_pred_id</span><span>task_id</span><span>pred_task_id</span><span>pred_type</span><span>lag_hr_cnt</span></div>
+<div class="xr-row xr-pred" data-link="2102-2101"><span class="xr-k">%R</span><span>5001</span><span class="xr-id">2102</span><span class="xr-id xr-id--p">2101</span><span>PR_FS</span><span>0</span></div>
+<div class="xr-row xr-pred" data-link="2103-2102"><span class="xr-k">%R</span><span>5002</span><span class="xr-id">2103</span><span class="xr-id xr-id--p">2102</span><span>PR_FS</span><span>0</span></div>
+<div class="xr-row xr-pred" data-link="2104-2103"><span class="xr-k">%R</span><span>5003</span><span class="xr-id">2104</span><span class="xr-id xr-id--p">2103</span><span>PR_FS</span><span>0</span></div>
+<div class="xr-row xr-pred" data-link="2105-2104"><span class="xr-k">%R</span><span>5004</span><span class="xr-id">2105</span><span class="xr-id xr-id--p">2104</span><span>PR_SS</span><span>40</span></div>
+<div class="xr-row xr-pred" data-link="2106-2105"><span class="xr-k">%R</span><span>5005</span><span class="xr-id">2106</span><span class="xr-id xr-id--p">2105</span><span>PR_FS</span><span>0</span></div>
+<div class="xr-row xr-pred" data-link="2106-2104"><span class="xr-k">%R</span><span>5006</span><span class="xr-id">2106</span><span class="xr-id xr-id--p">2104</span><span>PR_FS</span><span>0</span></div>
+{{end}}
+
 {{define "main"}}
-<main class="landing centered" id="landing">
-{{template "crumbs" .}}
+<main class="landing home landing-page xr" id="landing">
+  <header class="xr-hero">
+    <div class="home-topline landing-topline" data-rise>{{template "crumbs" .}}<a href="/examples" class="arrow-link"><span class="arrow-link__label">Open a sample plan</span> <span aria-hidden="true">↗</span></a></div>
+    <div class="xr-wide xr-hero__grid">
+      <div class="xr-hero__copy">
+        <p class="xr-chip" data-rise="1"><code>%T TASKPRED</code>Primavera P6 exchange format</p>
+        <h1 data-rise="2">Open an .xer file without Primavera</h1>
+        <p class="lead" data-rise="3">
+          An <code>.xer</code> file is a schedule exported from Primavera P6. Drop it below and read it
+          as a Gantt chart in your browser - no P6 licence, no install, no signup.
+        </p>
 
-  <h1>Open an .xer file without Primavera</h1>
-  <p class="lead">
-    An <code>.xer</code> file is a schedule exported from Primavera P6. Drop it below and read it
-    as a Gantt chart in your browser - no P6 licence, no install, no signup.
-  </p>
+        <div class="drop home-drop xr-drop" id="drop" data-rise="4" data-rise-visual data-max-upload="{{.MaxUpload}}" data-open-saved>
+          <p class="drop__hint">Drop your .xer file here</p>
+          <p class="home-drop__sub">Drag it here, or choose it from your computer.</p>
+          <label for="file" class="home-open">
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3m-4 4 4-4 4 4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+            Open a file
+            <input type="file" id="file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" aria-label="Open a project file">
+          </label>
+          <ul class="drop__terms">
+            <li>.mpp .xml .mpx .mpd .xer</li>
+            <li>up to {{.MaxUploadLabel}}</li>
+            <li>no signup</li>
+          </ul>
+        </div>
 
-  <div class="drop" id="drop" data-max-upload="{{.MaxUpload}}" data-open-saved>
-    <input type="file" id="file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" hidden>
-    <p class="drop__hint">Drop a file here or <label for="file" class="link">pick one from disk</label></p>
-    <p class="drop__promise">Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
-    <ul class="drop__terms">
-      <li>.mpp .xml .mpx .mpd .xer</li>
-      <li>up to {{.MaxUploadLabel}}</li>
-      <li>no signup</li>
-    </ul>
-  </div>
+        <p class="drop__error is-hidden" id="error" role="alert"></p>
+        <p class="home-privacy" data-rise="5"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6 3v5c0 4-6 7-6 7s-6-3-6-7V5l6-3Z"/><path d="m7 9 2 2 4-4"/></svg>Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
+        <ul class="xr-next" data-rise="6">
+          <li>Need the activities as a spreadsheet instead? <a href="/mpp-to-excel">Export the schedule to Excel</a></li>
+          <li>Got last month's update and this month's? <a href="/schedule-comparison">Compare the two .xer files</a></li>
+          <li>Need the next three weeks for the site? <a href="/lookahead-schedule">Cut a 3-week lookahead</a></li>
+        </ul>
+      </div>
 
-  <p class="drop__error is-hidden" id="error"></p>
-
-  <p class="aside-link">
-    Need the activities as a spreadsheet instead? <a href="/mpp-to-excel">Export the schedule to Excel</a>
-    <br>Got last month's update and this month's? <a href="/schedule-comparison">Compare the two .xer files</a>
-    <br>Need the next three weeks for the site? <a href="/lookahead-schedule">Cut a 3-week lookahead</a>
-  </p>
+      <figure class="xr-file" data-xr-hero data-rise="4" data-rise-visual aria-hidden="true">
+        <div class="xr-file__bar"><span class="xr-dots"><i></i><i></i><i></i></span><span class="xr-file__name">fit-out.xer</span><span class="xr-file__tag" data-xr-count>1 relationship = 2 lookups</span></div>
+        <div class="xr-file__body">
+          <div class="xr-lines">
+            <div class="xr-row xr-row--h"><span class="xr-k">ERMHDR</span><span>19.12</span><span>2026-11-02</span><span>Project</span></div>
+            {{template "xr-task-rows"}}
+            {{template "xr-pred-rows"}}
+            <div class="xr-row xr-row--t"><span class="xr-k">%E</span></div>
+          </div>
+          <svg class="xr-arcs" data-xr-arcs></svg>
+        </div>
+      </figure>
+    </div>
+  </header>
 
   <section class="prose">
 <p class="prose__answer">
@@ -37,169 +87,252 @@
   resources and the critical flag come through as a Gantt chart, with no P6 involved.
 </p>
 
-<h2>An .xer is not a Microsoft Project file</h2>
+<div class="xr-block xr-families" role="region" aria-labelledby="families-title">
+  <div class="xr-wide xr-families__grid">
+    <div class="xr-families__text" data-appear>
+      <p class="xr-kicker">Two families of schedule</p>
+      <h2 id="families-title">An .xer is not a Microsoft Project file</h2>
+      <p>
+        This is the first thing worth clearing up, because it sends people to the wrong tools. Primavera
+        P6 is Oracle's scheduling application, and it is what large construction, energy, rail and
+        infrastructure contracts are planned in. The <code>.xer</code> is its exchange format - the file
+        you hand to somebody outside your own P6 database.
+      </p>
+      <p>
+        So if one landed in your inbox, the sender does not schedule in Microsoft Project, and the
+        viewers written for <code>.mpp</code> will not help you. It also tells you something about the
+        plan itself: P6 schedules are usually large. Two thousand activities is an ordinary week on a
+        major project, not an outlier.
+      </p>
+      <p>
+        This site reads both families - <code>.xer</code> from Primavera, and <code>.mpp</code>,
+        <code>.xml</code>, <code>.mpx</code> and <code>.mpd</code> from Microsoft Project. If you sit
+        between two contractors who use different tools, that is one page instead of two - and if the
+        next file is <a href="/open-mpp-file-without-ms-project">an .mpp</a> or
+        <a href="/open-microsoft-project-xml">a Project .xml</a>, those have pages of their own.
+      </p>
+    </div>
+    <div class="xr-map" data-appear="card" aria-hidden="true">
+      <div class="xr-map__src">
+        <div class="xr-map__node"><b>Primavera P6</b><span><code>.xer</code></span></div>
+        <div class="xr-map__node"><b>Microsoft Project</b><span><code>.mpp</code><code>.xml</code><code>.mpx</code><code>.mpd</code></span></div>
+      </div>
+      <svg class="xr-map__lines" viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M25 0 C25 30, 50 30, 50 60"/><path d="M75 0 C75 30, 50 30, 50 60"/></svg>
+      <div class="xr-map__dst"><b>One page in the browser</b><span>Both families, the same chart</span></div>
+      <div class="xr-map__stat"><strong>2,000</strong><span>activities is an ordinary week on a major P6 project</span></div>
+    </div>
+  </div>
+</div>
 
-<p>
-  This is the first thing worth clearing up, because it sends people to the wrong tools. Primavera
-  P6 is Oracle's scheduling application, and it is what large construction, energy, rail and
-  infrastructure contracts are planned in. The <code>.xer</code> is its exchange format - the file
-  you hand to somebody outside your own P6 database.
-</p>
+<div class="xr-block xr-trap" role="region" aria-labelledby="trap-title">
+  <div class="xr-wide">
+    <div class="xr-trap__head" data-appear>
+      <p class="xr-kicker">Plain text, not a plan</p>
+      <h2 id="trap-title">It opens in a text editor, and that is the trap</h2>
+    </div>
+    <div class="xr-trap__grid">
+      <div class="xr-trap__text" data-appear>
+        <p>
+          An <code>.xer</code> is plain text. You can open it in Notepad right now and see readable
+          content: a block of activities, then a block of relationships, then calendars, resources and
+          work breakdown, each one a table of tab-separated rows.
+        </p>
+        <p>
+          Which is exactly why people lose an afternoon to it. The file opens, so it feels like it should
+          be readable, and it is not - because a schedule is a graph, not a table. The relationships live
+          in their own block as pairs of activity identifiers with a link type and a lag. To find out what
+          one activity is waiting for, you look its identifier up in that block, then look each
+          predecessor identifier back up in the activity block to find out what it is called. Following a
+          chain four links deep is eight lookups, done by eye, with no room for a mistake.
+        </p>
+        <p>
+          Durations are recorded in hours. Dates are timestamps. Nothing in the file marks what is late,
+          what is critical, or what a delay here would do to the finish date - those are conclusions you
+          draw from the structure, and the structure is what a text editor cannot show you.
+        </p>
+      </div>
+      <div class="xr-chain" data-xr-chain data-appear="card">
+        <div class="xr-chain__top">
+          <p class="xr-chain__title">Follow Practical completion back by hand</p>
+          <p class="xr-chain__count"><b data-xr-lookups>0</b> lookups</p>
+        </div>
+        <div class="xr-chain__file" aria-hidden="true">
+          <div class="xr-lines xr-lines--sm">
+            {{template "xr-task-rows"}}
+            {{template "xr-pred-rows"}}
+          </div>
+        </div>
+        <p class="xr-chain__log" data-xr-log aria-live="polite">Start at activity 2106. Its predecessors are in the TASKPRED block.</p>
+        <div class="xr-chain__actions">
+          <button type="button" class="xr-btn" data-xr-step>Follow one link back</button>
+          <button type="button" class="xr-btn xr-btn--ghost" data-xr-reset hidden>Start again</button>
+        </div>
+        <div class="xr-mini" aria-hidden="true">
+          <p class="xr-mini__label">The same chain in the chart <span data-xr-mini-note>one look</span></p>
+          <div class="xr-mini__chart">
+            <i class="m a"></i><i class="b c1"></i><i class="b c2"></i><i class="b c3"></i><i class="b c4"></i><i class="m f"></i>
+            <svg viewBox="0 0 100 120" preserveAspectRatio="none"><path d="M5 14 V30 H8"/><path d="M24 30 H25 V50 H26"/><path d="M56 50 H57 V70 H58"/><path d="M58 76 V90 H63"/><path d="M90 90 H91 V110 H92"/><path d="M80 70 H82 V104"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <dl class="xr-decoder" data-appear="card" aria-label="What the fields in an .xer mean">
+      <div><dt><code>target_drtn_hr_cnt</code><span>240</span></dt><dd>Duration, in hours. 240 is thirty days on an eight-hour calendar.</dd></div>
+      <div><dt><code>early_end_date</code><span>2026-04-24 17:00</span></dt><dd>A timestamp, down to the hour.</dd></div>
+      <div><dt><code>pred_type</code><span>PR_FS</span></dt><dd>Finish-to-start. The others are PR_SS, PR_FF and PR_SF.</dd></div>
+      <div><dt><code>lag_hr_cnt</code><span>40</span></dt><dd>Lag between two activities, also in hours.</dd></div>
+    </dl>
+  </div>
+</div>
 
-<p>
-  So if one landed in your inbox, the sender does not schedule in Microsoft Project, and the
-  viewers written for <code>.mpp</code> will not help you. It also tells you something about the
-  plan itself: P6 schedules are usually large. Two thousand activities is an ordinary week on a
-  major project, not an outlier.
-</p>
+<div class="xr-block xr-questions" role="region" aria-labelledby="questions-title">
+  <div class="xr-wide">
+    <div class="xr-questions__head" data-appear>
+      <p class="xr-kicker">Why you opened it</p>
+      <h2 id="questions-title">The four questions you actually have</h2>
+      <p>
+        Nobody reads someone else's schedule for pleasure. There are four things people open one to find
+        out, and they are the four things the chart answers at a glance.
+      </p>
+    </div>
+    <ul class="xr-q">
+      <li data-appear="card">
+        <span class="xr-q__art xr-q__art--finish" aria-hidden="true"><span class="xr-q__dates"><b>Start</b>2 Mar<b>Finish</b>29 May</span><span class="xr-q__hist"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+        <p><strong>When does it finish?</strong> The project start and finish sit at the top, and the
+        bars show you how the work is distributed between them - whether the plan is evenly loaded or
+        everything piles into the last two months.</p>
+      </li>
+      <li data-appear="card">
+        <span class="xr-q__art xr-q__art--crit" aria-hidden="true"><i></i><i></i><i></i><i class="is-off"></i></span>
+        <p><strong>What is on the critical path?</strong> Critical activities are marked as the file
+        records them, so you can see which chain actually drives the end date rather than guessing
+        from bar lengths.</p>
+      </li>
+      <li data-appear="card">
+        <span class="xr-q__art xr-q__art--late" aria-hidden="true"><i></i><i class="is-late"></i><i></i><em>Today</em></span>
+        <p><strong>What is already late?</strong> Every activity is set against today's date, so work
+        that should have finished and has not stands out without you working the dates out in your
+        head. Progress is read from the file as well, with the caveat below.</p>
+      </li>
+      <li data-appear="card">
+        <span class="xr-q__art xr-q__art--wait" aria-hidden="true"><span class="xr-q__pop"><b>A1040 Second fix and finishes</b><small>Predecessor</small>A1030 Partitions and ceilings <em>SS +5d</em></span></span>
+        <p><strong>What does this one wait for?</strong> Click an activity and its predecessors and
+        successors are listed by name, with the link type and any lag - the lookup that costs eight
+        steps in a text editor.</p>
+      </li>
+    </ul>
+  </div>
+</div>
 
-<p>
-  This site reads both families - <code>.xer</code> from Primavera, and <code>.mpp</code>,
-  <code>.xml</code>, <code>.mpx</code> and <code>.mpd</code> from Microsoft Project. If you sit
-  between two contractors who use different tools, that is one page instead of two - and if the
-  next file is <a href="/open-mpp-file-without-ms-project">an .mpp</a> or
-  <a href="/open-microsoft-project-xml">a Project .xml</a>, those have pages of their own.
-</p>
+<div class="xr-block xr-survive" role="region" aria-labelledby="survive-title">
+  <div class="xr-wide">
+    <div class="xr-survive__head" data-appear>
+      <p class="xr-kicker">An honest list</p>
+      <h2 id="survive-title">What survives the read, and what stays behind</h2>
+      <p>
+        Being specific about this matters more here than on most pages, because P6 carries a great deal
+        that a viewer does not need and should not pretend to have.
+      </p>
+    </div>
+    <div class="xr-survive__grid">
+      <div class="xr-keep" data-appear="card">
+        <p class="xr-keep__title"><span class="xr-dot is-keep"></span>Comes across</p>
+        <p>
+          What comes across: activity names and identifiers, the work breakdown structure they sit in,
+          start and finish dates, durations, progress, milestones, summary levels, the critical
+          flag, relationships with their type and lag, resource names and their assignments, activity
+          notes, and one baseline's start and finish if the file carries one.
+        </p>
+      </div>
+      <div class="xr-left" data-appear="card">
+        <p class="xr-keep__title"><span class="xr-dot is-left"></span>Stays in P6</p>
+        <p class="xr-left__intro">What stays behind, and why you should know before you rely on it:</p>
+        <details class="xr-why">
+          <summary><strong>Float.</strong></summary>
+          <p>You can see which activities are marked critical. You cannot see how many days of total float the others have, which is the number a planner would reach for next.</p>
+        </details>
+        <details class="xr-why">
+          <summary><strong>Percent complete as P6 records it.</strong></summary>
+          <p>P6 lets every activity keep its progress in a different way - physically, by duration, or by units - and the chart does not follow that per-activity setting. Work marked finished is drawn as finished and work not yet started as untouched, which is right far more often than not. But an activity that is under way can show as untouched where P6 would put a figure against it. Read the bars as the schedule and the progress as an indication.</p>
+        </details>
+        <details class="xr-why">
+          <summary><strong>Calendars per activity.</strong></summary>
+          <p>P6 assigns a calendar to each activity; the chart keeps one project calendar and its non-working days. On a schedule that mixes six-day and seven-day working, the bars are the file's own dates, but the shading behind them is a simplification.</p>
+        </details>
+        <details class="xr-why">
+          <summary><strong>Cost and resource loading.</strong></summary>
+          <p>Resource names and assignments come across. Money, quantities and hour-by-hour spreading do not.</p>
+        </details>
+        <ul class="xr-left__more">
+          <li><strong>Activity codes and user-defined fields.</strong></li>
+          <li><strong>More than one baseline</strong>, and any comparison between them.</li>
+          <li><strong>Layouts, filters and grouping</strong> saved inside P6, which live in the database rather than in the file.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="xr-oneway" data-appear>
+      And the direction is one way. This reads a schedule; it does not write one. Nothing here
+      produces an <code>.xer</code>, and nothing you do on the page changes the file you dropped.
+    </p>
+  </div>
+</div>
 
-<h2>It opens in a text editor, and that is the trap</h2>
+<div class="xr-block xr-pdf" role="region" aria-labelledby="pdf-title">
+  <div class="xr-wide xr-pdf__grid">
+    <div class="xr-pdf__text" data-appear>
+      <p class="xr-kicker">Pages of bars</p>
+      <h2 id="pdf-title">The usual answer is a PDF, and it is a poor one</h2>
+      <p>
+        Ask a planner for something you can open and you will normally be sent a PDF export. For a
+        two-hundred-activity plan that is tolerable. For the size P6 schedules actually reach it is a
+        wall: pages of bars at a scale where the text is unreadable, no way to collapse a phase you do
+        not care about, no way to follow a link, and no way to search for the one activity your own work
+        depends on.
+      </p>
+      <p>
+        A picture of a schedule also goes stale the day it is exported, and it gives you no way to tell
+        whether it has. The file does not have that problem - drop a newer one and the chart is newer.
+      </p>
+    </div>
+    <div class="xr-wall" data-appear="card" aria-hidden="true">
+      <div class="xr-wall__pages">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <p class="xr-wall__label">24 pages, exported last Tuesday</p>
+    </div>
+  </div>
+</div>
 
-<p>
-  An <code>.xer</code> is plain text. You can open it in Notepad right now and see readable
-  content: a block of activities, then a block of relationships, then calendars, resources and
-  work breakdown, each one a table of tab-separated rows.
-</p>
-
-<p>
-  Which is exactly why people lose an afternoon to it. The file opens, so it feels like it should
-  be readable, and it is not - because a schedule is a graph, not a table. The relationships live
-  in their own block as pairs of activity identifiers with a link type and a lag. To find out what
-  one activity is waiting for, you look its identifier up in that block, then look each
-  predecessor identifier back up in the activity block to find out what it is called. Following a
-  chain four links deep is eight lookups, done by eye, with no room for a mistake.
-</p>
-
-<p>
-  Durations are recorded in hours. Dates are timestamps. Nothing in the file marks what is late,
-  what is critical, or what a delay here would do to the finish date - those are conclusions you
-  draw from the structure, and the structure is what a text editor cannot show you.
-</p>
-
-<h2>The four questions you actually have</h2>
-
-<p>
-  Nobody reads someone else's schedule for pleasure. There are four things people open one to find
-  out, and they are the four things the chart answers at a glance.
-</p>
-
-<ul class="facts">
-  <li>
-    <strong>When does it finish?</strong> The project start and finish sit at the top, and the
-    bars show you how the work is distributed between them - whether the plan is evenly loaded or
-    everything piles into the last two months.
-  </li>
-  <li>
-    <strong>What is on the critical path?</strong> Critical activities are marked as the file
-    records them, so you can see which chain actually drives the end date rather than guessing
-    from bar lengths.
-  </li>
-  <li>
-    <strong>What is already late?</strong> Every activity is set against today's date, so work
-    that should have finished and has not stands out without you working the dates out in your
-    head. Progress is read from the file as well, with the caveat below.
-  </li>
-  <li>
-    <strong>What does this one wait for?</strong> Click an activity and its predecessors and
-    successors are listed by name, with the link type and any lag - the lookup that costs eight
-    steps in a text editor.
-  </li>
-</ul>
-
-<h2>What survives the read, and what stays behind</h2>
-
-<p>
-  Being specific about this matters more here than on most pages, because P6 carries a great deal
-  that a viewer does not need and should not pretend to have.
-</p>
-
-<p>
-  What comes across: activity names and identifiers, the work breakdown structure they sit in,
-  start and finish dates, durations, progress, milestones, summary levels, the critical
-  flag, relationships with their type and lag, resource names and their assignments, activity
-  notes, and one baseline's start and finish if the file carries one.
-</p>
-
-<p>
-  What stays behind, and why you should know before you rely on it:
-</p>
-
-<ul class="facts">
-  <li>
-    <strong>Float.</strong> You can see which activities are marked critical. You cannot see how
-    many days of total float the others have, which is the number a planner would reach for next.
-  </li>
-  <li>
-    <strong>Percent complete as P6 records it.</strong> P6 lets every activity keep its progress
-    in a different way - physically, by duration, or by units - and the chart does not follow that
-    per-activity setting. Work marked finished is drawn as finished and work not yet started as
-    untouched, which is right far more often than not. But an activity that is under way can show
-    as untouched where P6 would put a figure against it. Read the bars as the schedule and the
-    progress as an indication.
-  </li>
-  <li>
-    <strong>Calendars per activity.</strong> P6 assigns a calendar to each activity; the chart
-    keeps one project calendar and its non-working days. On a schedule that mixes six-day and
-    seven-day working, the bars are the file's own dates, but the shading behind them is a
-    simplification.
-  </li>
-  <li>
-    <strong>Cost and resource loading.</strong> Resource names and assignments come across. Money,
-    quantities and hour-by-hour spreading do not.
-  </li>
-  <li><strong>Activity codes and user-defined fields.</strong></li>
-  <li><strong>More than one baseline</strong>, and any comparison between them.</li>
-  <li><strong>Layouts, filters and grouping</strong> saved inside P6, which live in the database rather than in the file.</li>
-</ul>
-
-<p>
-  And the direction is one way. This reads a schedule; it does not write one. Nothing here
-  produces an <code>.xer</code>, and nothing you do on the page changes the file you dropped.
-</p>
-
-<h2>The usual answer is a PDF, and it is a poor one</h2>
-
-<p>
-  Ask a planner for something you can open and you will normally be sent a PDF export. For a
-  two-hundred-activity plan that is tolerable. For the size P6 schedules actually reach it is a
-  wall: pages of bars at a scale where the text is unreadable, no way to collapse a phase you do
-  not care about, no way to follow a link, and no way to search for the one activity your own work
-  depends on.
-</p>
-
-<p>
-  A picture of a schedule also goes stale the day it is exported, and it gives you no way to tell
-  whether it has. The file does not have that problem - drop a newer one and the chart is newer.
-</p>
-
-<h2>Common questions</h2>
-
-<dl class="faq">
-  <dt>What is an .xer file?</dt>
-  <dd>The exchange format Primavera P6 uses to move a schedule out of its database - activities, relationships, calendars, resources and the work breakdown structure, written as plain text tables in one file.</dd>
-
-  <dt>Do I need Primavera P6 to open it?</dt>
-  <dd>Not to read it. Drop the file here and the schedule is drawn as a Gantt chart in the browser. You need P6 to edit or reschedule the plan, which is not what this does.</dd>
-
-  <dt>Is my schedule stored anywhere?</dt>
-  <dd>No. The file is read in memory and gone as soon as the chart is drawn. An account exists only if you want plans kept so you can come back to them or share a link.</dd>
-
-  <dt>Can I get the activities into Excel?</dt>
-  <dd>Yes. The same read produces <a href="/mpp-to-excel">a spreadsheet</a> - one row per activity, with dates as real dates, durations, resources and predecessors. It works for .xer exactly as it does for a Microsoft Project file.</dd>
-
-  <dt>Can I edit the schedule or reschedule it?</dt>
-  <dd>No, and deliberately so. This is a reader. Your file is never altered, and nothing here can write an .xer back.</dd>
-
-</dl>
-
+<div class="xr-block xr-faq" role="region" aria-labelledby="faq-title">
+  <div class="xr-wide">
+    <h2 id="faq-title" data-appear>Common questions</h2>
+    <div class="xr-qfile" data-appear="card">
+      <p class="xr-qfile__head" aria-hidden="true"><span class="xr-k">%T</span>QUESTIONS</p>
+      <details class="xr-qrow">
+        <summary><span class="xr-k" aria-hidden="true">%R</span>What is an .xer file?</summary>
+        <p>The exchange format Primavera P6 uses to move a schedule out of its database - activities, relationships, calendars, resources and the work breakdown structure, written as plain text tables in one file.</p>
+      </details>
+      <details class="xr-qrow">
+        <summary><span class="xr-k" aria-hidden="true">%R</span>Do I need Primavera P6 to open it?</summary>
+        <p>Not to read it. Drop the file here and the schedule is drawn as a Gantt chart in the browser. You need P6 to edit or reschedule the plan, which is not what this does.</p>
+      </details>
+      <details class="xr-qrow">
+        <summary><span class="xr-k" aria-hidden="true">%R</span>Is my schedule stored anywhere?</summary>
+        <p>No. The file is read in memory and gone as soon as the chart is drawn. An account exists only if you want plans kept so you can come back to them or share a link.</p>
+      </details>
+      <details class="xr-qrow">
+        <summary><span class="xr-k" aria-hidden="true">%R</span>Can I get the activities into Excel?</summary>
+        <p>Yes. The same read produces <a href="/mpp-to-excel">a spreadsheet</a> - one row per activity, with dates as real dates, durations, resources and predecessors. It works for .xer exactly as it does for a Microsoft Project file.</p>
+      </details>
+      <details class="xr-qrow">
+        <summary><span class="xr-k" aria-hidden="true">%R</span>Can I edit the schedule or reschedule it?</summary>
+        <p>No, and deliberately so. This is a reader. Your file is never altered, and nothing here can write an .xer back.</p>
+      </details>
+      <p class="xr-qfile__end" aria-hidden="true"><span class="xr-k">%E</span></p>
+    </div>
+  </div>
+</div>
   </section>
 </main>
 
@@ -214,4 +347,5 @@
 <script src="/static/js/wish.js?v={{.Version}}"></script>
 <script src="/static/js/compare.js?v={{.Version}}"></script>
 <script src="/static/js/save.js?v={{.Version}}"></script>
+<script src="/static/js/xer.js?v={{.Version}}-1"></script>
 {{end}}

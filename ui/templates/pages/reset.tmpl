@@ -1,22 +1,43 @@
 {{define "title"}}Choose a new password - View MPP{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/auth.css?v={{.Version}}-13">
+{{end}}
+
 {{define "main"}}
-<main class="auth centered">
-  <h1>Choose a new password</h1>
+<main class="home auth-page">
+  {{template "authscene" .}}
+  <div class="home-stage">
+    <div class="auth-page__body auth-page__body--roomy" data-rise data-rise-visual>
+      {{template "authbadge" .}}
+      <header class="auth-page__header">
+        <h1 data-rise="1">Choose a new password</h1>
+        <p class="auth-page__intro" data-rise="2">You will be signed in as soon as it is saved.</p>
+      </header>
 
+      {{$passwordError := index .Form.FieldErrors "password"}}
+      <form action="/reset/{{.Form.Token}}" method="POST" novalidate data-busy>
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
 
-  <form action="/reset/{{.Form.Token}}" method="POST" novalidate>
-    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+        <div class="field" data-rise="3">
+          <label for="password">New password</label>
+          <div class="auth-page__secret">
+            <input id="password" type="password" name="password" autocomplete="new-password" autofocus required
+                   aria-describedby="{{if $passwordError}}password-error {{end}}password-hint"
+                   {{if $passwordError}}aria-invalid="true"{{end}}>
+            {{template "authreveal" .}}
+          </div>
+          {{with $passwordError}}<span class="field__error" id="password-error" role="alert">{{.}}</span>{{end}}
+          <p class="field__hint" id="password-hint">At least 8 characters.</p>
+        </div>
 
-    <div class="field">
-      <label for="password">New password</label>
-      {{with index .Form.FieldErrors "password"}}<span class="field__error">{{.}}</span>{{end}}
-      <input id="password" type="password" name="password" autocomplete="new-password" autofocus required>
-      <p class="field__hint">At least 8 characters.</p>
+        <button class="btn btn--solid" data-rise="4" type="submit">Save and sign in</button>
+      </form>
     </div>
-
-    <button class="btn btn--primary" type="submit">Save and sign in</button>
-  </form>
+  </div>
 </main>
 {{end}}
 
+{{define "scripts"}}
+<script src="/static/js/auth.js?v={{.Version}}-3"></script>
+{{end}}

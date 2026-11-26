@@ -1,107 +1,154 @@
 {{define "title"}}Cookie Policy - View MPP{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/legal.css?v={{.Version}}-1">
+{{end}}
+
 {{define "main"}}
-<main class="page page--text legal centered">
+<main class="page legal lg centered">
 {{template "crumbs" .}}
-  <header class="page__head">
+  <nav class="lg-switch" aria-label="Legal documents">
+    <a href="/privacy">Privacy</a>
+    <a href="/cookies" aria-current="page">Cookies</a>
+    <a href="/terms">Terms</a>
+    <a href="/refunds">Refunds</a>
+  </nav>
+
+  <header class="page__head lg-head">
+    <p class="lg-kicker">Legal</p>
     <h1>Cookie Policy</h1>
+    <p class="legal__meta lg-updated">Last updated: 12 November 2026</p>
   </header>
 
-  <p>
-    View MPP uses cookies to support sign-in, protect forms, and remember access to
-    password-protected plans. We also use local storage to remember your appearance preference,
-    when you dismiss the sharing prompt, and how you responded to our questions about what to
-    build next, so we do not keep asking. We do not use these technologies to track you across
-    websites, and we do not use third-party analytics or advertising trackers.
-  </p>
+  <div class="lg-body">
+    <aside class="lg-toc">
+      <nav aria-label="On this page" data-lg-toc>
+        <p class="lg-toc__title">On this page</p>
+        <ol>
+          <li><a href="#storage">Cookies and local storage</a></li>
+          <li><a href="#cookies">Cookies we use</a></li>
+          <li><a href="#preferences">Preferences saved in your browser</a></li>
+          <li><a href="#choices">Your choices</a></li>
+          <li><a href="#updates">Updates and contact</a></li>
+        </ol>
+      </nav>
+    </aside>
 
-  <h2>Cookies and local storage</h2>
-  <p>
-    Cookies are small values saved by your browser and sent back to this site with requests.
-    Local storage keeps preferences in your browser; those values are not automatically sent
-    with requests. All the items listed below are set by View MPP for this site.
-  </p>
+    <article class="lg-doc">
+      <p class="lg-lead">
+        View MPP uses cookies to support sign-in, protect forms, and remember access to
+        password-protected plans. We also use local storage to remember your appearance preference,
+        when you dismiss the sharing prompt, and how you responded to our questions about what to
+        build next, so we do not keep asking. We do not use these technologies to track you across
+        websites, and we do not use third-party analytics or advertising trackers.
+      </p>
 
-  <h2>Cookies we use</h2>
-  <table role="table" class="legal__table legal__table--cookies" aria-label="Cookies used by View MPP">
-    <thead role="rowgroup">
-      <tr role="row"><th role="columnheader" scope="col">Name</th><th role="columnheader" scope="col">Purpose and when it is set</th><th role="columnheader" scope="col">How long it lasts</th></tr>
-    </thead>
-    <tbody role="rowgroup">
-      <tr role="row">
-        <th role="rowheader" scope="row"><code>__Host-session</code></th>
-        <td role="cell" data-label="Purpose">Remembers sign-in, access after you unlock a protected plan, and temporary messages between pages. Set when one of these actions needs a session.</td>
-        <td role="cell" data-label="How long it lasts">Until the session expires. The default lifetime is 12 hours; renewing a session starts a new lifetime. Signing out removes this cookie.</td>
-      </tr>
-      <tr role="row">
-        <th role="rowheader" scope="row"><code>__Host-csrf</code></th>
-        <td role="cell" data-label="Purpose">Helps protect forms against forged submissions. Set when a page needs a form-security token, and replaced when a session is renewed.</td>
-        <td role="cell" data-label="How long it lasts">Expires at the session expiry time used when it is set. The default session lifetime is 12 hours.</td>
-      </tr>
-    </tbody>
-  </table>
-  <p>
-    The session cookie contains a random identifier linked to session information on our server.
-    Neither cookie contains your uploaded plan or password. Both are sent only over HTTPS and
-    cannot be read by JavaScript. Closing your browser does not necessarily remove them.
-  </p>
+      <section class="lg-sec" aria-labelledby="storage">
+        <h2 id="storage">Cookies and local storage</h2><a class="lg-anchor" href="#storage" aria-label="Link to this section">#</a>
+        <p>
+          Cookies are small values saved by your browser and sent back to this site with requests.
+          Local storage keeps preferences in your browser; those values are not automatically sent
+          with requests. All the items listed below are set by View MPP for this site.
+        </p>
+      </section>
 
-  <h2>Preferences saved in your browser</h2>
-  <table role="table" class="legal__table legal__table--cookies" aria-label="Local storage used by View MPP">
-    <thead role="rowgroup">
-      <tr role="row"><th role="columnheader" scope="col">Name</th><th role="columnheader" scope="col">Purpose and when it is saved</th><th role="columnheader" scope="col">How long it lasts</th></tr>
-    </thead>
-    <tbody role="rowgroup">
-      <tr role="row">
-        <th role="rowheader" scope="row"><code>mpp-theme</code></th>
-        <td role="cell" data-label="Purpose">Remembers light, dark, or system mode after you choose an appearance setting.</td>
-        <td role="cell" data-label="How long it lasts">No automatic expiry. Kept until you or your browser clear this site's data; choosing another mode updates it.</td>
-      </tr>
-      <tr role="row">
-        <th role="rowheader" scope="row"><code>mpp-send-dismissed</code></th>
-        <td role="cell" data-label="Purpose">Remembers that you dismissed the prompt about sharing your own plans when viewing someone else's shared plan. Saved only when you dismiss it.</td>
-        <td role="cell" data-label="How long it lasts">No automatic expiry. Kept until you or your browser clear this site's data.</td>
-      </tr>
-      <tr role="row">
-        <th role="rowheader" scope="row"><code>mpp-wish-voted</code></th>
-        <td role="cell" data-label="Purpose">Remembers which features marked "soon" you have already clicked, so a second click is not counted as another vote. Saved the first time you click one.</td>
-        <td role="cell" data-label="How long it lasts">No automatic expiry. Kept until you or your browser clear this site's data.</td>
-      </tr>
-      <tr role="row">
-        <th role="rowheader" scope="row"><code>mpp-export-asked</code></th>
-        <td role="cell" data-label="Purpose">Remembers whether you answered the question about what you will do with an exported spreadsheet, or how many times you skipped it, so it is shown at most three times. Saved when you answer or skip it.</td>
-        <td role="cell" data-label="How long it lasts">No automatic expiry. Kept until you or your browser clear this site's data.</td>
-      </tr>
-    </tbody>
-  </table>
+      <section class="lg-sec" aria-labelledby="cookies">
+        <h2 id="cookies">Cookies we use</h2><a class="lg-anchor" href="#cookies" aria-label="Link to this section">#</a>
+        <div class="lg-table">
+          <table role="table" class="legal__table legal__table--cookies" aria-label="Cookies used by View MPP">
+            <thead role="rowgroup">
+              <tr role="row"><th role="columnheader" scope="col">Name</th><th role="columnheader" scope="col">Purpose and when it is set</th><th role="columnheader" scope="col">How long it lasts</th></tr>
+            </thead>
+            <tbody role="rowgroup">
+              <tr role="row">
+                <th role="rowheader" scope="row"><code>__Host-session</code><span class="lg-kind is-cookie" aria-hidden="true">Cookie</span></th>
+                <td role="cell" data-label="Purpose">Remembers sign-in, access after you unlock a protected plan, and temporary messages between pages. Set when one of these actions needs a session.</td>
+                <td role="cell" data-label="How long it lasts">Until the session expires. The default lifetime is 12 hours; renewing a session starts a new lifetime. Signing out removes this cookie.</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row"><code>__Host-csrf</code><span class="lg-kind is-cookie" aria-hidden="true">Cookie</span></th>
+                <td role="cell" data-label="Purpose">Helps protect forms against forged submissions. Set when a page needs a form-security token, and replaced when a session is renewed.</td>
+                <td role="cell" data-label="How long it lasts">Expires at the session expiry time used when it is set. The default session lifetime is 12 hours.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The session cookie contains a random identifier linked to session information on our server.
+          Neither cookie contains your uploaded plan or password. Both are sent only over HTTPS and
+          cannot be read by JavaScript. Closing your browser does not necessarily remove them.
+        </p>
+      </section>
 
-  <h2>Your choices</h2>
-  <p>
-    You can change the appearance using the Light, Dark, and System controls in the navigation.
-    Signing out removes the sign-in cookie, but does not clear your saved appearance or prompt
-    preference, or necessarily remove the form-security cookie.
-  </p>
-  <p>
-    To remove all the items listed here, open your browser's privacy or site-data settings,
-    find this site's address, and clear its cookies and site data, including local storage.
-    Clearing only cookies may leave local storage in place. You can also use your browser's
-    settings to block storage for this site.
-  </p>
-  <p>
-    Clearing site data can sign you out, remove remembered access to protected plans, and reset
-    your preferences. Blocking cookies can prevent sign-in and form submissions from working.
-    Clearing browser data does not delete your account or plans saved to it. Reloading or closing
-    a tab also discards any unsaved plan you are viewing.
-  </p>
+      <section class="lg-sec" aria-labelledby="preferences">
+        <h2 id="preferences">Preferences saved in your browser</h2><a class="lg-anchor" href="#preferences" aria-label="Link to this section">#</a>
+        <div class="lg-table">
+          <table role="table" class="legal__table legal__table--cookies" aria-label="Local storage used by View MPP">
+            <thead role="rowgroup">
+              <tr role="row"><th role="columnheader" scope="col">Name</th><th role="columnheader" scope="col">Purpose and when it is saved</th><th role="columnheader" scope="col">How long it lasts</th></tr>
+            </thead>
+            <tbody role="rowgroup">
+              <tr role="row">
+                <th role="rowheader" scope="row"><code>mpp-theme</code><span class="lg-kind is-local" aria-hidden="true">Local storage</span></th>
+                <td role="cell" data-label="Purpose">Remembers light, dark, or system mode after you choose an appearance setting.</td>
+                <td role="cell" data-label="How long it lasts">No automatic expiry. Kept until you or your browser clear this site's data; choosing another mode updates it.</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row"><code>mpp-send-dismissed</code><span class="lg-kind is-local" aria-hidden="true">Local storage</span></th>
+                <td role="cell" data-label="Purpose">Remembers that you dismissed the prompt about sharing your own plans when viewing someone else's shared plan. Saved only when you dismiss it.</td>
+                <td role="cell" data-label="How long it lasts">No automatic expiry. Kept until you or your browser clear this site's data.</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row"><code>mpp-wish-voted</code><span class="lg-kind is-local" aria-hidden="true">Local storage</span></th>
+                <td role="cell" data-label="Purpose">Remembers which features marked "soon" you have already clicked, so a second click is not counted as another vote. Saved the first time you click one.</td>
+                <td role="cell" data-label="How long it lasts">No automatic expiry. Kept until you or your browser clear this site's data.</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row"><code>mpp-export-asked</code><span class="lg-kind is-local" aria-hidden="true">Local storage</span></th>
+                <td role="cell" data-label="Purpose">Remembers whether you answered the question about what you will do with an exported spreadsheet, or how many times you skipped it, so it is shown at most three times. Saved when you answer or skip it.</td>
+                <td role="cell" data-label="How long it lasts">No automatic expiry. Kept until you or your browser clear this site's data.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-  <h2>Updates and contact</h2>
-  <p>
-    We update this policy when our use of cookies or local storage changes. For information about
-    accounts, uploaded files, and other personal data, read our <a href="/privacy">Privacy Policy</a>.
-    Questions can be sent to <a href="mailto:support@viewmpp.com">support@viewmpp.com</a>.
-  </p>
-  <p class="legal__meta">Last updated: 12 November 2026</p>
+      <section class="lg-sec" aria-labelledby="choices">
+        <h2 id="choices">Your choices</h2><a class="lg-anchor" href="#choices" aria-label="Link to this section">#</a>
+        <p>
+          You can change the appearance using the Light, Dark, and System controls in the navigation.
+          Signing out removes the sign-in cookie, but does not clear your saved appearance or prompt
+          preference, or necessarily remove the form-security cookie.
+        </p>
+        <p>
+          To remove all the items listed here, open your browser's privacy or site-data settings,
+          find this site's address, and clear its cookies and site data, including local storage.
+          Clearing only cookies may leave local storage in place. You can also use your browser's
+          settings to block storage for this site.
+        </p>
+        <p>
+          Clearing site data can sign you out, remove remembered access to protected plans, and reset
+          your preferences. Blocking cookies can prevent sign-in and form submissions from working.
+          Clearing browser data does not delete your account or plans saved to it. Reloading or closing
+          a tab also discards any unsaved plan you are viewing.
+        </p>
+      </section>
+
+      <section class="lg-sec" aria-labelledby="updates">
+        <h2 id="updates">Updates and contact</h2><a class="lg-anchor" href="#updates" aria-label="Link to this section">#</a>
+        <p>
+          We update this policy when our use of cookies or local storage changes. For information about
+          accounts, uploaded files, and other personal data, read our <a href="/privacy">Privacy Policy</a>.
+          Questions can be sent to <a href="mailto:support@viewmpp.com">support@viewmpp.com</a>.
+        </p>
+      </section>
+    </article>
+  </div>
 </main>
 
 {{template "sitefooter" .}}
+{{end}}
+
+{{define "scripts"}}
+<script src="/static/js/legal.js?v={{.Version}}-1"></script>
 {{end}}

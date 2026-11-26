@@ -1,41 +1,56 @@
 {{define "title"}}Confirm your email - View MPP{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/auth.css?v={{.Version}}-13">
+{{end}}
+
 {{define "main"}}
-<main class="auth centered">
-  <h1>Confirm your email</h1>
+<main class="home auth-page">
+  {{template "authscene" .}}
+  <div class="home-stage">
+    <div class="auth-page__body" data-rise data-rise-visual>
+      {{template "authbadge" .}}
+      <header class="auth-page__header">
+        <h1 data-rise="1">Confirm your email</h1>
+        {{with .Form.Email}}
+          <p class="auth-page__intro" data-rise="2">Enter the code we sent to <strong class="auth-page__address">{{.}}</strong></p>
+        {{else}}
+          <p class="auth-page__intro" data-rise="2">Enter the code from the email.</p>
+        {{end}}
+      </header>
 
-
-  {{with .Form.Email}}
-    <p class="lead">We sent a code to <strong>{{.}}</strong>. Enter it below.</p>
-  {{else}}
-    <p class="lead">Enter the code from the email.</p>
-  {{end}}
-
-  <form action="/verify" method="POST" novalidate data-busy>
-    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-
-    <div class="field">
-      <label for="code">Code from the email</label>
-      {{with index .Form.FieldErrors "code"}}<span class="field__error">{{.}}</span>{{end}}
-      <input id="code" name="code" autocomplete="one-time-code" autocapitalize="characters"
-             spellcheck="false" autofocus required>
-      <p class="field__hint">Valid for 30 minutes.</p>
-    </div>
-
-    <button class="btn btn--primary" type="submit">Confirm</button>
-  </form>
-
-  <div class="auth__foot">
-    <div class="auth__row">
-      <span>Didn't get it?</span>
-      <form action="/verify/resend" method="POST" data-busy data-cooldown="{{.ResendSeconds}}">
+      {{$codeError := index .Form.FieldErrors "code"}}
+      <form action="/verify" method="POST" novalidate data-busy>
         <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-        <button class="linkish" type="submit">Send the code again</button>
-      </form>
-    </div>
 
-    <p class="auth__alt"><a href="/">Skip for now</a> - you are signed in, confirm at any time</p>
+        <div class="field" data-rise="3">
+          <label for="code">Code from the email</label>
+          <input class="auth-page__code" id="code" name="code" autocomplete="one-time-code" autocapitalize="characters"
+                 spellcheck="false" autofocus required
+                 aria-describedby="{{if $codeError}}code-error {{end}}code-hint"
+                 {{if $codeError}}aria-invalid="true"{{end}}>
+          {{with $codeError}}<span class="field__error" id="code-error" role="alert">{{.}}</span>{{end}}
+          <p class="field__hint" id="code-hint">Valid for 30 minutes.</p>
+        </div>
+
+        <button class="btn btn--solid" data-rise="4" type="submit">Confirm</button>
+      </form>
+
+      <div class="auth-page__foot" data-rise="5">
+        <div class="auth-page__resend">
+          <span>Didn't get it? Check spam, or</span>
+          <form action="/verify/resend" method="POST" data-busy data-cooldown="{{.ResendSeconds}}">
+            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+            <button class="linkish" type="submit">send it again</button>
+          </form>
+        </div>
+        <p class="auth-page__note"><a href="/">Skip for now</a><span>You are signed in. Confirm at any time.</span></p>
+      </div>
+    </div>
   </div>
 </main>
 {{end}}
 
+{{define "scripts"}}
+<script src="/static/js/auth.js?v={{.Version}}-3"></script>
+{{end}}

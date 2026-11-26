@@ -1,111 +1,222 @@
 {{define "title"}}Share a project plan with people who have no MS Project{{end}}
 
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/share-page.css?v={{.Version}}-10">
+{{end}}
+
 {{define "main"}}
-<main class="page page--text centered">
-{{template "crumbs" .}}
-  <header class="page__head">
-    <h1>Share a plan with people who cannot open it</h1>
+<main class="home share-page sh">
+  <header class="sh-hero">
+    <div class="home-topline share-page-topline" data-rise>{{template "crumbs" .}}<a href="/pricing" class="arrow-link"><span class="arrow-link__label">Sharing plans</span> <span aria-hidden="true">↗</span></a></div>
+    <div class="sh-wide sh-hero__grid">
+    <div class="sh-intro">
+      <p class="home-eyebrow" data-rise="1">Share a plan</p>
+      <h1 data-rise="2">One link.<br><span>The whole schedule.</span></h1>
+      <div data-rise="3">
+      <section class="prose">
+        <p class="prose__answer">To share a Microsoft Project plan, upload it, save it to your account and create a public link. Your colleague can explore the read-only schedule in a browser without an account or installation. Make the plan private again to revoke access.</p>
+      </section>
+      </div>
+      <div class="sh-actions" data-rise="4">
+        <a class="home-open sh-primary" href="/">Open your plan <span aria-hidden="true">↗</span></a>
+        <a class="sh-text-link arrow-link" href="#sharing-steps"><span class="arrow-link__label">How sharing works</span> <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+
+    <div class="sh-flow" data-rise="4" data-rise-visual>
+      <div class="sh-file" aria-hidden="true">
+        <p class="sh-file__who">You</p>
+        <div class="sh-file__card">
+          <span class="sh-file__icon"><svg viewBox="0 0 20 20"><path d="M11 2.5H5.5A1.5 1.5 0 0 0 4 4v12a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 16 16V7.5L11 2.5Z"/><path d="M11 2.5V7a.5.5 0 0 0 .5.5H16"/></svg></span>
+          <span class="sh-file__name">Fenchurch St - level 4 fit-out.mpp</span>
+          <span class="sh-file__meta">Saved to your plans</span>
+          <span class="sh-file__row"><span>Public link</span><i class="sh-switch is-on"></i></span>
+          <span class="sh-file__hint">Anyone with the link can view</span>
+        </div>
+      </div>
+
+      <div class="sh-link">
+        <span class="sh-thread sh-thread--in" aria-hidden="true"><i></i></span>
+        <div class="sh-pill" data-copy-box>
+          <svg class="sh-pill__icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 0 0 4.24 0l2.5-2.5a3 3 0 0 0-4.24-4.24l-.75.75"/><path d="M11.5 8.5a3 3 0 0 0-4.24 0l-2.5 2.5a3 3 0 0 0 4.24 4.24l.75-.75"/></svg>
+          <span class="sh-pill__url">viewmpp.com/example/office-fit-out</span>
+          <button type="button" class="sh-pill__copy" data-copy="/example/office-fit-out" aria-label="Copy the sample link">Copy</button>
+          <span class="sh-pill__status" data-copy-status role="status"></span>
+        </div>
+        <span class="sh-thread sh-thread--out" aria-hidden="true"><i></i></span>
+      </div>
+
+      <div class="sh-browser">
+        <p class="sh-file__who">Them</p>
+        <a class="sh-browser__window" href="/example/office-fit-out" aria-label="Open the office fit-out sample, as a recipient would see it">
+          <span class="sh-browser__bar" aria-hidden="true"><span class="sh-dots"><i></i><i></i><i></i></span><span class="sh-browser__url">viewmpp.com/example/office-fit-out</span></span>
+          <span class="sh-browser__shot" aria-hidden="true">
+            <img class="sh-shot sh-shot--light" src="/static/images/showcase-office-fit-out-light.webp?v={{.Version}}" width="2148" height="1052" alt="" decoding="async">
+            <img class="sh-shot sh-shot--dark" src="/static/images/showcase-office-fit-out-dark.webp?v={{.Version}}" width="2148" height="1052" alt="" decoding="async">
+          </span>
+          <span class="sh-browser__chips" aria-hidden="true"><span>No account</span><span>Read-only</span></span>
+        </a>
+      </div>
+    </div>
+    </div>
   </header>
 
+  <section class="sh-steps" id="sharing-steps" aria-labelledby="sharing-steps-title">
+    <div class="sh-wide">
+      <div class="sh-head" data-appear>
+        <h2 id="sharing-steps-title">From your file to their browser.</h2>
+        <p>You manage the schedule. They get a link they can open.</p>
+      </div>
+      <ol class="sh-steps__list" data-appear>
+        <li class="sh-step">
+          <div class="sh-scene sh-scene--save" aria-hidden="true">
+            <span class="sh-mini-file"><svg viewBox="0 0 20 20"><path d="M11 2.5H5.5A1.5 1.5 0 0 0 4 4v12a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 16 16V7.5L11 2.5Z"/><path d="M11 2.5V7a.5.5 0 0 0 .5.5H16"/></svg><b>fit-out.mpp</b><em><svg viewBox="0 0 20 20"><rect x="5" y="9" width="10" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>Private</em></span>
+          </div>
+          <span class="sh-step__n" aria-hidden="true">01</span>
+          <h3>Save your plan</h3>
+          <p><a href="/">Open your <code>.mpp</code> file</a> and save it to your account. The plan starts private.</p>
+        </li>
+        <li class="sh-step">
+          <div class="sh-scene sh-scene--link" aria-hidden="true">
+            <span class="sh-mini-row"><b>Share</b><i class="sh-switch sh-switch--anim"></i></span>
+            <span class="sh-mini-link">viewmpp.com/p/…</span>
+          </div>
+          <span class="sh-step__n" aria-hidden="true">02</span>
+          <h3>Create a link</h3>
+          <p>Confirm your email, then use <strong>Share</strong> to make the plan public and copy its link.</p>
+        </li>
+        <li class="sh-step">
+          <div class="sh-scene sh-scene--send" aria-hidden="true">
+            <span class="sh-bubble">Latest programme for Monday</span>
+            <span class="sh-unfurl"><img class="sh-shot sh-shot--light" src="/static/images/showcase-office-fit-out-light.webp?v={{.Version}}" width="2148" height="1052" alt="" loading="lazy" decoding="async"><img class="sh-shot sh-shot--dark" src="/static/images/showcase-office-fit-out-dark.webp?v={{.Version}}" width="2148" height="1052" alt="" loading="lazy" decoding="async"><b>Office fit-out · View MPP</b></span>
+          </div>
+          <span class="sh-step__n" aria-hidden="true">03</span>
+          <h3>Send it on</h3>
+          <p>Your colleague opens the link in a browser. No Microsoft Project licence or account needed.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
 
-  <p class="lead">
-    You keep the schedule. They keep asking what it says. A link works in their browser - no
-    licence, no install, nothing for them to figure out.
-  </p>
+  <section class="sh-caps" aria-labelledby="sharing-reading-title">
+    <div class="sh-wide">
+      <div class="sh-head sh-head--split" data-appear>
+        <div>
+          <p class="home-eyebrow">On their side</p>
+          <h2 id="sharing-reading-title">A schedule they can explore.</h2>
+        </div>
+        <p>A PDF captures one view. A shared plan lets each person find the part of the schedule they need, without asking you for another export.</p>
+      </div>
+      <dl class="sh-caps__grid">
+        <div class="sh-cap" data-appear="card">
+          <span class="sh-cap__art sh-cap__art--search" aria-hidden="true"><span class="sh-search"><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5"/><path d="m13 13 3.5 3.5"/></svg>Priya</span><i class="is-hit"></i><i></i><i class="is-hit"></i></span>
+          <dt>Find their part of the project.</dt>
+          <dd>Collapse phases, search for a name, and change the timeline from days to quarters. The full task hierarchy stays available.</dd>
+        </div>
+        <div class="sh-cap" data-appear="card">
+          <span class="sh-cap__art sh-cap__art--links" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><svg viewBox="0 0 200 64"><path d="M70 14h8v18h10M120 32h8v18h8"/><path d="m86 28 4 4-4 4M134 46l4 4-4 4" class="head"/></svg></span>
+          <dt>See what each task depends on.</dt>
+          <dd>Follow dependency arrows and the critical path. Open a task for dates, progress, predecessors, resources and notes. Non-working days follow your project calendar.</dd>
+        </div>
+        <div class="sh-cap" data-appear="card">
+          <span class="sh-cap__art sh-cap__art--os" aria-hidden="true"><span>Windows</span><span>macOS</span><span>Linux</span></span>
+          <dt>Open it on the computer they have.</dt>
+          <dd>The same viewer works on Windows, macOS and Linux. Your colleague on a Mac can read the plan even though <a href="/open-mpp-file-on-mac">Microsoft Project has no macOS version</a>.</dd>
+        </div>
+        <div class="sh-cap" data-appear="card">
+          <span class="sh-cap__art sh-cap__art--diff" aria-hidden="true"><span class="is-add">Added</span><span class="is-move">Moved</span><span class="is-cut">Removed</span></span>
+          <dt>Keep up with the next version.</dt>
+          <dd>Upload a new version to the same link and recipients can see what changed. You can also <a href="/schedule-comparison">compare last week’s file with this week’s</a>.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
 
-  <section class="prose">
-    <p class="prose__answer">
-      A schedule is shared by uploading it here, saving it to an account and switching the plan to
-      public: that produces a link anyone can open in a browser, with no Microsoft Project and no
-      account of their own. The link is read-only and revocable - make the plan private again and
-      it stops working for everyone at once.
-    </p>
+  <section class="sh-control" aria-labelledby="sharing-control-title">
+    <div class="sh-wide sh-control__grid">
+      <div class="sh-control__text">
+        <div data-appear>
+          <p class="home-eyebrow">On your side</p>
+          <h2 id="sharing-control-title">You decide<br>who gets in.</h2>
+        </div>
+        <ul class="sh-points">
+          <li data-appear><h3>Read-only, every time.</h3><p>Recipients cannot move a bar, change a date or reschedule a task. There is no edit mode. Your original file is never modified.</p></li>
+          <li data-appear><h3>Take a link back.</h3><p>Make the plan private again and the link stops opening for everyone who has it. Revoking access is available on every plan.</p></li>
+          <li data-appear><h3>Add a password with Pro.</h3><p>A forwarded link alone is not enough to open a protected plan. If Pro ends, password-protected links become private.</p></li>
+        </ul>
+      </div>
+      <div class="sh-panel is-public" data-access data-appear="card">
+        <p class="sh-panel__title">Access <span>Try it</span></p>
+        <label class="sh-panel__row">
+          <span><b>Public link</b><small data-access-note>Anyone with the link can view</small></span>
+          <input type="checkbox" class="sh-toggle" role="switch" checked data-access-toggle aria-label="Public link">
+        </label>
+        <div class="sh-panel__link"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 0 0 4.24 0l2.5-2.5a3 3 0 0 0-4.24-4.24l-.75.75"/><path d="M11.5 8.5a3 3 0 0 0-4.24 0l-2.5 2.5a3 3 0 0 0 4.24 4.24l.75-.75"/></svg><span class="sh-panel__url">viewmpp.com/p/…</span><span class="sh-panel__off">Link disabled</span></div>
+        <div class="sh-panel__row sh-panel__row--pro">
+          <span><b>Password</b><small>Ask before showing anything</small></span>
+          <span class="sh-pro">Pro</span>
+        </div>
+        <p class="sh-panel__caption">What the recipient sees</p>
+        <div class="sh-panel__preview" aria-hidden="true">
+          <img class="sh-shot sh-shot--light" src="/static/images/showcase-office-fit-out-light.webp?v={{.Version}}" width="2148" height="1052" alt="" loading="lazy" decoding="async">
+          <img class="sh-shot sh-shot--dark" src="/static/images/showcase-office-fit-out-dark.webp?v={{.Version}}" width="2148" height="1052" alt="" loading="lazy" decoding="async">
+          <span class="sh-panel__lock"><svg viewBox="0 0 20 20"><rect x="5" y="9" width="10" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>This plan is private</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <h2>The routine this replaces</h2>
+  <section class="sh-cost" aria-labelledby="sharing-cost-title">
+    <div class="sh-wide sh-cost__grid">
+      <div class="sh-slots" aria-hidden="true" data-appear="card">
+        <span class="sh-slot is-live"><i></i>Link 1<em>Live</em></span>
+        <span class="sh-slot is-live"><i></i>Link 2<em>Live</em></span>
+        <span class="sh-slot is-pro"><i></i>Link 3<em>Pro: no limit</em></span>
+      </div>
+      <div class="sh-cost__copy" data-appear>
+        <h2 id="sharing-cost-title">Start with two live links.</h2>
+        <p>A free account keeps 20 plans and shares 2 at a time. Pro removes both limits, adds passwords and supports files up to 50 MB.</p>
+        <p>For your recipients, reading is always free.</p>
+        <a class="sh-text-link arrow-link" href="/pricing"><span class="arrow-link__label">Compare the plans</span> <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
 
-    <p>
-      If you plan work for a living, one part of the job has nothing to do with planning. The
-      schedule updates on Friday, and then you spend twenty minutes making it readable for people
-      who do not own Microsoft Project: export to PDF, crop the timeline so it fits, attach it to
-      an email, and answer the three replies asking what changed since last week.
-    </p>
-
-    <p>
-      That last question has an answer of its own. <a href="/schedule-comparison">Compare last
-      week's file with this week's</a> and see what moved, or upload the new version to the same
-      link and everyone holding it is shown what changed since the one before.
-    </p>
-
-    <p>
-      The PDF is the compromise everyone has settled for, and it is a bad one. It is a photograph
-      of a schedule. Nobody can collapse the phases they do not own, change the scale from days to
-      quarters to see the shape of the year, click a task to find out what it waits for, or search
-      for their own name. Every one of those questions comes back to you as a message, which is
-      why the twenty minutes is never really twenty minutes.
-    </p>
-
-    <h2>What a link gives them instead</h2>
-
-    <p>
-      <a href="/">Open your <code>.mpp</code> here</a>, save it, and share the link. What lands in
-      their browser is the plan itself, not a picture of it: the task hierarchy with phases they can fold away,
-      dependency arrows, the critical path, non-working days shaded from your project calendar, and
-      full detail on any task they click - dates, progress, predecessors, resources, notes.
-    </p>
-
-    <p>
-      They need no account and install nothing. It works the same on Windows, macOS and Linux,
-      which matters more than it sounds: Microsoft Project has
-      <a href="/open-mpp-file-on-mac">no macOS version at all</a>, so the person on a Mac has
-      never been able to open your attachments. If you want to see what a recipient gets before
-      you send anything, the <a href="/examples">sample plans</a> are this same viewer with
-      someone else's schedule in it.
-    </p>
-
-    <h2>What they cannot do</h2>
-
-    <p>
-      Edit it. That is the whole list. Nobody can move a bar, change a date, reschedule anything or
-      alter the file you hold - this is a viewer, deliberately, and there is no edit mode to find.
-      The plan you sent is the plan they see, and the copy on your machine stays the only one that
-      can change.
-    </p>
-
-    <p>
-      Sharing is revocable. Switch a plan back to private and the link stops working the same
-      second, for everyone who has it. Pro adds a password on the link, so forwarding it does not
-      widen the audience by accident.
-    </p>
-
-    <h2>What it costs</h2>
-
-    <p>
-      Reading is free for them, always, with no account and no quota - that is the point of the
-      whole thing. On your side a free account keeps 20 plans and 2 live links at a time, which is
-      enough to try it on a real project. Pro removes both limits and raises the upload size to
-      50 MB - <a href="/pricing">the plans are here</a>.
-    </p>
-
-    <h2>Common questions</h2>
-
-    <dl class="faq">
-      <dt>Does the recipient need an account?</dt>
-      <dd>No. They open the link and read the plan. They need an account only if they want to save plans of their own.</dd>
-
-      <dt>Can they change my schedule?</dt>
-      <dd>No. There is no editing anywhere in the product, for anyone. The file you uploaded is never modified and cannot be written back to.</dd>
-
-      <dt>What if I send the wrong plan?</dt>
-      <dd>Make it private again and the link dies immediately, including for people who already have it. Access is checked on every request, not baked into the link.</dd>
-
-      <dt>Can I stop the link spreading?</dt>
-      <dd>Make it private again - that kills it for everyone at once, on any plan. On Pro you can instead put a password on the link, so it asks before showing anything and forwarding it alone is not enough. That password holds while Pro is active; if it lapses the link turns private.</dd>
-
-      <dt>Will they see the same dates I see?</dt>
-      <dd>Yes. Everything is read out of your file rather than recalculated - the same hierarchy, dates, durations, dependencies, critical tasks and calendar. Only the styling is ours.</dd>
-    </dl>
+  <section class="sh-faq" aria-labelledby="sharing-questions-title">
+    <div class="sh-wide">
+      <div class="sh-head sh-head--row" data-appear>
+        <h2 id="sharing-questions-title">Before you send it.</h2>
+        <a class="sh-text-link arrow-link" href="/examples"><span class="arrow-link__label">Explore more examples</span> <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="sh-chat" data-appear="card">
+        <details class="sh-q">
+          <summary><span class="sh-q__bubble">Does the recipient need an account?</span></summary>
+          <div class="sh-a"><span class="sh-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>No. They open the link and read the plan. They need an account only if they want to save plans of their own.</p></div>
+        </details>
+        <details class="sh-q">
+          <summary><span class="sh-q__bubble">Can they change my schedule?</span></summary>
+          <div class="sh-a"><span class="sh-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>No. There is no editing anywhere in the product, for anyone. The file you uploaded is never modified and cannot be written back to.</p></div>
+        </details>
+        <details class="sh-q">
+          <summary><span class="sh-q__bubble">What if I send the wrong plan?</span></summary>
+          <div class="sh-a"><span class="sh-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>Make it private again and the link dies immediately, including for people who already have it. Access is checked on every request, not baked into the link.</p></div>
+        </details>
+        <details class="sh-q">
+          <summary><span class="sh-q__bubble">Can I stop the link spreading?</span></summary>
+          <div class="sh-a"><span class="sh-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>Make it private again - that kills it for everyone at once, on any plan. On Pro you can instead put a password on the link, so it asks before showing anything and forwarding it alone is not enough. That password holds while Pro is active; if it lapses the link turns private.</p></div>
+        </details>
+        <details class="sh-q">
+          <summary><span class="sh-q__bubble">Will they see the same dates I see?</span></summary>
+          <div class="sh-a"><span class="sh-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>Yes. Everything is read out of your file rather than recalculated - the same hierarchy, dates, durations, dependencies, critical tasks and calendar. Only the styling is ours.</p></div>
+        </details>
+      </div>
+    </div>
   </section>
 </main>
 
 {{template "sitefooter" .}}
+{{end}}
+
+{{define "scripts"}}
+<script src="/static/js/share-page.js?v={{.Version}}-1"></script>
 {{end}}
