@@ -51,7 +51,7 @@
   --ly-scale: 0.96;
 }
 
-.home, .side, .foot, .viewer-surface, .main:has(> .page--account), .main:has(> .page--projects), .main:has(> .lg) {
+.home, .side, .foot, .viewer-surface, .main:has(> .page--account), .main:has(> .page--projects), .main:has(> .lg), .notifications {
   --text: #202b25;
   --secondary: #657068;
   --disabled: #79847b;
@@ -84,7 +84,7 @@
   color: var(--text);
 }
 
-:root[data-theme="dark"] :is(.home, .side, .foot, .viewer-surface, .main:has(> .page--account), .main:has(> .page--projects), .main:has(> .lg)) {
+:root[data-theme="dark"] :is(.home, .side, .foot, .viewer-surface, .main:has(> .page--account), .main:has(> .page--projects), .main:has(> .lg), .notifications) {
   --text: #edeef0;
   --secondary: #a6a9af;
   --disabled: #92969e;

@@ -229,9 +229,10 @@ dialog.viewer-surface::backdrop { background: #10111380; backdrop-filter: blur(6
 .app .share__title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; color: var(--text); font-size: 13.5px; font-weight: 600; line-height: 1.4; }
 .app .share__title::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--text) 25%, transparent); }
 .app .btn.is-active + .share .share__title::before, .app .share:has(.share__link) .share__title::before { background: var(--main); box-shadow: 0 0 0 3px color-mix(in srgb, var(--main) 16%, transparent); }
-.app .share__link { padding: 4px 4px 4px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-.app .share__url { font-family: var(--font-mono); font-size: 12px; color: var(--secondary); }
-.app .share__link .btn { height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--home-surface); color: var(--text); font-size: 12.5px; font-weight: 500; }
+.app .share__link { gap: 6px; height: auto; min-height: 42px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); box-shadow: none; }
+.app .share__url { height: 32px; padding: 0 6px 0 8px; font-family: var(--font-mono); font-size: 12px; color: var(--secondary); }
+.app .share__link .btn { flex: none; align-self: center; height: 32px; margin: 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--home-surface); color: var(--text); font-size: 12.5px; font-weight: 500; }
+.app .share__link .btn::before { content: none; }
 .app .share__link .btn:hover { border-color: color-mix(in srgb, var(--main) 35%, var(--line)); background: var(--home-surface); color: var(--main); }
 .app .share__form { gap: 12px; margin-top: 4px; }
 .app .share__hint { font-size: 12px; line-height: 1.5; }
@@ -250,3 +251,14 @@ dialog.viewer-surface::backdrop { background: #10111380; backdrop-filter: blur(6
 .side .menu__item .ico { width: 17px; height: 17px; flex: none; color: var(--secondary); }
 .side .menu__item:hover .ico { color: var(--text); }
 .side .menu__sep { margin: 4px 6px; }
+
+.notifications .toast { border: 1px solid var(--glass-edge, var(--line)); border-radius: 16px; background: color-mix(in srgb, var(--home-surface) 88%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: inset 0 1px 0 var(--glass-shine), 0 1px 2px #0000000f, 0 22px 48px -22px #0000004d; }
+.notifications .toast.toast--flash { max-width: min(26rem, 100%); background: color-mix(in srgb, var(--home-surface) 88%, transparent); border-color: var(--glass-edge, var(--line)); }
+.notifications .toast__surface { gap: 12px; padding: 14px 12px 14px 16px; }
+.notifications .toast--flash .toast__surface::before { content: ""; flex: none; align-self: flex-start; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--main); box-shadow: 0 0 0 4px color-mix(in srgb, var(--main) 16%, transparent); }
+.notifications .toast__text { color: var(--text); font-size: 14px; line-height: 1.5; font-variant-numeric: lining-nums proportional-nums; }
+.notifications .toast__close { width: 30px; height: 30px; border-radius: 9px; color: var(--secondary); font-size: 18px; }
+.notifications .toast__close:hover { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); }
+.notifications .toast__close:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--main) 30%, transparent); }
+.notifications .toast__timer { height: 3px; background: color-mix(in srgb, var(--text) 6%, transparent); }
+.notifications .toast__progress { background: linear-gradient(90deg, color-mix(in srgb, var(--main) 55%, transparent), var(--main)); border-radius: 0 2px 2px 0; }
