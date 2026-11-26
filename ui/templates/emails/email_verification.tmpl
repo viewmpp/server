@@ -4,24 +4,70 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
   <title>{{.Subject}}</title>
+  <style>
+    @media screen {
+      @font-face { font-family: 'Mona Sans'; font-style: normal; font-weight: 400; src: url('{{.Site}}/static/fonts/mona-sans-regular.woff2') format('woff2'); }
+      @font-face { font-family: 'Mona Sans'; font-style: normal; font-weight: 500; src: url('{{.Site}}/static/fonts/mona-sans-medium.woff2') format('woff2'); }
+      @font-face { font-family: 'Mona Sans'; font-style: normal; font-weight: 600; src: url('{{.Site}}/static/fonts/mona-sans-semibold.woff2') format('woff2'); }
+      .ff { font-family: 'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif !important; }
+    }
+    @media (max-width: 600px) {
+      .shell { padding: 32px 12px !important; }
+      .pad { padding: 32px 24px !important; }
+      .h1 { font-size: 24px !important; line-height: 31px !important; }
+      .code { font-size: 30px !important; letter-spacing: 5px !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      .bg { background-color: #101113 !important; }
+      .card { background-color: #17191c !important; border-color: #2a2d33 !important; box-shadow: none !important; }
+      .ink { color: #edeef0 !important; }
+      .ink2 { color: #c4c7cc !important; }
+      .ink3 { color: #9a9ea5 !important; }
+      .accent { color: #8dcfa3 !important; }
+      .well { background-color: #142019 !important; border-color: #23392b !important; }
+      .rule { border-color: #2a2d33 !important; }
+    }
+  </style>
 </head>
-<body style="margin:0;padding:0;background-color:#f8f8f8;color:#202b25;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f8f8f8">
+<body class="bg" style="margin:0;padding:0;background-color:#f6f7f5;-webkit-text-size-adjust:100%;">
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;opacity:0;">{{.Message}}</div>
+  <table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f6f7f5" style="background-color:#f6f7f5;">
     <tr>
-      <td align="center" style="padding:40px 16px;">
-        <table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:480px;font-family:Arial,Helvetica,sans-serif;">
-          <tr><td style="padding:0 0 24px;"><a href="{{.Site}}" style="color:#1f6b3a;font-size:18px;font-weight:700;line-height:24px;text-decoration:none;">View MPP</a></td></tr>
+      <td align="center" class="shell" style="padding:48px 16px;">
+        <table role="presentation" width="520" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:520px;">
           <tr>
-            <td bgcolor="#ffffff" style="padding:24px;border:1px solid #dfe5de;border-radius:8px;">
-              <h1 style="margin:0 0 16px;color:#202b25;font-size:22px;font-weight:600;line-height:29px;letter-spacing:-0.4px;">Confirm your email address</h1>
-              <p style="margin:0 0 24px;color:#46534b;font-size:14px;line-height:23px;">{{.Message}}</p>
-              <p style="margin:0 0 8px;color:#657068;font-size:14px;line-height:21px;">Your confirmation code</p>
-              <p style="margin:0 0 24px;padding:12px 8px;background-color:#eef1ed;border:1px solid #dfe5de;border-radius:8px;color:#1f6b3a;font-family:Consolas,monospace;font-size:22px;font-weight:500;line-height:32px;letter-spacing:2px;text-align:center;">{{.Code}}</p>
-              <p style="margin:0;color:#657068;font-size:14px;line-height:22px;">{{.Hint}}</p>
+            <td align="center" style="padding:0 0 28px;">
+              <a href="{{.Site}}" style="display:inline-block;text-decoration:none;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="padding:0 10px 0 0;vertical-align:middle;"><img src="{{.Site}}/static/icons/email-mark.png" width="32" height="32" alt="" style="display:block;width:32px;height:32px;border:0;border-radius:8px;"></td>
+                    <td class="ink ff" style="vertical-align:middle;color:#202b25;font-family:Helvetica,Arial,sans-serif;font-size:21px;font-weight:600;line-height:28px;letter-spacing:-0.4px;">View<span style="font-weight:400;">MPP</span></td>
+                  </tr>
+                </table>
+              </a>
             </td>
           </tr>
-          <tr><td style="padding:20px 25px 0;color:#657068;font-size:13px;line-height:21px;">Sent by <a href="{{.Site}}" style="color:#1f6b3a;text-decoration:underline;">View MPP</a>. This message is automated; please do not reply.</td></tr>
+          <tr>
+            <td class="card pad ff" bgcolor="#ffffff" style="padding:40px;background-color:#ffffff;border:1px solid #e2e7e0;border-radius:20px;box-shadow:0 1px 2px rgba(32,43,37,0.04),0 16px 40px -20px rgba(32,43,37,0.16);font-family:Helvetica,Arial,sans-serif;">
+              <h1 class="h1 ink ff" style="margin:0 0 14px;color:#202b25;font-family:Helvetica,Arial,sans-serif;font-size:27px;font-weight:600;line-height:34px;letter-spacing:-0.6px;">Confirm your email address</h1>
+              <p class="ink2 ff" style="margin:0 0 28px;color:#46534b;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;">{{.Message}}</p>
+              <p class="ink3 ff" style="margin:0 0 10px;color:#6b766e;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:500;line-height:18px;">Your confirmation code</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" class="well" bgcolor="#eef4ec" style="padding:20px 12px 20px 18px;background-color:#eef4ec;border:1px solid #d8e5d4;border-radius:14px;">
+                    <span class="code accent ff" style="color:#1f6b3a;font-family:Helvetica,Arial,sans-serif;font-size:36px;font-weight:600;line-height:44px;letter-spacing:6px;font-variant-numeric:lining-nums proportional-nums;">{{.Code}}</span>
+                  </td>
+                </tr>
+              </table>
+              <p class="ink3 rule ff" style="margin:28px 0 0;padding:20px 0 0;border-top:1px solid #e9ede8;color:#6b766e;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:21px;">{{.Hint}}</p>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" class="ink3 ff" style="padding:28px 24px 0;color:#7a847c;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:19px;">Sent by <a class="accent" href="{{.Site}}" style="color:#1f6b3a;font-weight:600;text-decoration:none;">View MPP</a>. This message is automated; please do not reply.</td>
+          </tr>
         </table>
       </td>
     </tr>

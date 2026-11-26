@@ -124,7 +124,12 @@
             return opts.onDone(contract, file, res && res.headers.get('X-Project-Id'), res && res.headers.get('X-Save-Refused'));
           })
           .catch(function (err) {
-            opts.onError(err.message);
+            var text = String(err.message || '').trim();
+            if (text) {
+              text = text.charAt(0).toUpperCase() + text.slice(1);
+              if (!/[.!?]$/.test(text)) { text += '.'; }
+            }
+            opts.onError(text);
           })
           .then(function () {
             drop.classList.remove('is-busy');

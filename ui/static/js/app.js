@@ -57,6 +57,9 @@
   var treeState = null;
   var filter = 'all';
   var visibleSet = null;
+  var detailsOpen = false;
+  var syncColumns = function () {};
+  var placeGridToggle = function () {};
   var nonWorkingSeen = {};
 
   var UNITS = {
@@ -136,7 +139,7 @@
   window.addEventListener('popstate', function () {
     if (servedOpen) { return; }
 
-    ui.details.classList.add('is-hidden');
+    hideDetails();
     ui.app.classList.add('is-hidden');
     ui.loading.classList.add('is-hidden');
     if (ui.landing) { ui.landing.classList.remove('is-hidden'); }
@@ -449,11 +452,11 @@
     gantt.config.open_tree_initially = true;
     gantt.config.scroll_size = 16;
 
-    gantt.config.columns = [
-      { name: 'wbs', label: 'WBS', width: 88, resize: true,
-        template: function (t) { return escapeHtml(t.$contract.outline_number || t.$contract.wbs || ''); } },
-      { name: 'text', label: 'Task', tree: true, width: 320, resize: true,
-        template: function (t) { return escapeHtml(t.$contract.name || ''); } },
+    var wbsCell = function (t) { return escapeHtml(t.$contract.outline_number || t.$contract.wbs || ''); };
+    var nameCell = function (t) { return escapeHtml(t.$contract.name || ''); };
+    var wideColumns = [
+      { name: 'wbs', label: 'WBS', width: 88, resize: true, template: wbsCell },
+      { name: 'text', label: 'Task', tree: true, width: 320, resize: true, template: nameCell },
       { name: 'start', label: 'Start', align: 'center', width: 104, resize: true,
         template: function (t) { return contractDate(t.$contract.start); } },
       { name: 'finish', label: 'Finish', align: 'center', width: 104, resize: true,
@@ -461,6 +464,30 @@
       { name: 'duration', label: 'Dur.', align: 'center', width: 78,
         template: function (t) { return duration(t.$contract.duration); } }
     ];
+    var narrowColumns = [
+      { name: 'wbs', label: 'WBS', width: 44, template: wbsCell },
+      { name: 'text', label: 'Task', tree: true, width: 176, template: nameCell }
+    ];
+    var compactColumns = wideColumns.slice(0, 2);
+    var narrowScreen = window.matchMedia('(max-width: 640px)');
+
+    function applyColumns() {
+      var columns = narrowScreen.matches ? narrowColumns : (detailsOpen ? compactColumns : wideColumns);
+      if (gantt.config.columns === columns) { return false; }
+      gantt.config.columns = columns;
+      gantt.config.grid_width = columns.reduce(function (sum, c) { return sum + c.width; }, 0);
+      return true;
+    }
+
+    syncColumns = function () {
+      if (!gantt.config.show_grid || !applyColumns()) { return; }
+      var scroll = gantt.getScrollState();
+      gantt.render();
+      gantt.scrollTo(scroll.x, scroll.y);
+    };
+
+    applyColumns();
+    narrowScreen.addEventListener('change', syncColumns);
 
     gantt.templates.task_class = function (start, end, task) {
       var classes = [];
@@ -514,7 +541,8 @@
 
     gantt.attachEvent('onGanttRender', placeToday);
 
-    gantt.attachEvent('onTaskClick', function (id) {
+    gantt.attachEvent('onTaskClick', function (id, e) {
+      if (e && e.target && e.target.closest && e.target.closest('.gantt_tree_icon')) { return true; }
       showDetails(gantt.getTask(id).$contract);
       document.dispatchEvent(new CustomEvent('mpp:task'));
       return true;
@@ -528,7 +556,15 @@
       var chart = ui.chart.getBoundingClientRect();
       var edge = gantt.config.show_grid ? gantt.$grid.getBoundingClientRect().right - chart.left : 0;
       ui.gridToggle.style.setProperty('--grid-edge', edge + 'px');
+      var covered = false;
+      if (!ui.details.classList.contains('is-hidden')) {
+        var panel = ui.details.getBoundingClientRect();
+        covered = chart.left + edge + 20 > panel.left;
+      }
+      ui.gridToggle.classList.toggle('is-covered', covered);
     }
+
+    placeGridToggle = position;
 
     gantt.$grid.id = 'task-grid';
 
@@ -684,10 +720,29 @@
       }).join('') + '</dl>';
 
     ui.details.classList.remove('is-hidden');
+    if (!detailsOpen) {
+      detailsOpen = true;
+      syncColumns();
+    }
+    placeGridToggle();
   }
 
-  document.getElementById('details-close').addEventListener('click', function () {
+  function hideDetails() {
     ui.details.classList.add('is-hidden');
+    if (detailsOpen) {
+      detailsOpen = false;
+      syncColumns();
+    }
+    placeGridToggle();
+  }
+
+  document.getElementById('details-close').addEventListener('click', hideDetails);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || ui.details.classList.contains('is-hidden')) { return; }
+    if (e.target.closest && e.target.closest('input, textarea, select, dialog')) { return; }
+    if (document.querySelector('dialog[open]')) { return; }
+    hideDetails();
   });
 
   var SPANS = [
@@ -834,7 +889,7 @@
     if (scale === 'day') {
       gantt.config.scales = [
         { unit: 'month', step: 1, format: '%F %Y' },
-        { unit: 'day', step: 1, format: '%d' }
+        { unit: 'day', step: 1, format: '%j' }
       ];
     } else if (scale === 'week') {
       gantt.config.scales = [
