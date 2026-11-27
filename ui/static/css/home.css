@@ -425,3 +425,9 @@
   .side__nav a.is-current, .side .theme__btn.is-active { outline: 2px solid Highlight; }
   .home-open { border-color: ButtonText; }
 }
+
+[data-glow] { position: relative; isolation: isolate; }
+.glow { position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; pointer-events: none; background: radial-gradient(var(--glow-size, 380px) circle at var(--gx, 50%) var(--gy, 30%), var(--glow-color, color-mix(in srgb, var(--main) 14%, transparent)), transparent 70%); transition: opacity .6s var(--ease-out); }
+.is-glowing > .glow { opacity: 1; }
+@media print { .glow { display: none; } }
+@media (forced-colors: active) { .glow { display: none; } }

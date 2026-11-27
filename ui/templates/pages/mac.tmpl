@@ -2,7 +2,7 @@
 
 {{define "head"}}
 <link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-6">
-<link rel="stylesheet" href="/static/css/mac.css?v={{.Version}}-1">
+<link rel="stylesheet" href="/static/css/mac.css?v={{.Version}}-2">
 {{end}}
 
 {{define "main"}}
@@ -10,7 +10,7 @@
   <header class="mac-hero">
     <div class="home-topline landing-topline" data-rise>{{template "crumbs" .}}<a href="/examples" class="arrow-link"><span class="arrow-link__label">Open a sample plan</span> <span aria-hidden="true">↗</span></a></div>
 
-    <div class="mac-stage">
+    <div class="mac-stage" data-glow data-glow-rest="0.78 0.3">
       <div class="mac-stage__copy">
         <p class="mac-stage__eyebrow" data-rise="1"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.8" y="4" width="14.4" height="9.5" rx="1.5"/><path d="M7 16.5h6"/></svg>For macOS, in Safari, Chrome or Firefox</p>
         <h1 data-rise="2">Open an .mpp file on a&nbsp;Mac</h1>

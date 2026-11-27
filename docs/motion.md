@@ -107,6 +107,13 @@ Answering the user
 | Linked card | lifts 2 px on hover, settles on press |
 | Arrow link | the arrow moves 2 px towards where it points |
 | Primary button | lifts 1 px and brightens on hover, presses to 98.5 % on click; a spinner while the form sends (`data-busy`) |
+| Glow card (`data-glow`) | a soft light follows the pointer with a short lag and fades out when it leaves; on the Mac page the grid lines open up around it. Mouse only, never on touch, off with reduced motion |
+
+`data-glow` is a seasoning, not a default. It sits on the Mac page's stage and
+on the "Convert it here" card of the two converter pages, and nowhere else.
+Add it to one card on a new page at most, and never to two neighbouring cards.
+`data-glow-rest="0.78 0.3"` sets where the light rests (fractions of the card);
+`--glow-size` and `--glow-color` tune it per card.
 
 Reduced motion
 --------------
