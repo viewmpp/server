@@ -57,24 +57,6 @@
       </div>
 
       <div class="bar__actions">
-        {{if .ProjectID}}
-          <a class="btn btn--sm" href="/p/{{.ProjectID}}/xlsx" data-export-link>
-            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M10 3v9M6.5 8.5 10 12l3.5-3.5"/>
-              <path d="M3.5 13.5V15A1.5 1.5 0 0 0 5 16.5h10a1.5 1.5 0 0 0 1.5-1.5v-1.5"/>
-            </svg>
-            <span data-export-label>Export to Excel</span>
-          </a>
-        {{else}}
-          <button class="btn btn--sm" id="export-xlsx" type="button">
-            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M10 3v9M6.5 8.5 10 12l3.5-3.5"/>
-              <path d="M3.5 13.5V15A1.5 1.5 0 0 0 5 16.5h10a1.5 1.5 0 0 0 1.5-1.5v-1.5"/>
-            </svg>
-            <span data-export-label>Export to Excel</span>
-          </button>
-        {{end}}
-
         {{if .UserEmail}}
           <div class="menu" data-menu id="compare-menu">
             <button class="btn btn--sm" id="compare-open" type="button" data-menu-toggle aria-haspopup="true" aria-expanded="false">
@@ -101,8 +83,30 @@
         {{end}}
         <input type="file" id="compare-file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" hidden>
 
-        <button class="btn btn--sm" type="button" data-wish="wish_pdf" aria-haspopup="dialog" aria-controls="wish-pdf">
-          PDF <span class="tag tag--muted">soon</span>
+        {{if .ProjectID}}
+          <a class="btn btn--sm" href="/p/{{.ProjectID}}/xlsx" data-export-link>
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 3v9M6.5 8.5 10 12l3.5-3.5"/>
+              <path d="M3.5 13.5V15A1.5 1.5 0 0 0 5 16.5h10a1.5 1.5 0 0 0 1.5-1.5v-1.5"/>
+            </svg>
+            <span data-export-label>Export to Excel</span>
+          </a>
+        {{else}}
+          <button class="btn btn--sm" id="export-xlsx" type="button">
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 3v9M6.5 8.5 10 12l3.5-3.5"/>
+              <path d="M3.5 13.5V15A1.5 1.5 0 0 0 5 16.5h10a1.5 1.5 0 0 0 1.5-1.5v-1.5"/>
+            </svg>
+            <span data-export-label>Export to Excel</span>
+          </button>
+        {{end}}
+
+        <button class="btn btn--sm" id="export-pdf" type="button" aria-haspopup="dialog" aria-controls="pdf-export">
+          <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5.5 2.5h6l3.5 3.5v10.5a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1Z"/>
+            <path d="M11.5 2.5V6H15"/>
+          </svg>
+          PDF
         </button>
         <button class="btn btn--sm" type="button" data-wish="wish_xlsx_report" aria-haspopup="dialog" aria-controls="wish-xlsx-report">
           Excel report <span class="tag tag--muted">soon</span>
@@ -318,13 +322,23 @@
   </footer>
 </div>
 
-  <dialog class="wish viewer-surface" id="wish-pdf" aria-labelledby="wish-pdf-title">
-    <form class="wish__body" method="dialog">
-      <h2 class="wish__title" id="wish-pdf-title">PDF of the chart isn't built yet</h2>
-      <p class="wish__text">We're choosing what to build next, and your click counts as a vote for this one.</p>
-      <p class="wish__text">It would put the whole chart in one file, every task and bar, ready to print or send.</p>
-      <div class="wish__actions">
-        <button class="btn btn--sm btn--primary" type="submit">OK</button>
+  <dialog class="wish viewer-surface pdf-export" id="pdf-export" aria-labelledby="pdf-export-title">
+    <form class="wish__body" novalidate>
+      <h2 class="wish__title" id="pdf-export-title">Download as PDF</h2>
+      <p class="wish__text">Landscape pages with the task table on the left and the chart on the right. A long plan runs on over as many pages as it needs, with the header repeated on each one.</p>
+      <fieldset class="paper">
+        <legend class="paper__legend">Paper size</legend>
+        <div class="paper__grid">
+          <label class="paper__opt"><input type="radio" name="paper" value="a4"><span class="paper__sheet" style="--w:297;--h:210" aria-hidden="true"></span><span class="paper__name">A4</span><span class="paper__size">297 × 210 mm</span></label>
+          <label class="paper__opt"><input type="radio" name="paper" value="a3"><span class="paper__sheet" style="--w:420;--h:297" aria-hidden="true"></span><span class="paper__name">A3</span><span class="paper__size">420 × 297 mm</span></label>
+          <label class="paper__opt"><input type="radio" name="paper" value="letter"><span class="paper__sheet" style="--w:279;--h:216" aria-hidden="true"></span><span class="paper__name">Letter</span><span class="paper__size">11 × 8.5 in</span></label>
+          <label class="paper__opt"><input type="radio" name="paper" value="tabloid"><span class="paper__sheet" style="--w:432;--h:279" aria-hidden="true"></span><span class="paper__name">Tabloid</span><span class="paper__size">17 × 11 in</span></label>
+        </div>
+      </fieldset>
+      <p class="pdf-export__status" data-pdf-status role="alert"></p>
+      <div class="wish__actions pdf-export__actions">
+        <button class="btn btn--sm btn--inline" type="button" data-pdf-cancel>Cancel</button>
+        <button class="btn btn--sm btn--primary btn--inline" type="submit" data-pdf-submit>Download PDF</button>
       </div>
     </form>
   </dialog>

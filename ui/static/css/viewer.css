@@ -281,3 +281,25 @@ dialog.viewer-surface::backdrop { background: #10111380; backdrop-filter: blur(6
 }
 .app .grid-toggle { transition: opacity .2s ease, background-color .2s, color .2s, border-color .2s; }
 .app .grid-toggle.is-covered { opacity: 0; pointer-events: none; }
+
+.app #export-pdf { color: var(--main); }
+.viewer-surface.pdf-export { width: min(460px, calc(100% - 32px)); }
+.viewer-surface .paper { min-width: 0; margin: 4px 0 0; padding: 0; border: 0; }
+.viewer-surface .paper__legend { margin: 0 0 10px; padding: 0; color: var(--text); font-size: 13px; font-weight: 500; }
+.viewer-surface .paper__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.viewer-surface .paper__opt { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 2px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); cursor: pointer; transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+.viewer-surface .paper__opt:hover { border-color: var(--border-hover); }
+.viewer-surface .paper__opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.viewer-surface .paper__sheet { grid-row: 1 / 3; width: 36px; aspect-ratio: calc(var(--w) / var(--h)); border: 1px solid var(--border-hover); border-radius: 3px; background: linear-gradient(var(--main), var(--main)) 24% 30% / 38% 2px no-repeat, linear-gradient(var(--secondary), var(--secondary)) 46% 54% / 34% 2px no-repeat, linear-gradient(var(--main), var(--main)) 64% 76% / 26% 2px no-repeat, var(--bg); opacity: .8; transition: border-color .2s ease, opacity .2s ease; }
+.viewer-surface .paper__name { color: var(--text); font-size: 14px; font-weight: 500; line-height: 1.2; }
+.viewer-surface .paper__size { color: var(--secondary); font-size: 12px; line-height: 1.3; font-variant-numeric: lining-nums proportional-nums; }
+.viewer-surface .paper__opt:has(input:checked) { border-color: color-mix(in srgb, var(--main) 55%, var(--line)); background: color-mix(in srgb, var(--main) 7%, var(--bg)); }
+.viewer-surface .paper__opt:has(input:checked) .paper__sheet { border-color: var(--main); opacity: 1; }
+.viewer-surface .paper__opt:has(input:focus-visible) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--main) 28%, transparent); }
+.viewer-surface .pdf-export__status { margin: 0; color: var(--error); font-size: 13px; line-height: 1.5; }
+.viewer-surface .pdf-export__status:empty { display: none; }
+.viewer-surface .pdf-export__actions { gap: 8px; }
+.viewer-surface .pdf-export__actions [aria-busy="true"] { opacity: .7; cursor: progress; }
+@media (max-width: 420px) {
+  .viewer-surface .paper__grid { grid-template-columns: minmax(0, 1fr); }
+}

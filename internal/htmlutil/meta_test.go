@@ -33,6 +33,7 @@ func indexable(t *testing.T) map[string]*template.Template {
 		"/":                                 pages.App,
 		"/examples":                         pages.Examples,
 		"/mpp-to-excel":                     pages.Convert,
+		"/mpp-to-pdf":                       pages.PDF,
 		"/pricing":                          pages.Pricing,
 		"/share-a-project-plan":             pages.Share,
 		"/cookies":                          pages.Cookies,

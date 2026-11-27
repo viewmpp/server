@@ -39,7 +39,14 @@ var pages = []Page{
 		Group:       GroupConvert,
 		Label:       "MPP to Excel",
 		Tool:        true,
-		Description: "Convert an MS Project .mpp file to an Excel .xlsx spreadsheet in your browser - tasks, dates, durations and predecessors, with no install and no signup.",
+		Description: "Convert a Microsoft Project .mpp file to an Excel .xlsx in your browser: tasks, dates, durations, resources and predecessors. Free, no signup.",
+	},
+	{
+		Slug:        "/mpp-to-pdf",
+		Group:       GroupConvert,
+		Label:       "MPP to PDF",
+		Tool:        true,
+		Description: "Convert a Microsoft Project .mpp file to a PDF Gantt chart in your browser: task table and bars on landscape A4, A3, Letter or Tabloid. Free, no signup.",
 	},
 	{
 		Slug:        "/pricing",

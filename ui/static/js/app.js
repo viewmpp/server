@@ -179,6 +179,73 @@
     });
   }
 
+  bindPdfExport();
+
+  function bindPdfExport() {
+    var button = document.getElementById('export-pdf');
+    var dialog = document.getElementById('pdf-export');
+    if (!button || !dialog || typeof dialog.showModal !== 'function') { return; }
+
+    var KEY = 'mpp-pdf-paper';
+    var LETTER = ['US', 'CA', 'MX', 'PH', 'CL', 'CO', 'VE', 'GT', 'CR', 'PA', 'DO', 'PR', 'SV'];
+    var form = dialog.querySelector('form');
+    var submit = dialog.querySelector('[data-pdf-submit]');
+    var status = dialog.querySelector('[data-pdf-status]');
+
+    function remembered() {
+      try { return localStorage.getItem(KEY); } catch (e) { return null; }
+    }
+
+    function remember(paper) {
+      try { localStorage.setItem(KEY, paper); } catch (e) {}
+    }
+
+    function guess() {
+      var lang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      var region = (lang.split('-')[1] || '').toUpperCase();
+      return LETTER.indexOf(region) === -1 ? 'a4' : 'letter';
+    }
+
+    button.addEventListener('click', function () {
+      if (!loaded) { return; }
+
+      var choice = form.querySelector('input[name="paper"][value="' + (remembered() || guess()) + '"]') ||
+        form.querySelector('input[name="paper"]');
+      choice.checked = true;
+      status.textContent = '';
+      dialog.showModal();
+    });
+
+    dialog.querySelector('[data-pdf-cancel]').addEventListener('click', function () { dialog.close(); });
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (submit.disabled) { return; }
+
+      var paper = form.elements.paper.value || 'a4';
+      remember(paper);
+
+      submit.disabled = true;
+      submit.setAttribute('aria-busy', 'true');
+      status.textContent = '';
+
+      window.MppExport.pdf(loaded, loadedName, paper)
+        .then(function () {
+          dialog.close();
+          document.dispatchEvent(new CustomEvent('mpp:exported'));
+        })
+        .catch(function (err) {
+          var text = String(err.message || 'The PDF could not be made').trim();
+          text = text.charAt(0).toUpperCase() + text.slice(1);
+          status.textContent = /[.!?]$/.test(text) ? text : text + '.';
+        })
+        .then(function () {
+          submit.disabled = false;
+          submit.removeAttribute('aria-busy');
+        });
+    });
+  }
+
   document.getElementById('reset').addEventListener('click', function () {
     if (servedOpen) {
       window.location.assign('/');

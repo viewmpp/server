@@ -94,6 +94,7 @@ func publicRoutes(h *Handler) map[string]http.HandlerFunc {
 		"/open-microsoft-project-xml":       h.XMLPage,
 		"/schedule-comparison":              h.ComparisonPage,
 		"/lookahead-schedule":               h.LookaheadPage,
+		"/mpp-to-pdf":                       h.PDFPage,
 		"/share-a-project-plan":             h.SharePage,
 		"/pricing":                          h.PricingPage,
 		"/cookies":                          h.CookiesPage,

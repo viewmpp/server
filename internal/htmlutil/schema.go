@@ -194,6 +194,7 @@ func application() schemaApplication {
 			"Task table with search and collapsible hierarchy",
 			"Task detail panel with dates, duration, progress, resources and notes",
 			"Export to Excel (.xlsx)",
+			"Export to PDF on A4, A3, Letter or Tabloid",
 			"Read-only share links",
 		},
 		Offers: schemaOffer{

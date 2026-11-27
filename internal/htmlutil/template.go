@@ -22,6 +22,7 @@ type Pages struct {
 	Examples       *template.Template
 	Example        *template.Template
 	Convert        *template.Template
+	PDF            *template.Template
 	Forgot         *template.Template
 	Reset          *template.Template
 	Cookies        *template.Template
@@ -116,6 +117,11 @@ func NewPages() (*Pages, error) {
 		return nil, err
 	}
 
+	pdf, err := parsePage("mpp-to-pdf.tmpl")
+	if err != nil {
+		return nil, err
+	}
+
 	forgot, err := parsePage("forgot.tmpl")
 	if err != nil {
 		return nil, err
@@ -206,6 +212,7 @@ func NewPages() (*Pages, error) {
 		Examples:       examples,
 		Example:        example,
 		Convert:        convert,
+		PDF:            pdf,
 		Forgot:         forgot,
 		Reset:          reset,
 		Cookies:        cookies,

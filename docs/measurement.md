@@ -33,6 +33,7 @@ Events
 | `compare_run` | Two versions were compared and the report was sent. A re-run after "Swap versions" is sent with `repeat=1` and not counted. Reports opened from the "What changed" banner of an updated link are counted |
 | `compare_example` | The sample pair on `/schedule-comparison` was opened. Kept out of `compare_run`, which counts only schedules someone brought |
 | `export_lookahead` | A lookahead workbook was sent, from the viewer or from a saved plan's link. Counted instead of `export_xlsx` or `export_saved` |
+| `export_pdf:<paper>` | A PDF of the chart was sent from the viewer; `a4`, `a3`, `letter` or `tabloid`. Free for everyone, including visitors without an account |
 | `compare_export` | A Pro user downloaded the change report workbook |
 | `version_uploaded` | An owner uploaded a new version to an existing link. The figure the living link bet is judged by |
 | `upload_for_version` | The file for that new version was uploaded and parsed; it is not counted as an opened plan |
@@ -50,7 +51,7 @@ and is not counted. It sits behind `fromApp` and the read limiter.
 
 | Name | When |
 |---|---|
-| `wish_pdf:<viewer>` | The "PDF · soon" button was clicked |
+| `wish_pdf:<viewer>` | The "PDF · soon" button was clicked. The button is gone since the real export shipped in November 2026; no new counts arrive |
 | `wish_xlsx_report:<viewer>` | The "Excel report · soon" button was clicked |
 | `export_asked` | The question after an export was shown |
 | `export_purpose:<answer>` | It was answered: `share`, `import`, `analyze`, `print` or `other` |
@@ -116,9 +117,14 @@ senders and one for recipients lead to different plans.
 Fake doors
 ----------
 
-The two "soon" buttons are fake doors: the features do not exist. A click
+The "soon" buttons are fake doors: the features do not exist. A click
 opens a dialog that says so and counts as a vote. The label says "soon" up
 front, so nobody clicks expecting a download.
+
+Only "Excel report" is left. The PDF door came out in November 2026 when the
+export itself shipped. Search demand decided it, not the votes: Keyword Planner
+showed two clusters of 100 to 1,000 searches a month for MPP to PDF, against a
+single vote in the viewer over thirty days.
 
 - **What is being tested.** Only whether the feature is wanted at all. The
   buttons deliberately do not say Pro: whether a PDF can be paid for depends

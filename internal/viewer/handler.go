@@ -153,6 +153,13 @@ func (h *Handler) XMLPage(w http.ResponseWriter, r *http.Request) {
 	h.landing(w, r, "/open-microsoft-project-xml", h.templates.XML)
 }
 
+func (h *Handler) PDFPage(w http.ResponseWriter, r *http.Request) {
+	page := user.NewPage(r, nil)
+	page.Examples = examples.All()
+
+	h.landingPage(w, r, "/mpp-to-pdf", h.templates.PDF, page)
+}
+
 func (h *Handler) LookaheadPage(w http.ResponseWriter, r *http.Request) {
 	h.landing(w, r, "/lookahead-schedule", h.templates.Lookahead)
 }

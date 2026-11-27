@@ -63,6 +63,10 @@ func CheckoutStart(plan string) Name {
 	return Name("checkout_start:" + plan)
 }
 
+func ExportPDF(paper string) Name {
+	return Name("export_pdf:" + paper)
+}
+
 func Billing(event string) Name {
 	return Name("billing:" + event)
 }

@@ -1,0 +1,322 @@
+{{define "title"}}MPP to PDF converter - Microsoft Project Gantt chart to PDF{{end}}
+
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-6">
+<link rel="stylesheet" href="/static/css/excel.css?v={{.Version}}-2">
+<link rel="stylesheet" href="/static/css/pdf.css?v={{.Version}}-2">
+{{end}}
+
+{{define "pf-sheet-body"}}
+<div class="pf-sheet__head">
+  <span class="pf-sheet__title">Fenchurch St - level 4 fit-out</span>
+  <span class="pf-sheet__legend"><i class="pf-key pf-key--task"></i>Task<i class="pf-key pf-key--crit"></i>Critical<i class="pf-key pf-key--sum"></i>Summary<i class="pf-key pf-key--ms"></i>Milestone</span>
+  <span class="pf-sheet__meta">12 Jan 2026 – 11 Aug 2026 · 62 tasks</span>
+</div>
+<div class="pf-sheet__table">
+  <div class="pf-row pf-row--scale"><span></span><span>Task</span><span class="pf-row__chart pf-months"><i>Jan</i><i>Feb</i><i>Mar</i><i>Apr</i><i>May</i><i>Jun</i><i>Jul</i><i>Aug</i></span></div>
+  <div class="pf-row pf-row--sum"><span>1</span><span>Pre-construction</span><span class="pf-row__chart"><b class="pf-bar pf-bar--sum" style="--a:3;--b:22"></b></span></div>
+  <div class="pf-row"><span>2</span><span class="pf-l2">Agreement for lease signed</span><span class="pf-row__chart"><b class="pf-ms pf-ms--crit" style="--a:3"></b></span></div>
+  <div class="pf-row"><span>3</span><span class="pf-l2">Measured survey of existing floor</span><span class="pf-row__chart"><b class="pf-bar pf-bar--crit" style="--a:3.6;--b:5;--p:100"></b></span></div>
+  <div class="pf-row"><span>4</span><span class="pf-l2">Test fits and space plan</span><span class="pf-row__chart"><b class="pf-bar pf-bar--crit" style="--a:6.3;--b:10.3;--p:100"></b></span></div>
+  <div class="pf-row"><span>6</span><span class="pf-l2">Landlord consent pack</span><span class="pf-row__chart"><b class="pf-bar" style="--a:11.2;--b:14.3;--p:100"></b></span></div>
+  <div class="pf-row pf-row--sum"><span>8</span><span>Design and procurement</span><span class="pf-row__chart"><b class="pf-bar pf-bar--sum" style="--a:11.2;--b:44.2"></b></span></div>
+  <div class="pf-row"><span>10</span><span class="pf-l2">Partition and ceiling drawings</span><span class="pf-row__chart"><b class="pf-bar" style="--a:11.2;--b:17.4;--p:100"></b></span></div>
+  <div class="pf-row"><span>16</span><span class="pf-l2">Tender period</span><span class="pf-row__chart"><b class="pf-bar pf-bar--crit" style="--a:20.1;--b:26.8;--p:60"></b></span></div>
+  <div class="pf-row"><span>20</span><span class="pf-l2">Joinery manufacture</span><span class="pf-row__chart"><b class="pf-bar" style="--a:32.1;--b:44.2;--p:30"></b></span></div>
+  <div class="pf-row pf-row--sum"><span>24</span><span>Site works</span><span class="pf-row__chart"><b class="pf-bar pf-bar--sum" style="--a:31.7;--b:70.1"></b></span></div>
+  <div class="pf-row"><span>27</span><span class="pf-l2">Strip out partitions and floor finishes</span><span class="pf-row__chart"><b class="pf-bar pf-bar--crit" style="--a:33;--b:37.9"></b></span></div>
+  <div class="pf-row"><span>31</span><span class="pf-l2">First fix electrical containment</span><span class="pf-row__chart"><b class="pf-bar pf-bar--crit" style="--a:43.8;--b:48.7"></b></span></div>
+  <div class="pf-row"><span>61</span><span class="pf-l2">Practical completion</span><span class="pf-row__chart"><b class="pf-ms" style="--a:93"></b></span></div>
+</div>
+<div class="pf-sheet__foot"><span>viewmpp.com</span><span>Exported 27 Nov 2026 · A4</span><span>Page 1 of 2</span></div>
+{{end}}
+
+{{define "main"}}
+<main class="landing home landing-page xl pf" id="landing">
+  <header class="xl-hero">
+    <div class="home-topline landing-topline" data-rise>{{template "crumbs" .}}<a href="/" class="arrow-link"><span class="arrow-link__label">Read it as a chart instead</span> <span aria-hidden="true">↗</span></a></div>
+
+    <div class="xl-wide xl-hero__grid">
+      <div class="xl-hero__copy">
+        <p class="xl-chip" data-rise="1"><span class="xl-chip__file">.mpp</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg><span class="xl-chip__file xl-chip__file--to">.pdf</span>Landscape pages, four paper sizes</p>
+        <h1 data-rise="2">Convert MPP to PDF</h1>
+        <p class="lead" data-rise="3">Drop a Microsoft Project <code>.mpp</code> file and download the Gantt chart as a PDF: the task table and the bars on landscape pages, ready to print or attach to an email. No install, no signup.</p>
+
+        <div class="drop home-drop xl-drop" id="drop" data-rise="4" data-rise-visual data-max-upload="{{.MaxUpload}}">
+          <p class="drop__hint">Drop your .mpp file here</p>
+          <p class="home-drop__sub">You pick the paper size once the plan is read.</p>
+          <label for="file" class="home-open">
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3m-4 4 4-4 4 4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+            Open a file
+            <input type="file" id="file" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" aria-label="Open a project file">
+          </label>
+          <ul class="drop__terms">
+            <li>.mpp .xml .mpx .mpd .xer</li>
+            <li>up to {{.MaxUploadLabel}}</li>
+            <li>no signup</li>
+          </ul>
+        </div>
+
+        <p class="drop__error is-hidden" id="error" role="alert"></p>
+        <p class="home-privacy" data-rise="5"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6 3v5c0 4-6 7-6 7s-6-3-6-7V5l6-3Z"/><path d="m7 9 2 2 4-4"/></svg>Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
+      </div>
+
+      <figure class="pf-stack" data-rise="3" data-rise-visual aria-hidden="true">
+        <div class="pf-sheet pf-sheet--back"></div>
+        <div class="pf-sheet">{{template "pf-sheet-body"}}</div>
+      </figure>
+    </div>
+  </header>
+
+  <section class="prose">
+<p class="prose__answer">
+  An <code>.mpp</code> file converts to a PDF in the browser. Every page is landscape: the task list on
+  the left (ID, name, start, finish, duration) and the Gantt chart on the right, scaled to the full width
+  of the sheet. A long plan runs on over as many pages as it needs, each with the header and time scale
+  repeated and a page number.
+</p>
+  </section>
+
+  <section class="xl-samples" aria-labelledby="samples-title">
+    <div class="xl-wide">
+      <div class="xl-samples__group">
+        <div class="xl-samples__head" data-appear>
+          <h2 class="xl-samples__title" id="samples-title">No file at hand? Open a sample and press PDF</h2>
+          {{if gt (len .Examples) 3}}<a class="arrow-link" href="/examples"><span class="arrow-link__label">See all examples</span> <span aria-hidden="true">↗</span></a>{{end}}
+        </div>
+        <ul class="xl-files">
+          {{range $i, $e := .Examples}}{{if lt $i 3}}
+            <li data-appear="card">
+              <a class="xl-file" href="/example/{{$e.Name}}">
+                <span class="xl-file__icon" aria-hidden="true"><svg class="ico" viewBox="0 0 20 20"><path d="M5.5 2.5h6l3.5 3.5v10.5a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1Z"/><path d="M11.5 2.5V6H15"/></svg></span>
+                <span class="xl-file__main">
+                  <span class="xl-file__name">{{$e.Label}}</span>
+                  <span class="xl-file__note">{{$e.Note}}</span>
+                  <code>{{$e.FileName}}</code>
+                </span>
+              </a>
+            </li>
+          {{end}}{{end}}
+        </ul>
+        <p class="xl-samples__note">The PDF button sits in the toolbar above the chart.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pf-anatomy" aria-labelledby="anatomy-title">
+    <div class="xl-wide">
+      <div class="xl-section-head" data-appear>
+        <p class="xl-kicker">One sheet, five parts</p>
+        <h2 id="anatomy-title">What is on every page</h2>
+      </div>
+      <div class="pf-anatomy__grid">
+        <figure class="pf-stack pf-stack--flat" data-appear="card" aria-hidden="true">
+          <div class="pf-sheet">{{template "pf-sheet-body"}}</div>
+          <span class="pf-mark" style="--x:0;--y:9">1</span>
+          <span class="pf-mark" style="--x:0;--y:52">2</span>
+          <span class="pf-mark" style="--x:100;--y:20">3</span>
+          <span class="pf-mark" style="--x:100;--y:58">4</span>
+          <span class="pf-mark" style="--x:0;--y:95">5</span>
+        </figure>
+        <ol class="pf-parts">
+          <li data-appear><span class="pf-parts__n">1</span><h3>Header</h3><p>The project name, the first and last date in the plan, the number of tasks and the status date if the file has one. A small legend sits on the right.</p></li>
+          <li data-appear><span class="pf-parts__n">2</span><h3>Task table</h3><p>ID, task, start, finish and duration. Names are indented by outline level and summary rows are bold, as in Microsoft Project. A name too long for its column ends in an ellipsis.</p></li>
+          <li data-appear><span class="pf-parts__n">3</span><h3>Time scale</h3><p>Two rows of labels above the chart. The units follow the length of the plan, as described further down.</p></li>
+          <li data-appear><span class="pf-parts__n">4</span><h3>Bars</h3><p>Green for ordinary tasks and red with a dark outline for critical ones, darker where the work is done. Summary tasks are black brackets, milestones are diamonds, and a dashed blue line marks the status date.</p></li>
+          <li data-appear><span class="pf-parts__n">5</span><h3>Footer</h3><p>The page number out of the total, the date of the export and the paper size.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="pf-papers" aria-labelledby="papers-title">
+    <div class="xl-wide">
+      <div class="xl-section-head" data-appear>
+        <p class="xl-kicker">A4, A3, Letter, Tabloid</p>
+        <h2 id="papers-title">Choosing the paper</h2>
+      </div>
+      <div class="pf-papers__grid">
+        <div class="pf-table" data-appear="card">
+          <table>
+            <thead><tr><th scope="col">Paper</th><th scope="col">Size</th><th scope="col">Rows per page</th><th scope="col">A 300-task plan</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><span class="pf-paper"><span class="pf-glyph" style="--w:297;--h:210" aria-hidden="true"></span>A4</span></th><td>297 × 210 mm</td><td>34</td><td>9 pages</td></tr>
+              <tr><th scope="row"><span class="pf-paper"><span class="pf-glyph" style="--w:279;--h:216" aria-hidden="true"></span>Letter</span></th><td>11 × 8.5 in</td><td>35</td><td>9 pages</td></tr>
+              <tr><th scope="row"><span class="pf-paper"><span class="pf-glyph" style="--w:432;--h:279" aria-hidden="true"></span>Tabloid</span></th><td>17 × 11 in</td><td>49</td><td>7 pages</td></tr>
+              <tr><th scope="row"><span class="pf-paper"><span class="pf-glyph" style="--w:420;--h:297" aria-hidden="true"></span>A3</span></th><td>420 × 297 mm</td><td>53</td><td>6 pages</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pf-papers__text" data-appear>
+          <p>
+            A4 and Letter go through any office printer and read well on a screen. A3 and Tabloid fit more
+            rows on a page and give each task name more room, which suits a plan that ends up on the site
+            office wall.
+          </p>
+          <p>
+            The text size stays the same on every paper. A bigger sheet adds rows and widens the chart.
+            The project summary row is left out of the table, since its name is already in the header.
+          </p>
+          <p>
+            The dialog suggests Letter if your browser is set to a US or Canadian locale and A4 everywhere
+            else, then remembers whatever you pick.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pf-scale" aria-labelledby="scale-title">
+    <div class="xl-wide">
+      <div class="xl-section-head" data-appear>
+        <p class="xl-kicker">Wide plans</p>
+        <h2 id="scale-title">The whole timeline on every page</h2>
+      </div>
+      <p class="pf-scale__lead" data-appear>
+        The chart is always scaled to the width of the sheet, so the timeline is never split across pages and
+        nobody has to tape sheets together side by side. What changes with the length of the plan is the unit of
+        the time scale. On A4:
+      </p>
+      <ol class="pf-scale__list">
+        <li data-appear><span class="pf-scale__span">Up to about 7 weeks</span><span class="pf-ruler pf-ruler--day" aria-hidden="true"></span><span class="pf-scale__unit">Days, with non-working days shaded</span></li>
+        <li data-appear><span class="pf-scale__span">Up to about 8 months</span><span class="pf-ruler pf-ruler--week" aria-hidden="true"></span><span class="pf-scale__unit">Weeks</span></li>
+        <li data-appear><span class="pf-scale__span">Up to about 2½ years</span><span class="pf-ruler pf-ruler--month" aria-hidden="true"></span><span class="pf-scale__unit">Months</span></li>
+        <li data-appear><span class="pf-scale__span">Up to about 12 years</span><span class="pf-ruler pf-ruler--quarter" aria-hidden="true"></span><span class="pf-scale__unit">Quarters</span></li>
+        <li data-appear><span class="pf-scale__span">Longer</span><span class="pf-ruler pf-ruler--year" aria-hidden="true"></span><span class="pf-scale__unit">Years</span></li>
+      </ol>
+      <p class="pf-scale__after" data-appear>
+        A3 and Tabloid have a wider chart, so each step comes later. Fitting to the width has a cost: on a
+        five-year programme a two-day task is a sliver. If that detail is what you need, <a href="/">read the plan
+        on screen</a>, where you can zoom in on one week.
+      </p>
+    </div>
+  </section>
+
+  <section class="xl-routes" aria-labelledby="routes-title">
+    <div class="xl-wide">
+      <div class="xl-section-head" data-appear>
+        <p class="xl-kicker">With Project or without</p>
+        <h2 id="routes-title">If you already have Microsoft Project</h2>
+      </div>
+      <div class="xl-routes__grid">
+        <div class="xl-routes__side" data-appear="card">
+          <p class="xl-routes__title"><span class="xl-chip__file">.mpp</span>Print from Microsoft Project</p>
+          <ol class="xl-routes__steps">
+            <li>Open the Gantt Chart view and choose <b>File › Print</b>.</li>
+            <li>Pick <b>Microsoft Print to PDF</b> as the printer, or use <b>File › Export › Create PDF/XPS Document</b>.</li>
+            <li>In <b>Page Setup</b>, set the page to landscape.</li>
+            <li>On the <b>View</b> tab of Page Setup, tick <b>Fit timescale to end of page</b>.</li>
+            <li>Check the preview. Without that box, the timescale runs on to extra pages to the right.</li>
+          </ol>
+          <p class="xl-routes__foot">Needs a Project licence and Windows. Getting a long plan onto a sensible number of pages can take a few tries in the preview.</p>
+        </div>
+        <div class="xl-routes__side xl-routes__side--here" data-appear="card">
+          <p class="xl-routes__title"><span class="xl-chip__file xl-chip__file--to">.pdf</span>Convert it here</p>
+          <ol class="xl-routes__steps">
+            <li>Drop the <code>.mpp</code> file into the box at the top of this page.</li>
+            <li>Pick A4, A3, Letter or Tabloid.</li>
+            <li>Download the PDF.</li>
+          </ol>
+          <div class="xl-routes__file" aria-hidden="true">
+            <span class="xl-routes__file-icon"><svg class="ico" viewBox="0 0 20 20"><path d="M5.5 2.5h6l3.5 3.5v10.5a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1Z"/><path d="M11.5 2.5V6H15"/></svg></span>
+            <span class="xl-routes__file-main">
+              <span class="xl-routes__file-name">Fenchurch St - level 4 fit-out.pdf</span>
+              <span class="xl-routes__file-meta"><span>A4</span><span>2 pages</span><span>landscape</span></span>
+            </span>
+          </div>
+          <p class="xl-routes__foot">The timeline fits the width of every page. No Project licence, and it works <a href="/open-mpp-file-on-mac">on a Mac</a>, where Project does not run at all.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="xl-ledger" aria-labelledby="ledger-title">
+    <div class="xl-wide">
+      <div class="xl-section-head" data-appear>
+        <p class="xl-kicker">The honest list</p>
+        <h2 id="ledger-title">What is not in the PDF yet</h2>
+      </div>
+      <div class="xl-ledger__grid">
+        <div class="xl-ledger__side xl-ledger__side--in" data-appear="card">
+          <p class="xl-ledger__title"><span class="xl-chip__file xl-chip__file--to">.pdf</span>On every page</p>
+          <ul class="xl-ledger__chips">
+            <li>ID</li><li>Task</li><li>Start</li><li>Finish</li><li>Duration</li><li>Bars</li><li>Progress</li><li>Critical path</li><li>Milestones</li><li>Status date</li>
+          </ul>
+          <p class="xl-ledger__foot">The whole plan, one row per task, in the order the file defines.</p>
+        </div>
+        <div class="xl-ledger__side xl-ledger__side--out" data-appear="card">
+          <p class="xl-ledger__title"><span class="xl-chip__file">.mpp</span>Not drawn yet</p>
+          <ul class="xl-ledger__list">
+            <li>Dependency arrows</li>
+            <li>Baseline bars</li>
+            <li>Resource, notes and WBS columns</li>
+            <li>A filtered or folded view; the PDF always holds every task</li>
+            <li>Chinese, Japanese and Korean characters</li>
+          </ul>
+        </div>
+      </div>
+      <p class="pf-ledger__after" data-appear>
+        Arrows and baselines are planned. For the full task data, with resources, predecessors and notes, use
+        <a href="/mpp-to-excel">MPP to Excel</a>. The font covers Latin, Cyrillic, Greek and Vietnamese; characters
+        outside it print as empty boxes, and emoji are left out.
+      </p>
+    </div>
+  </section>
+
+  <section class="xl-faq" aria-labelledby="faq-title">
+    <div class="xl-wide">
+      <h2 id="faq-title" data-appear>Common questions</h2>
+      <div class="xl-faq__sheet" data-appear="card">
+        <div class="xl-faq__head" aria-hidden="true"><span></span><span>Question</span></div>
+        <details class="xl-faq__row">
+          <summary><span class="xl-faq__n">1</span><span class="xl-faq__q">Do I need an account to get the PDF?</span><i aria-hidden="true"></i></summary>
+          <p>No. Drop the file, pick a paper size, download. An account only matters if you want the plan kept so you can come back to it or share a link.</p>
+        </details>
+        <details class="xl-faq__row">
+          <summary><span class="xl-faq__n">2</span><span class="xl-faq__q">How many pages will it be?</span><i aria-hidden="true"></i></summary>
+          <p>One row per task, so it depends on the plan and the paper: 34 rows fit on A4, 35 on Letter, 49 on Tabloid and 53 on A3. A 300-task plan is 9 pages of A4.</p>
+        </details>
+        <details class="xl-faq__row">
+          <summary><span class="xl-faq__n">3</span><span class="xl-faq__q">Will it print in black and white?</span><i aria-hidden="true"></i></summary>
+          <p>Yes. In grey, ordinary and critical bars come out at almost the same shade, so critical bars carry a dark outline that still shows. Milestones and summary brackets are black on any printer.</p>
+        </details>
+        <details class="xl-faq__row">
+          <summary><span class="xl-faq__n">4</span><span class="xl-faq__q">Does it handle Cyrillic and other alphabets?</span><i aria-hidden="true"></i></summary>
+          <p>Latin, Cyrillic, Greek and Vietnamese, yes. Chinese, Japanese and Korean characters are not in the font yet and print as empty boxes.</p>
+        </details>
+        <details class="xl-faq__row">
+          <summary><span class="xl-faq__n">5</span><span class="xl-faq__q">Which other files convert to PDF?</span><i aria-hidden="true"></i></summary>
+          <p>Project .xml, .mpx and .mpd files, and Primavera P6 .xer schedules. They go through the same reader as .mpp and come out on the same pages.</p>
+        </details>
+        <details class="xl-faq__row">
+          <summary><span class="xl-faq__n">6</span><span class="xl-faq__q">Is my file stored anywhere?</span><i aria-hidden="true"></i></summary>
+          <p>The file itself is never written to disk. It is read in memory and the PDF is built from that read. Without an account nothing is kept. With one, the plan is saved to your projects so you can open it again, and you can delete it there. The <a href="/privacy">privacy page</a> has the details.</p>
+        </details>
+        <details class="xl-faq__row">
+          <summary><span class="xl-faq__n">7</span><span class="xl-faq__q">Can I turn the PDF back into an .mpp file?</span><i aria-hidden="true"></i></summary>
+          <p>No. A PDF holds the drawing, and the links, calendars and durations behind it are gone. Keep the .mpp as the source and make a new PDF when the plan changes.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+{{template "sitefooter" .}}
+
+<div class="convert is-hidden" id="pdf-ready">
+  <div class="convert__done">
+    <p class="convert__title">Your plan is ready</p>
+    <button class="btn btn--primary btn--inline" id="pdf-ready-download" type="button">Choose paper and download</button>
+  </div>
+</div>
+
+{{template "viewer" .}}
+{{end}}
+
+{{define "scripts"}}
+<script src="/static/js/mapper.js?v={{.Version}}"></script>
+<script src="/static/js/app.js?v={{.Version}}"></script>
+<script src="/static/js/wish.js?v={{.Version}}"></script>
+<script src="/static/js/compare.js?v={{.Version}}"></script>
+<script src="/static/js/pdfpage.js?v={{.Version}}"></script>
+{{end}}

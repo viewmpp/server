@@ -35,6 +35,7 @@ func (s *Server) mux() *http.ServeMux {
 	mux.HandleFunc("GET /api/v1/healthcheck", s.serverHealthcheck)
 	mux.HandleFunc("POST /api/v1/upload", s.fromApp(s.uploadHandler.Upload))
 	mux.HandleFunc("POST /api/v1/xlsx", s.fromApp(s.exportHandler.XLSX))
+	mux.HandleFunc("POST /api/v1/pdf", s.fromApp(s.exportHandler.PDF))
 	mux.HandleFunc("POST /api/v1/compare", s.fromApp(s.exportHandler.Compare))
 	mux.HandleFunc("POST /api/v1/compare/xlsx", s.fromApp(s.requireAuthAPI(s.exportHandler.CompareXLSX)))
 	mux.HandleFunc("POST /api/v1/projects", s.fromApp(s.requireAuthAPI(s.projectHandler.Create)))
@@ -56,6 +57,7 @@ func (s *Server) mux() *http.ServeMux {
 	mux.HandleFunc("GET /open-microsoft-project-xml", s.viewerHandler.XMLPage)
 	mux.HandleFunc("GET /schedule-comparison", s.viewerHandler.ComparisonPage)
 	mux.HandleFunc("GET /lookahead-schedule", s.viewerHandler.LookaheadPage)
+	mux.HandleFunc("GET /mpp-to-pdf", s.viewerHandler.PDFPage)
 	mux.HandleFunc("GET /mpp-viewer-mac", s.moved("/open-mpp-file-on-mac"))
 
 	mux.HandleFunc("GET /share-a-project-plan", s.viewerHandler.SharePage)

@@ -1,8 +1,8 @@
-{{define "title"}}MPP to Excel - convert .mpp to XLSX online{{end}}
+{{define "title"}}MPP to Excel converter - Microsoft Project to XLSX online{{end}}
 
 {{define "head"}}
 <link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-6">
-<link rel="stylesheet" href="/static/css/excel.css?v={{.Version}}-1">
+<link rel="stylesheet" href="/static/css/excel.css?v={{.Version}}-2">
 {{end}}
 
 {{define "xl-head"}}
@@ -38,7 +38,7 @@
       <div class="xl-hero__copy">
         <p class="xl-chip" data-rise="1"><span class="xl-chip__file">.mpp</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg><span class="xl-chip__file xl-chip__file--to">.xlsx</span>One row per task, thirteen columns</p>
         <h1 data-rise="2">Convert MPP to Excel</h1>
-        <p class="lead" data-rise="3">Drop an <code>.mpp</code> file and download the schedule as an <code>.xlsx</code> spreadsheet - tasks, dates, durations, resources and predecessors, one row per task. No install, no signup.</p>
+        <p class="lead" data-rise="3">Drop a Microsoft Project <code>.mpp</code> file and download the schedule as an Excel <code>.xlsx</code> spreadsheet - tasks, dates, durations, resources and predecessors, one row per task. No install, no signup.</p>
 
         <div class="drop home-drop xl-drop" id="drop" data-rise="4" data-rise-visual data-max-upload="{{.MaxUpload}}">
           <p class="drop__hint">Drop your .mpp file here</p>
@@ -126,6 +126,49 @@
         </ul>
         {{if not .UserEmail}}<p class="xl-samples__note">With an account, plans stay here - convert again or share by link. <a href="/signup">Create a free account</a></p>{{end}}
       </div>
+    </div>
+  </section>
+
+  <section class="xl-routes" aria-labelledby="routes-title">
+    <div class="xl-wide">
+      <div class="xl-section-head" data-appear>
+        <p class="xl-kicker">With Project or without</p>
+        <h2 id="routes-title">If you already have Microsoft Project</h2>
+      </div>
+      <div class="xl-routes__grid">
+        <div class="xl-routes__side" data-appear="card">
+          <p class="xl-routes__title"><span class="xl-chip__file">.mpp</span>Export from Microsoft Project</p>
+          <ol class="xl-routes__steps">
+            <li>Choose <b>File › Save As</b> and set the file type to <b>Excel Workbook</b>.</li>
+            <li>The Export Wizard opens. Pick <b>Selected Data</b>, then a new map or one you saved before.</li>
+            <li>Tick <b>Tasks</b> as the data to export.</li>
+            <li>Match each Project field to an Excel column, one by one.</li>
+            <li>Save the map at the end, so the next export skips steps 2 to 4.</li>
+          </ol>
+          <p class="xl-routes__foot">Needs a Project licence and Windows. The first export of a plan takes a few minutes of mapping.</p>
+        </div>
+        <div class="xl-routes__side xl-routes__side--here" data-appear="card">
+          <p class="xl-routes__title"><span class="xl-chip__file xl-chip__file--to">.xlsx</span>Convert it here</p>
+          <ol class="xl-routes__steps">
+            <li>Drop the <code>.mpp</code> file into the box at the top of this page.</li>
+            <li>Download the <code>.xlsx</code>.</li>
+          </ol>
+          <div class="xl-routes__file" aria-hidden="true">
+            <span class="xl-routes__file-icon"><svg class="ico" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="3"/><path d="M3 8h14M3 12.5h14M8 8v9"/></svg></span>
+            <span class="xl-routes__file-main">
+              <span class="xl-routes__file-name">Fenchurch St - level 4 fit-out.xlsx</span>
+              <span class="xl-routes__file-meta"><span>Tasks</span><span>13 columns</span><span>filter on</span></span>
+            </span>
+          </div>
+          <p class="xl-routes__foot">The same thirteen columns every time. No Project licence, and it works <a href="/open-mpp-file-on-mac">on a Mac</a>, where Project does not run at all.</p>
+        </div>
+      </div>
+      <p class="xl-routes__note" data-appear>
+        Some older systems still ask for <code>.xls</code>. The converter writes <code>.xlsx</code> only,
+        which every Excel since 2007 opens, along with Google Sheets, Numbers and LibreOffice. If you need
+        the old format, open the file in Excel and save it again with <b>File › Save As › Excel 97-2003
+        Workbook</b>.
+      </p>
     </div>
   </section>
 
@@ -319,11 +362,12 @@
       <h2 id="essay-title" data-appear>A spreadsheet, not a picture of one</h2>
       <div class="xl-essay__cols" data-appear>
         <p>
-          Most free tools in this corner of the web hand you a PDF. For a schedule that is a strange
-          thing to be given: you can read it and you can print it, but every number in it is frozen. You
-          cannot sort by finish date, filter to one team, total up the durations or paste twenty rows
-          into a status report - which is, almost always, the entire reason someone wanted the plan out
-          of Microsoft Project in the first place.
+          Most free tools in this corner of the web hand you a PDF. That is the right file for a wall or
+          an email, and <a href="/mpp-to-pdf">we make those too</a>, but as the only way out of a schedule
+          it is a strange thing to be given: you can read it and you can print it, and every number in it
+          is frozen. You cannot sort by finish date, filter to one team, total up the durations or paste
+          twenty rows into a status report - which is, almost always, the entire reason someone wanted the
+          plan out of Microsoft Project in the first place.
         </p>
         <p>
           What you get here is a real <code>.xlsx</code> workbook: thirteen columns, one row per task,
@@ -362,6 +406,22 @@
         <details class="xl-faq__row">
           <summary><span class="xl-faq__n">4</span><span class="xl-faq__q">Can I convert the spreadsheet back into a .mpp file?</span><i aria-hidden="true"></i></summary>
           <p>No, and neither can anything else: the .mpp format is <a href="/open-mpp-file-without-ms-project">readable but not writable</a> outside Microsoft Project. The spreadsheet is for reading, filtering and pasting into a report.</p>
+        </details>
+        <details class="xl-faq__row">
+          <summary><span class="xl-faq__n">5</span><span class="xl-faq__q">Can I get an .xls file instead of .xlsx?</span><i aria-hidden="true"></i></summary>
+          <p>Not directly. The download is .xlsx, which every Excel since 2007 opens. If a system insists on the old format, open the file in Excel and save it again as Excel 97-2003 Workbook (.xls).</p>
+        </details>
+        <details class="xl-faq__row">
+          <summary><span class="xl-faq__n">6</span><span class="xl-faq__q">I have Microsoft Project. How do I export to Excel there?</span><i aria-hidden="true"></i></summary>
+          <p>Use File › Save As, choose Excel Workbook as the type and go through the Export Wizard: Selected Data, a new map, Tasks, then match Project fields to columns. You pick every column yourself. Save the map on the last step and the next export is quicker.</p>
+        </details>
+        <details class="xl-faq__row">
+          <summary><span class="xl-faq__n">7</span><span class="xl-faq__q">Which other files convert to Excel?</span><i aria-hidden="true"></i></summary>
+          <p>Project .xml, .mpx and .mpd files, and Primavera P6 .xer schedules. They go through the same reader and come out with the same thirteen columns. For a Primavera file, <a href="/open-xer-file-without-primavera">this page</a> lists what the format carries.</p>
+        </details>
+        <details class="xl-faq__row">
+          <summary><span class="xl-faq__n">8</span><span class="xl-faq__q">Is my file stored anywhere?</span><i aria-hidden="true"></i></summary>
+          <p>The file itself is never written to disk. It is read in memory and the spreadsheet is built from that read. Without an account nothing is kept. With one, the plan is saved to your projects so you can open it again, and you can delete it there. The <a href="/privacy">privacy page</a> has the details.</p>
         </details>
       </div>
     </div>

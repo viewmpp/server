@@ -56,6 +56,26 @@
       });
     },
 
+    pdf: function (contract, fileName, paper) {
+      var base = String(fileName || '').replace(/\.[^.]*$/, '') || 'project';
+      var query = '?name=' + encodeURIComponent(fileName || '') + '&paper=' + encodeURIComponent(paper || 'a4');
+
+      return fetch('/api/v1/pdf' + query, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'viewmpp' },
+        body: JSON.stringify(contract)
+      }).then(function (response) {
+        if (!response.ok) { return refusal(response); }
+        return response.blob();
+      }).then(function (blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = base + '.pdf';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+    },
+
     save: function (contract, fileName) {
       return fetch('/api/v1/projects?name=' + encodeURIComponent(fileName || ''), {
         method: 'POST',
