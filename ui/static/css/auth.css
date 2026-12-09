@@ -173,7 +173,6 @@
 }
 
 .auth-badge:hover {
-  transform: translateY(-1px) scale(1.05);
   text-decoration: none;
 }
 

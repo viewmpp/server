@@ -7,24 +7,26 @@
      data-viewer="{{if .ProjectID}}{{if .IsOwner}}owner{{else}}shared{{end}}{{else if .ExampleName}}example{{else}}file{{end}}"
      data-pro="{{if .Pro}}1{{end}}">
   <header class="bar">
-    <div class="bar__row">
-      <div class="bar__title">
-        <div class="ws-crumb-row">
-          {{if .UserEmail}}
-            <a class="ws-crumb" href="/projects">
-              <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h3.4l1.6 1.8h6A1.5 1.5 0 0 1 17 8.3v6.2A1.5 1.5 0 0 1 15.5 16h-11A1.5 1.5 0 0 1 3 14.5v-8Z"/>
-              </svg>
-              <span>Projects</span>
-            </a>
-            <span class="ws-crumb__sep" aria-hidden="true">/</span>
-          {{else if .ExampleName}}
-            <a class="ws-crumb" href="/examples">Examples</a>
-            <span class="ws-crumb__sep" aria-hidden="true">/</span>
-          {{else}}
-            <span class="bar__eyebrow">Project workspace</span>
-          {{end}}
-        </div>
+    <div class="bar__top">
+      <div class="bar__left">
+        <a class="bar__brand" href="/" aria-label="ViewMPP home" title="ViewMPP home">
+          <img class="brand-mark brand-mark--light" src="/static/icons/logo-light.svg?v=brand-inline-1" width="28" height="28" alt="">
+          <img class="brand-mark brand-mark--dark" src="/static/icons/logo-dark.svg?v=brand-inline-1" width="28" height="28" alt="">
+        </a>
+        <span class="bar__brand-sep" aria-hidden="true">/</span>
+
+        {{if .UserEmail}}
+          <a class="ws-crumb" href="/projects">
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h3.4l1.6 1.8h6A1.5 1.5 0 0 1 17 8.3v6.2A1.5 1.5 0 0 1 15.5 16h-11A1.5 1.5 0 0 1 3 14.5v-8Z"/>
+            </svg>
+            <span>Projects</span>
+          </a>
+          <span class="ws-crumb__sep" aria-hidden="true">/</span>
+        {{else if .ExampleName}}
+          <a class="ws-crumb" href="/examples">Examples</a>
+          <span class="ws-crumb__sep" aria-hidden="true">/</span>
+        {{end}}
 
         <div class="menu ws-menu" data-menu id="workspace-menu">
           <button class="ws-trigger" type="button" id="workspace-toggle" data-menu-toggle
@@ -70,45 +72,6 @@
               </a>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div class="bar__view">
-        <div class="menu" data-menu>
-          <button class="btn btn--sm" type="button" id="filter-toggle" data-menu-toggle
-                  aria-haspopup="true" aria-expanded="false">
-            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M3.5 5h13M6 10h8M8.5 15h3"/>
-            </svg>
-            <span id="filter-label">Filter</span>
-          </button>
-
-          <div class="menu__panel is-hidden" data-menu-panel>
-            <button class="menu__item is-active" type="button" data-filter="all">All tasks</button>
-            <button class="menu__item" type="button" data-filter="critical">Critical path</button>
-            <button class="menu__item" type="button" data-filter="overdue">Overdue</button>
-            <button class="menu__item" type="button" data-filter="incomplete">Incomplete</button>
-            <button class="menu__item" type="button" data-filter="milestones">Milestones</button>
-            <hr class="menu__sep">
-            <button class="menu__item" type="button" data-filter="next2">Next 2 weeks</button>
-            <button class="menu__item" type="button" data-filter="next3">Next 3 weeks</button>
-            <button class="menu__item" type="button" data-filter="next6">Next 6 weeks</button>
-          </div>
-        </div>
-
-        <hr class="bar__sep">
-
-        <div class="bar__group bar__group--switches">
-          <label class="switch">
-            <input type="checkbox" id="toggle-critical" checked>
-            <span class="switch__track"></span>
-            critical path
-          </label>
-          <label class="switch">
-            <input type="checkbox" id="toggle-overdue">
-            <span class="switch__track"></span>
-            overdue
-          </label>
         </div>
       </div>
 
@@ -263,7 +226,6 @@
                     </div>
                   {{end}}
 
-
                   <button class="btn btn--sm btn--primary btn--inline" type="submit" data-share-submit>
                     {{if eq .Access "private"}}Create link{{else}}Save changes{{end}}
                   </button>
@@ -312,10 +274,84 @@
         {{end}}
       </div>
 
+      <div class="bar__account-wrap">
+        <hr class="bar__sep bar__account-sep" aria-hidden="true">
+        <div class="bar__account">
+          {{if .UserEmail}}
+            <div class="menu" data-menu>
+              <button class="bar-profile" type="button" data-menu-toggle
+                      aria-haspopup="true" aria-expanded="false" title="{{.UserEmail}}" aria-label="Account menu">
+                <span class="bar-profile__avatar" aria-hidden="true">
+                  <svg viewBox="0 0 20 20">
+                    <circle cx="10" cy="7" r="3"/>
+                    <path d="M4 16.5c0-2.5 2.7-4 6-4s6 1.5 6 4"/>
+                  </svg>
+                </span>
+                {{if or (not .Verified) .ProWarning}}
+                  <span class="bar-profile__dot" aria-hidden="true"></span>
+                {{else if .Pro}}
+                  <span class="bar-profile__badge">Pro</span>
+                {{end}}
+                <svg class="ico bar-profile__chev" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M6.5 8.2 10 11.8l3.5-3.6"/>
+                </svg>
+              </button>
+              {{template "account-panel" .}}
+            </div>
+          {{else}}
+            {{template "theme-toggle" .}}
+            <a class="btn btn--sm bar__signin" href="/signin">Sign in</a>
+          {{end}}
+        </div>
+      </div>
+    </div>
+
+    <div class="bar__sub">
       <div class="searchbox" id="searchbox">
         <input type="search" id="search" class="search" placeholder="Search tasks" autocomplete="off">
         <span class="searchbox__count is-hidden" id="search-count" aria-live="polite"></span>
       </div>
+
+      <div class="bar__view">
+        <div class="menu" data-menu>
+          <button class="btn btn--sm" type="button" id="filter-toggle" data-menu-toggle
+                  aria-haspopup="true" aria-expanded="false">
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3.5 5h13M6 10h8M8.5 15h3"/>
+            </svg>
+            <span id="filter-label">Filter</span>
+          </button>
+
+          <div class="menu__panel is-hidden" data-menu-panel>
+            <button class="menu__item is-active" type="button" data-filter="all">All tasks</button>
+            <button class="menu__item" type="button" data-filter="critical">Critical path</button>
+            <button class="menu__item" type="button" data-filter="overdue">Overdue</button>
+            <button class="menu__item" type="button" data-filter="incomplete">Incomplete</button>
+            <button class="menu__item" type="button" data-filter="milestones">Milestones</button>
+            <hr class="menu__sep">
+            <button class="menu__item" type="button" data-filter="next2">Next 2 weeks</button>
+            <button class="menu__item" type="button" data-filter="next3">Next 3 weeks</button>
+            <button class="menu__item" type="button" data-filter="next6">Next 6 weeks</button>
+          </div>
+        </div>
+
+        <hr class="bar__sep" aria-hidden="true">
+
+        <div class="bar__group bar__group--switches">
+          <label class="switch">
+            <input type="checkbox" id="toggle-critical" checked>
+            <span class="switch__track"></span>
+            critical path
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="toggle-overdue">
+            <span class="switch__track"></span>
+            overdue
+          </label>
+        </div>
+      </div>
+
+      <hr class="bar__sep bar__sub-sep" aria-hidden="true">
 
       <div class="zoom">
         <input class="zoom__range" type="range" id="scale-range"

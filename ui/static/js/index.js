@@ -39,9 +39,8 @@
 
     const vs = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
     const fs = `precision highp float;
-uniform vec2 uRes;uniform float uTime;uniform vec2 uL1;uniform vec2 uL2;uniform vec2 uL3;uniform vec4 uHead;uniform vec4 uText;uniform vec4 uText2;uniform vec3 uBg;uniform vec3 uGlow;uniform vec3 uHot;uniform vec3 uMax;uniform vec3 uMin;uniform float uLT;uniform float uScale;uniform vec2 uCss;uniform vec4 uBox;uniform float uTop;uniform vec3 uDeep;uniform vec3 uCore;uniform vec2 uPtr;
+uniform vec2 uRes;uniform float uTime;uniform vec2 uL1;uniform vec2 uL2;uniform vec2 uL3;uniform vec4 uHead;uniform vec4 uText;uniform vec4 uText2;uniform vec3 uBg;uniform vec3 uGlow;uniform vec3 uHot;uniform vec3 uMax;uniform vec3 uMin;uniform float uLT;
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-float rbox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float box(vec2 p,vec4 b){return length(max(abs(p-b.xy)-b.zw,0.));}
 float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 void main(){
@@ -61,33 +60,6 @@ void main(){
   vec3 dk=B+G*(I1+I3)+Hc*I2;
   vec3 lt=mix(mix(mix(B,G,clamp(I3,0.,1.)),Hc,clamp(I2,0.,1.)),G,clamp(I1,0.,1.));
   vec3 c=mix(dk,lt,uLT);
-  vec2 css=vec2(frag.x,uRes.y-frag.y)/uScale;
-  float dx=max(max(uBox.x-css.x,css.x-uBox.z),0.);
-  float dy=max(max(uBox.y-css.y,css.y-uBox.w),0.);
-  float vis=smoothstep(50.,170.,length(vec2(dx,dy)))*smoothstep(uTop+10.,uTop+80.,css.y)*smoothstep(0.,140.,css.x)*smoothstep(0.,140.,uCss.x-css.x)*smoothstep(0.,160.,uCss.y-css.y);
-  if(vis>0.){
-    float row=floor(css.y/68.);
-    float ly=css.y-row*68.-34.;
-    float r=h12(vec2(row,7.31));
-    float P=340.+300.*r;
-    float x=css.x+uTime*(9.+14.*r)+r*997.;
-    float cell=floor(x/P);
-    float cx=x-cell*P;
-    float on=step(.55,h12(vec2(row*1.7,cell)));
-    float len=P*(.32+.5*h12(vec2(cell+3.1,row)));
-    float hl=len*.5;
-    float px=cx-(P-len)*h12(vec2(cell,row+5.7))-hl;
-    float d=rbox(vec2(px,ly),vec2(hl,8.),5.);
-    float aa=.6/uScale+.25;
-    float bar=smoothstep(aa,-aa,d);
-    float glow=exp(-max(d,0.)*.085);
-    float grad=.35+.65*smoothstep(-hl,hl,px);
-    float head=exp(-pow((px-hl+8.)/20.,2.))*bar*.6;
-    vec2 pq=(p-uPtr)/vec2(.42,.22);
-    float S=clamp(on*(bar*grad*.62+head*.8+glow*grad*.26)*vis*mix(.22,1.25,exp(-dot(pq,pq))),0.,1.);
-    c=mix(c,pow(uDeep,vec3(2.2)),smoothstep(0.,.45,S));
-    c=mix(c,pow(uCore,vec3(2.2)),smoothstep(.42,1.,S));
-  }
   float Y=lum(c);
   vec3 m=vec3(1.-smoothstep(0.,.08,box(p,uHead)),1.-smoothstep(0.,.07,box(p,uText)),1.-smoothstep(0.,.05,box(p,uText2)));
   float mx=min(min(mix(1.,uMax.x,m.x),mix(1.,uMax.y,m.y)),mix(1.,uMax.z,m.z));
@@ -114,12 +86,12 @@ void main(){
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = {};
-    ['uRes', 'uTime', 'uL1', 'uL2', 'uL3', 'uHead', 'uText', 'uText2', 'uBg', 'uGlow', 'uHot', 'uMax', 'uMin', 'uLT', 'uScale', 'uCss', 'uBox', 'uTop', 'uDeep', 'uCore', 'uPtr'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+    ['uRes', 'uTime', 'uL1', 'uL2', 'uL3', 'uHead', 'uText', 'uText2', 'uBg', 'uGlow', 'uHot', 'uMax', 'uMin', 'uLT'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
 
     const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
     const PALETTES = {
-      dark: { bg: '#101113', glow: '#10301f', hot: '#0d2b2a', max: [0.14, 0.13, 0.075], min: [0, 0, 0], lt: 0, deep: '#123f27', core: '#4fd88a' },
-      light: { bg: '#f8f8f8', glow: '#e2f1e7', hot: '#e3f0ee', max: [1, 1, 1], min: [0.45, 0.45, 0.45], lt: 1, deep: '#d3ecdc', core: '#3fae6c' },
+      dark: { bg: '#101113', glow: '#10301f', hot: '#0d2b2a', max: [0.14, 0.13, 0.075], min: [0, 0, 0], lt: 0 },
+      light: { bg: '#f8f8f8', glow: '#e2f1e7', hot: '#e3f0ee', max: [1, 1, 1], min: [0.45, 0.45, 0.45], lt: 1 },
     };
     const applyTheme = () => {
       const p = PALETTES[document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'];
@@ -129,8 +101,6 @@ void main(){
       gl.uniform3fv(U.uMax, p.max);
       gl.uniform3fv(U.uMin, p.min);
       gl.uniform1f(U.uLT, p.lt);
-      gl.uniform3fv(U.uDeep, hex(p.deep));
-      gl.uniform3fv(U.uCore, hex(p.core));
     };
 
     const base = [[-0.4, 0.25], [0.45, -0.1], [0, -0.4]];
@@ -152,18 +122,6 @@ void main(){
       const c = zone(U.uHead, h1, 4);
       zone(U.uText, hero.querySelector('.lead'), 6);
       zone(U.uText2, hero.querySelector('.home-eyebrow'), 8);
-      const topline = hero.querySelector('.home-topline');
-      const top = topline ? Math.max(0, Math.round(topline.getBoundingClientRect().bottom - r.top)) : 0;
-      gl.uniform1f(U.uTop, top);
-      const wrap = hero.querySelector('.home-drop-wrap');
-      const parts = [hero.querySelector('.home-eyebrow'), h1, hero.querySelector('.lead')];
-      for (let n = wrap && wrap.nextElementSibling; n; n = n.nextElementSibling) parts.push(n);
-      const rects = parts.filter(Boolean).map((n) => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect(); });
-      if (wrap) rects.push(wrap.getBoundingClientRect());
-      const seen = rects.filter((b) => b.width && b.height);
-      if (seen.length) gl.uniform4f(U.uBox, Math.min(...seen.map((b) => b.left)) - r.left, Math.min(...seen.map((b) => b.top)) - r.top, Math.max(...seen.map((b) => b.right)) - r.left, r.height);
-      else gl.uniform4f(U.uBox, 0, 0, r.width, r.height);
-      gl.uniform2f(U.uCss, r.width, r.height);
       const db = dropEl && dropEl.getBoundingClientRect();
       const dc = db && db.width ? toP(r, (db.left + db.right) / 2, (db.top + db.bottom) / 2) : [0, -0.2];
       const hc = c || [0, 0.12];
@@ -200,12 +158,10 @@ void main(){
       const h = Math.max(1, Math.round(hero.clientHeight * scale));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
       gl.uniform2f(U.uRes, w, h);
-      gl.uniform1f(U.uScale, w / Math.max(1, hero.clientWidth));
       measure();
     };
 
-    let sx = 0, tx = 0, moved = false;
-    const ptr = [0.5, 0], aim = [0.5, 0];
+    let sx = 0, tx = 0;
     const start = performance.now();
     let raf = 0, visible = true, shown = false;
     const still = reduce || !matchMedia('(pointer: fine)').matches;
@@ -214,10 +170,6 @@ void main(){
       sx += (tx - sx) * 0.03;
       const t = still ? 0 : (now - start) / 1000;
       const L = base.map((b, i) => [b[0] + Math.sin(t * (0.11 + i * 0.04) + i * 2.1) * 0.035 + sx * (1 - i * 0.3), b[1] + Math.cos(t * (0.09 + i * 0.03) + i * 1.3) * 0.025]);
-      if (!moved) { const hw = hero.clientWidth / Math.max(1, hero.clientHeight) / 2; aim[0] = still ? base[1][0] : Math.sin(t * 0.12) * hw * 0.62; aim[1] = still ? base[1][1] : Math.sin(t * 0.17) * 0.14 - 0.02; }
-      ptr[0] += (aim[0] - ptr[0]) * (still ? 1 : moved ? 0.08 : 0.02);
-      ptr[1] += (aim[1] - ptr[1]) * (still ? 1 : moved ? 0.08 : 0.02);
-      gl.uniform2f(U.uPtr, ptr[0], ptr[1]);
       gl.uniform1f(U.uTime, t);
       gl.uniform2f(U.uL1, L[0][0], L[0][1]);
       gl.uniform2f(U.uL2, L[1][0], L[1][1]);
@@ -246,10 +198,6 @@ void main(){
         const r = hero.getBoundingClientRect();
         if (e.clientY > r.bottom) return;
         tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2))) * 0.05;
-        const q = toP(r, e.clientX, e.clientY);
-        aim[0] = q[0];
-        aim[1] = q[1];
-        moved = true;
       }, { passive: true });
     }
   };
