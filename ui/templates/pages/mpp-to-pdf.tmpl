@@ -3,7 +3,7 @@
 {{define "head"}}
 <link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-6">
 <link rel="stylesheet" href="/static/css/excel.css?v={{.Version}}-2">
-<link rel="stylesheet" href="/static/css/pdf.css?v={{.Version}}-2">
+<link rel="stylesheet" href="/static/css/pdf.css?v={{.Version}}-3">
 {{end}}
 
 {{define "pf-sheet-body"}}
@@ -40,7 +40,7 @@
       <div class="xl-hero__copy">
         <p class="xl-chip" data-rise="1"><span class="xl-chip__file">.mpp</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg><span class="xl-chip__file xl-chip__file--to">.pdf</span>Landscape pages, four paper sizes</p>
         <h1 data-rise="2">Convert MPP to PDF</h1>
-        <p class="lead" data-rise="3">Drop a Microsoft Project <code>.mpp</code> file and download the Gantt chart as a PDF: the task table and the bars on landscape pages, ready to print or attach to an email. No install, no signup.</p>
+        <p class="lead" data-rise="3">Drop a Microsoft Project <code>.mpp</code> file and download the Gantt chart as a PDF: the task table and the bars on landscape pages, ready to print or attach to an email. No install, and no signup for A4 or Letter.</p>
 
         <div class="drop home-drop xl-drop" id="drop" data-rise="4" data-rise-visual data-max-upload="{{.MaxUpload}}">
           <p class="drop__hint">Drop your .mpp file here</p>
@@ -53,7 +53,7 @@
           <ul class="drop__terms">
             <li>.mpp .xml .mpx .mpd .xer</li>
             <li>up to {{.MaxUploadLabel}}</li>
-            <li>no signup</li>
+            <li>A4 and Letter free</li>
           </ul>
         </div>
 
@@ -142,8 +142,8 @@
             <tbody>
               <tr><th scope="row"><span class="pf-paper"><span class="pf-glyph" style="--w:297;--h:210" aria-hidden="true"></span>A4</span></th><td>297 × 210 mm</td><td>34</td><td>9 pages</td></tr>
               <tr><th scope="row"><span class="pf-paper"><span class="pf-glyph" style="--w:279;--h:216" aria-hidden="true"></span>Letter</span></th><td>11 × 8.5 in</td><td>35</td><td>9 pages</td></tr>
-              <tr><th scope="row"><span class="pf-paper"><span class="pf-glyph" style="--w:432;--h:279" aria-hidden="true"></span>Tabloid</span></th><td>17 × 11 in</td><td>49</td><td>7 pages</td></tr>
-              <tr><th scope="row"><span class="pf-paper"><span class="pf-glyph" style="--w:420;--h:297" aria-hidden="true"></span>A3</span></th><td>420 × 297 mm</td><td>53</td><td>6 pages</td></tr>
+              <tr><th scope="row"><span class="pf-paper"><span class="pf-glyph" style="--w:432;--h:279" aria-hidden="true"></span>Tabloid <span class="pf-pro">Pro</span></span></th><td>17 × 11 in</td><td>49</td><td>7 pages</td></tr>
+              <tr><th scope="row"><span class="pf-paper"><span class="pf-glyph" style="--w:420;--h:297" aria-hidden="true"></span>A3 <span class="pf-pro">Pro</span></span></th><td>420 × 297 mm</td><td>53</td><td>6 pages</td></tr>
             </tbody>
           </table>
         </div>
@@ -152,6 +152,11 @@
             A4 and Letter go through any office printer and read well on a screen. A3 and Tabloid fit more
             rows on a page and give each task name more room, which suits a plan that ends up on the site
             office wall.
+          </p>
+          <p>
+            A4 and Letter are free for everyone. A3 and Tabloid come with <a href="/pricing">Pro</a>,
+            and so do PDFs without the viewmpp.com mark in the footer. The page number and the export date
+            stay on every page either way.
           </p>
           <p>
             The text size stays the same on every paper. A bigger sheet adds rows and widens the chart.
@@ -270,7 +275,7 @@
         <div class="xl-faq__head" aria-hidden="true"><span></span><span>Question</span></div>
         <details class="xl-faq__row">
           <summary><span class="xl-faq__n">1</span><span class="xl-faq__q">Do I need an account to get the PDF?</span><i aria-hidden="true"></i></summary>
-          <p>No. Drop the file, pick a paper size, download. An account only matters if you want the plan kept so you can come back to it or share a link.</p>
+          <p>Not for A4 or Letter: drop the file, pick the paper, download. A3 and Tabloid are part of Pro, which belongs to an account - $12 for a 7-day pass or $19 a month. An account also keeps the plan so you can come back to it or share a link.</p>
         </details>
         <details class="xl-faq__row">
           <summary><span class="xl-faq__n">2</span><span class="xl-faq__q">How many pages will it be?</span><i aria-hidden="true"></i></summary>

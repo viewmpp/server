@@ -7,15 +7,22 @@ import (
 	"server/internal/clientip"
 	"server/internal/events"
 	"server/internal/fixtures"
+	"server/internal/user"
 	"testing"
 )
 
 func postPDF(t *testing.T, h *Handler, body []byte, query string) *httptest.ResponseRecorder {
 	t.Helper()
+	return postPDFAs(t, h, body, query, user.AnonymousUser)
+}
+
+func postPDFAs(t *testing.T, h *Handler, body []byte, query string, u *user.User) *httptest.ResponseRecorder {
+	t.Helper()
 
 	r := httptest.NewRequest(http.MethodPost, "/api/v1/pdf?"+query, bytes.NewReader(body))
 	r.RemoteAddr = "203.0.113.5:1234"
 	r = clientip.SetContext(r, "203.0.113.5")
+	r = user.SetUserContext(r, u)
 
 	rec := httptest.NewRecorder()
 	h.PDF(rec, r)

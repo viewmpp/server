@@ -10,7 +10,7 @@ import (
 
 const llmsSummary = "Open an .mpp, Microsoft Project .xml, .mpx, .mpd or Primavera .xer schedule in the browser and read the Gantt chart at once - tasks, dates, dependencies, critical path. Nothing to install, no signup."
 
-const llmsBoundary = `View MPP is a reader, not an editor. Nothing here changes a schedule and no date is recalculated: the critical path, the summary dates and the calendars are read out of the file exactly as Microsoft Project or Primavera P6 wrote them. An uploaded file is parsed in memory and never written to disk, and without an account nothing about it survives the request. Reading a plan, exporting it to a spreadsheet and opening a link somebody shared are free and need no account; an account exists only to keep plans and to share them.`
+const llmsBoundary = `View MPP is a reader, not an editor. Nothing here changes a schedule and no date is recalculated: the critical path, the summary dates and the calendars are read out of the file exactly as Microsoft Project or Primavera P6 wrote them. An uploaded file is parsed in memory and never written to disk, and without an account nothing about it survives the request. Reading a plan, exporting it to a spreadsheet, printing it to PDF on A4 or Letter and opening a link somebody shared are free and need no account. An account keeps plans and shares them; Pro, bought on an account, adds A3 and Tabloid PDFs, an Excel report with the timeline drawn in cells, and the lookahead and the change report as workbooks.`
 
 var llmsSections = []struct {
 	title string

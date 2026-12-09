@@ -33,7 +33,9 @@ Events
 | `compare_run` | Two versions were compared and the report was sent. A re-run after "Swap versions" is sent with `repeat=1` and not counted. Reports opened from the "What changed" banner of an updated link are counted |
 | `compare_example` | The sample pair on `/schedule-comparison` was opened. Kept out of `compare_run`, which counts only schedules someone brought |
 | `export_lookahead` | A lookahead workbook was sent, from the viewer or from a saved plan's link. Counted instead of `export_xlsx` or `export_saved` |
-| `export_pdf:<paper>` | A PDF of the chart was sent from the viewer; `a4`, `a3`, `letter` or `tabloid`. Free for everyone, including visitors without an account |
+| `export_report` | The Excel report (summary, timeline, late tasks, milestones) was sent from `/api/v1/report`. Pro only, so every count is a paying user |
+| `export_report_example` | The Excel report of a sample plan was sent from `/api/v1/examples/{name}/report`. Free for anyone, so people can see the report before paying; kept apart from `export_report` so that one stays a count of paying users |
+| `export_pdf:<paper>` | A PDF of the chart was sent from the viewer; `a4`, `a3`, `letter` or `tabloid`. A4 and Letter are free for everyone; A3 and Tabloid need Pro since December 2026, so their counts are paying users from then on |
 | `compare_export` | A Pro user downloaded the change report workbook |
 | `version_uploaded` | An owner uploaded a new version to an existing link. The figure the living link bet is judged by |
 | `upload_for_version` | The file for that new version was uploaded and parsed; it is not counted as an opened plan |
@@ -103,7 +105,7 @@ and is not counted. It sits behind `fromApp` and the read limiter.
 | Name | When |
 |---|---|
 | `wish_pdf:<viewer>` | The "PDF · soon" button was clicked. The button is gone since the real export shipped in November 2026; no new counts arrive |
-| `wish_xlsx_report:<viewer>` | The "Excel report · soon" button was clicked |
+| `wish_xlsx_report:<viewer>` | The "Excel report · soon" button was clicked. The button is gone since the report shipped in December 2026; no new counts arrive |
 | `export_asked` | The question after an export was shown |
 | `export_purpose:<answer>` | It was answered: `share`, `import`, `analyze`, `print` or `other` |
 | `compare_open:<viewer>` | The Compare button was pressed (opening its menu counts, closing it does not) |
@@ -111,6 +113,8 @@ and is not counted. It sits behind `fromApp` and the read limiter.
 | `lookahead_on:<weeks>` | Someone picked a lookahead of `2`, `3` or `6` weeks from the Filter menu. A lookahead switched on by `/lookahead-schedule` or a `?lookahead=` link is not counted here; those arrive as uploads from that page or example opens |
 | `version_changes_open:<viewer>` | "What changed" was pressed on an updated link; `shared` means a recipient, not the owner |
 | `compare_export_locked:<viewer>` | Someone without Pro pressed "Export to Excel" in the report and was shown the Pro dialog |
+| `paywall_shown:<feature>` | The offer was shown for a paid export: `pdf_large` (A3 or Tabloid picked in the PDF dialog, once per opening), `lookahead`, `compare` or `report` |
+| `paywall_click:<feature>` | The offer's button was pressed and the account or payment page opened in a new tab |
 
 The compare funnel reads, in order:
 
@@ -172,8 +176,9 @@ The "soon" buttons are fake doors: the features do not exist. A click
 opens a dialog that says so and counts as a vote. The label says "soon" up
 front, so nobody clicks expecting a download.
 
-Only "Excel report" is left. The PDF door came out in November 2026 when the
-export itself shipped. Search demand decided it, not the votes: Keyword Planner
+None is left. The PDF door came out in November 2026 when the export itself
+shipped, and the Excel report door in December 2026 when the report shipped as
+part of Pro. Search demand decided it, not the votes: Keyword Planner
 showed two clusters of 100 to 1,000 searches a month for MPP to PDF, against a
 single vote in the viewer over thirty days.
 

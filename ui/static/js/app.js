@@ -170,16 +170,89 @@
     exportButton.addEventListener('click', function () {
       if (!loaded) { return; }
 
-      exportButton.disabled = true;
-
       var weeks = lookaheadWeeks();
-      window.MppExport.xlsx(loaded, loadedName, weeks ? { from: lookaheadFrom(), weeks: weeks } : null)
-        .catch(function (err) { fail(err.message); })
-        .then(function () { exportButton.disabled = false; });
+      if (weeks && !window.MppPlan.pro) {
+        offerLookahead(runExport, function () { runExport(true); });
+        return;
+      }
+      runExport();
+    });
+  }
+
+  function runExport(full) {
+    var weeks = full ? 0 : lookaheadWeeks();
+    exportButton.disabled = true;
+
+    window.MppExport.xlsx(loaded, loadedName, weeks ? { from: lookaheadFrom(), weeks: weeks } : null)
+      .catch(function (err) {
+        if (err.pro) {
+          offerLookahead(runExport, function () { runExport(true); });
+          return;
+        }
+        fail(err.message);
+      })
+      .then(function () { exportButton.disabled = false; });
+  }
+
+  function offerLookahead(retry, full) {
+    window.MppOffer.open('lookahead', {
+      retry: function () { retry(); },
+      alt: { label: 'Export the full plan', run: full }
+    });
+  }
+
+  if (ui.exportLink) {
+    ui.exportLink.addEventListener('click', function (event) {
+      if (window.MppPlan.pro || !lookaheadWeeks()) { return; }
+      event.preventDefault();
+      var href = ui.exportLink.getAttribute('href');
+      offerLookahead(function () { window.location.assign(href); }, function () { window.location.assign(href.split('?')[0]); });
     });
   }
 
   bindPdfExport();
+  bindReport();
+
+  function bindReport() {
+    var button = document.getElementById('export-report');
+    if (!button) { return; }
+    var sample = openExampleName || '';
+    var SAMPLE = '/example/office-fit-out';
+
+    function offer() {
+      window.MppOffer.open('report', {
+        retry: run,
+        alt: { label: 'See it on a sample plan', run: function () { window.open(SAMPLE, '_blank', 'noopener'); } }
+      });
+    }
+
+    function run() {
+      button.disabled = true;
+      window.MppExport.report(loaded, loadedName, sample)
+        .catch(function (err) {
+          if (err.pro) {
+            window.MppPlan.pro = false;
+            offer();
+            return;
+          }
+          fail(err.message);
+        })
+        .then(function () { button.disabled = false; });
+    }
+
+    button.addEventListener('click', function () {
+      if (!loaded) { return; }
+      if (!sample && !window.MppPlan.pro) {
+        offer();
+        return;
+      }
+      run();
+    });
+
+    document.addEventListener('mpp:pro', function () {
+      button.querySelectorAll('[data-pro-tag]').forEach(function (tag) { tag.remove(); });
+    });
+  }
 
   function bindPdfExport() {
     var button = document.getElementById('export-pdf');
@@ -191,6 +264,48 @@
     var form = dialog.querySelector('form');
     var submit = dialog.querySelector('[data-pdf-submit]');
     var status = dialog.querySelector('[data-pdf-status]');
+    var proNote = dialog.querySelector('[data-pdf-pro]');
+    var small = dialog.querySelector('[data-pdf-small]');
+    var noted = false;
+
+    function paid() {
+      var chosen = form.querySelector('input[name="paper"]:checked');
+      return !!(chosen && chosen.hasAttribute('data-pro-paper')) && !window.MppPlan.pro;
+    }
+
+    function freePaper() {
+      return guess();
+    }
+
+    function sync() {
+      var locked = paid();
+      proNote.classList.toggle('is-hidden', !locked);
+      submit.textContent = locked ? window.MppOffer.link().label : 'Download PDF';
+      if (small) {
+        small.textContent = 'Download on ' + (freePaper() === 'letter' ? 'Letter' : 'A4') + ' instead';
+      }
+      if (locked && !noted) {
+        noted = true;
+        window.MppOffer.shown('pdf_large');
+      }
+    }
+
+    form.addEventListener('change', sync);
+
+    if (small) {
+      small.addEventListener('click', function () {
+        var free = form.querySelector('input[name="paper"][value="' + freePaper() + '"]');
+        if (free) { free.checked = true; }
+        sync();
+        form.requestSubmit ? form.requestSubmit() : submit.click();
+      });
+    }
+
+    document.addEventListener('mpp:pro', function () {
+      dialog.querySelectorAll('[data-pro-tag]').forEach(function (tag) { tag.remove(); });
+      status.textContent = '';
+      sync();
+    });
 
     function remembered() {
       try { return localStorage.getItem(KEY); } catch (e) { return null; }
@@ -213,6 +328,8 @@
         form.querySelector('input[name="paper"]');
       choice.checked = true;
       status.textContent = '';
+      noted = false;
+      sync();
       dialog.showModal();
     });
 
@@ -225,6 +342,18 @@
       var paper = form.elements.paper.value || 'a4';
       remember(paper);
 
+      if (paid()) {
+        var offer = window.MppOffer.link();
+        window.open(offer.href, '_blank', 'noopener');
+        window.MppOffer.begin('pdf_large', function () {
+          if (!dialog.open) { dialog.showModal(); }
+          sync();
+          status.textContent = 'Pro is on. Download your PDF.';
+        });
+        status.textContent = 'Finish in the new tab, then come back here. This tab keeps your plan open.';
+        return;
+      }
+
       submit.disabled = true;
       submit.setAttribute('aria-busy', 'true');
       status.textContent = '';
@@ -235,6 +364,11 @@
           document.dispatchEvent(new CustomEvent('mpp:exported'));
         })
         .catch(function (err) {
+          if (err.pro) {
+            window.MppPlan.pro = false;
+            sync();
+            return;
+          }
           var text = String(err.message || 'The PDF could not be made').trim();
           text = text.charAt(0).toUpperCase() + text.slice(1);
           status.textContent = /[.!?]$/.test(text) ? text : text + '.';
@@ -763,7 +897,7 @@
 
     var people = (task.assignments || []).map(function (a) {
       var name = model.index.resourceName[a.resource_id] || ('#' + a.resource_id);
-      return escapeHtml(name) + (a.units != null ? ' [' + a.units + '%]' : '');
+      return escapeHtml(name) + (a.units != null ? ' [' + Math.round(a.units * 10) / 10 + '%]' : '');
     });
     if (people.length) { rows.push([TEXT.resources, people.join(', ')]); }
 

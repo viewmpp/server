@@ -32,13 +32,14 @@ type Paper struct {
 	Name   string
 	Width  float64
 	Height float64
+	Pro    bool
 }
 
 var papers = []Paper{
 	{Key: "a4", Name: "A4", Width: 297, Height: 210},
-	{Key: "a3", Name: "A3", Width: 420, Height: 297},
+	{Key: "a3", Name: "A3", Width: 420, Height: 297, Pro: true},
 	{Key: "letter", Name: "Letter", Width: 279.4, Height: 215.9},
-	{Key: "tabloid", Name: "Tabloid", Width: 431.8, Height: 279.4},
+	{Key: "tabloid", Name: "Tabloid", Width: 431.8, Height: 279.4, Pro: true},
 }
 
 func PaperFor(key string) (Paper, error) {
@@ -59,6 +60,7 @@ type Options struct {
 	Paper    Paper
 	FileName string
 	Now      time.Time
+	Branded  bool
 }
 
 const (
@@ -825,10 +827,12 @@ func (d *doc) footer(number int) {
 	d.font(false, smallSize)
 	d.color(faintColor)
 
-	site := "viewmpp.com"
-	siteW := d.f.GetStringWidth(site)
-	d.cell(margin, y, siteW, 4, site, "LM")
-	d.f.LinkString(margin, y, siteW, 4, "https://viewmpp.com")
+	if d.opt.Branded {
+		site := "viewmpp.com"
+		siteW := d.f.GetStringWidth(site)
+		d.cell(margin, y, siteW, 4, site, "LM")
+		d.f.LinkString(margin, y, siteW, 4, "https://viewmpp.com")
+	}
 
 	d.cell(margin, y, width, 4, "Exported "+dayLabel(d.opt.Now)+" · "+d.opt.Paper.Name, "CM")
 	d.cell(margin, y, width, 4, fmt.Sprintf("Page %d of %d", number, d.pages), "RM")

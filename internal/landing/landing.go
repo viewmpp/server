@@ -46,13 +46,13 @@ var pages = []Page{
 		Group:       GroupConvert,
 		Label:       "MPP to PDF",
 		Tool:        true,
-		Description: "Convert a Microsoft Project .mpp file to a PDF Gantt chart in your browser: task table and bars on landscape A4, A3, Letter or Tabloid. Free, no signup.",
+		Description: "Turn a Microsoft Project .mpp file into a PDF Gantt chart in your browser. A4 and Letter are free with no signup; A3 and Tabloid come with Pro.",
 	},
 	{
 		Slug:        "/pricing",
 		Group:       GroupProduct,
 		Label:       "Pricing",
-		Description: "What the free tier gives you and what Pro adds: unlimited saved plans and share links, password-protected links, 50 MB uploads. Reading stays free.",
+		Description: "What stays free and what Pro adds: A3 and Tabloid PDFs, lookahead and change-report workbooks, unlimited saved plans and share links, 50 MB uploads.",
 	},
 	{
 		Slug:        "/share-a-project-plan",
@@ -100,7 +100,7 @@ var pages = []Page{
 		Group:       GroupTools,
 		Label:       "Lookahead schedule",
 		Tool:        true,
-		Description: "Turn an MS Project or Primavera P6 schedule into a 2, 3 or 6-week lookahead in your browser, counted from the file's data date and exported to Excel by resource.",
+		Description: "Turn an MS Project or Primavera P6 schedule into a 2, 3 or 6-week lookahead in your browser, counted from the file's data date. Free to read; the Excel sheet by resource comes with Pro.",
 	},
 	{
 		Slug:        "/cookies",

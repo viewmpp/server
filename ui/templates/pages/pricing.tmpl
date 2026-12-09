@@ -14,7 +14,7 @@
           <p class="home-eyebrow" data-rise="1">Pricing</p>
           <h1 data-rise="2">Free to read.<br><span>More with Pro.</span></h1>
         </div>
-        <p class="pricing-intro__copy" data-rise="3">Open a schedule without an account. Choose Pro for more saved plans, more sharing, and larger files.</p>
+        <p class="pricing-intro__copy" data-rise="3">Open a schedule without an account. Pro adds big-sheet PDFs, an Excel report with the timeline in cells, the lookahead and change report as workbooks, and room for every plan you keep.</p>
       </div>
       <div class="pricing-offers" aria-label="Free and Pro plans">
         <article class="pricing-offer pricing-offer--free" aria-labelledby="free-title" data-rise="4" data-rise-visual>
@@ -22,18 +22,21 @@
           <p class="pricing-offer__description">For reading and occasional sharing.</p>
           <div class="pricing-offer__price"><strong>Free</strong><span>Always.</span></div>
           <div class="pricing-free-options">
-            <div><h3>No account needed</h3><p>Open a plan. Read the Gantt chart.<br>Export to Excel.</p></div>
+            <div><h3>No account needed</h3><p>Open a plan. Read the Gantt chart.<br>Export to Excel, or to PDF on A4 and Letter.</p></div>
             <div><h3>More with a free account</h3><p>Keep up to 20 plans.<br>Share 2 read-only links at a time.</p></div>
           </div>
           <a class="pricing-open arrow-link" href="/"><span class="arrow-link__label">Open a file</span> <span aria-hidden="true">↗</span></a>
         </article>
         <article class="pricing-offer pricing-offer--pro" aria-labelledby="pro-title" data-rise="5" data-rise-visual>
           <h2 id="pro-title">ViewMPP <span>Pro</span></h2>
-          <p class="pricing-offer__description">For plans you keep and share.</p>
+          <p class="pricing-offer__description">For plans you print, hand out and keep.</p>
           <div class="pricing-offer__price"><strong>$19</strong><span>/ month</span></div>
           <p class="pricing-annual">Or <strong>$149 / year</strong><span>Save $79 over 12 monthly payments.</span></p>
           {{if .PassOffered}}<p class="pricing-annual">Or <strong>$12 for 7 days</strong><span>Paid once, no renewal.</span></p>{{end}}
           <ul class="pricing-inclusions">
+            <li>PDFs on A3 and Tabloid, without the viewmpp.com mark</li>
+            <li>An Excel report: timeline in cells, late tasks, milestones</li>
+            <li>The lookahead and the change report in Excel</li>
             <li>Unlimited saved plans and share links</li>
             <li>Password-protected sharing</li>
             <li>Files up to 50 MB</li>
@@ -57,7 +60,7 @@
   <div class="home-section-inner">
     <div class="pricing-section-head" data-appear>
       <h2 id="comparison-title">Every plan. Every detail.</h2>
-      <p>Reading and Excel export are free for everyone.</p>
+      <p>Reading, Excel export and PDFs on A4 or Letter are free for everyone.</p>
     </div>
 
   <div class="plans__wrap" data-appear="card">
@@ -83,6 +86,48 @@
           <td class="plans__yes"><span class="sr-only">Yes</span></td>
           <td class="plans__yes"><span class="sr-only">Yes</span></td>
           <td class="plans__yes plans__best"><span class="sr-only">Yes</span></td>
+        </tr>
+        <tr>
+          <th scope="row">PDF on A4 or Letter</th>
+          <td class="plans__yes"><span class="sr-only">Yes</span></td>
+          <td class="plans__yes"><span class="sr-only">Yes</span></td>
+          <td class="plans__yes plans__best"><span class="sr-only">Yes</span></td>
+        </tr>
+        <tr>
+          <th scope="row">PDF on A3 or Tabloid, without the viewmpp.com mark</th>
+          <td class="plans__none"><span class="sr-only">-</span></td>
+          <td class="plans__none"><span class="sr-only">-</span></td>
+          <td class="plans__best plans__yes"><span class="sr-only">Yes</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Compare two versions on screen</th>
+          <td class="plans__yes"><span class="sr-only">Yes</span></td>
+          <td class="plans__yes"><span class="sr-only">Yes</span></td>
+          <td class="plans__yes plans__best"><span class="sr-only">Yes</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Change report as a workbook</th>
+          <td class="plans__none"><span class="sr-only">-</span></td>
+          <td class="plans__none"><span class="sr-only">-</span></td>
+          <td class="plans__best plans__yes"><span class="sr-only">Yes</span></td>
+        </tr>
+        <tr>
+          <th scope="row">2, 3 or 6-week lookahead on screen</th>
+          <td class="plans__yes"><span class="sr-only">Yes</span></td>
+          <td class="plans__yes"><span class="sr-only">Yes</span></td>
+          <td class="plans__yes plans__best"><span class="sr-only">Yes</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Lookahead as a workbook</th>
+          <td class="plans__none"><span class="sr-only">-</span></td>
+          <td class="plans__none"><span class="sr-only">-</span></td>
+          <td class="plans__best plans__yes"><span class="sr-only">Yes</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Excel report with the timeline drawn in cells</th>
+          <td class="plans__none"><span class="sr-only">-</span></td>
+          <td class="plans__none"><span class="sr-only">-</span></td>
+          <td class="plans__best plans__yes"><span class="sr-only">Yes</span></td>
         </tr>
         <tr>
           <th scope="row">Keep plans to come back to</th>
@@ -123,7 +168,7 @@
   <section class="pricing-reassurance">
     <div class="home-section-inner pricing-reassurance__inner">
       <h2 data-appear>The viewer stays free.</h2>
-      <p data-appear>Reading a plan and <a href="/mpp-to-excel">exporting it to Excel</a> cost nothing. Pro pays for what stays with you: saved plans without a cap, more <a href="/share-a-project-plan">share links</a>, passwords on those links, and larger files.</p>
+      <p data-appear>Reading a plan, <a href="/mpp-to-excel">exporting it to Excel</a> and <a href="/mpp-to-pdf">printing it on A4 or Letter</a> cost nothing. Pro pays for the work around the plan: big sheets for the site office wall, a report to send with the plan, the <a href="/lookahead-schedule">lookahead</a> and the <a href="/schedule-comparison">change report</a> as workbooks, saved plans without a cap, more <a href="/share-a-project-plan">share links</a>, passwords on those links, and larger files.</p>
     </div>
   </section>
   <section class="pricing-faq" aria-labelledby="pricing-faq-title">

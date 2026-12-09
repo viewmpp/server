@@ -67,7 +67,7 @@ func (h *Handler) Compare(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) CompareXLSX(w http.ResponseWriter, r *http.Request) {
 	if !user.GetUserContext(r).HasSubscription() {
-		jsonutil.ForbiddenResponse(w, MsgChangesArePro)
+		jsonutil.ProRequiredResponse(w, FeatureCompare, MsgChangesArePro)
 		return
 	}
 

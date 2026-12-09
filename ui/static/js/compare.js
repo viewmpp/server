@@ -11,7 +11,6 @@
   var openProject = (app && app.dataset.projectId) || '';
 
   var exportButton = document.getElementById('compare-export');
-  var gate = document.getElementById('compare-gate');
 
   var menu = document.getElementById('compare-menu');
   var pickFile = document.getElementById('compare-pick-file');
@@ -99,7 +98,7 @@
 
   exportButton.addEventListener('click', function () {
     if (!report || !other) { return; }
-    if (!menu) {
+    if (!menu && !window.MppPlan.pro) {
       locked();
       return;
     }
@@ -132,7 +131,7 @@
 
   function locked() {
     window.MppSignal('compare_export_locked:' + viewer);
-    if (gate && typeof gate.showModal === 'function') { gate.showModal(); }
+    window.MppOffer.open('compare', { retry: function () { exportButton.click(); } });
   }
 
   function versions() {

@@ -9,6 +9,7 @@ import (
 	"server/internal/contract"
 	"server/internal/events"
 	"server/internal/examples"
+	"server/internal/export"
 	"server/internal/htmlutil"
 	"server/internal/jsonutil"
 	"server/internal/landing"
@@ -114,7 +115,11 @@ func (h *Handler) Export(w http.ResponseWriter, r *http.Request) {
 	name := p.FileName
 
 	var buf bytes.Buffer
-	if query.Has("lookahead_from") || query.Has("lookahead_weeks") {
+	if export.WantsLookahead(query) {
+		if !user.GetUserContext(r).HasSubscription() {
+			http.Redirect(w, r, "/pricing", http.StatusSeeOther)
+			return
+		}
 		window, err := lookahead.Parse(query.Get("lookahead_from"), query.Get("lookahead_weeks"))
 		if err != nil {
 			htmlutil.BadRequestPage(w, r, h.logger)

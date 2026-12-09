@@ -16,11 +16,137 @@
     }).then(function (message) {
       var error = new Error(message);
       error.status = response.status;
+      error.pro = response.headers.get('X-Pro-Required') || '';
       throw error;
     });
   }
 
   window.MppRefusal = refusal;
+
+  var app = document.getElementById('app');
+  window.MppPlan = { pro: !!(app && app.dataset.pro) };
+
+  window.MppOffer = (function () {
+    var dialog = document.getElementById('pro-offer');
+    var COPY = {
+      pdf_large: {
+        title: 'A3 and Tabloid are part of Pro',
+        text: 'Bigger sheets fit more of the plan on each page, and Pro PDFs leave the viewmpp.com mark off the footer. A4 and Letter stay free.'
+      },
+      lookahead: {
+        title: 'The lookahead export is part of Pro',
+        text: 'Download the coming weeks as a workbook to hand round at the site meeting. The lookahead on screen stays free, and so does the full plan in Excel.'
+      },
+      compare: {
+        title: 'The change report is part of Pro',
+        text: 'Download every change as an Excel workbook to send on: what was added, removed and edited, what moved and by how much, and how the critical path changed.'
+      },
+      report: {
+        title: 'The Excel report is part of Pro',
+        text: 'A workbook to send with the plan: where the project stands on the status date, the timeline drawn in cells, and the late tasks and milestones as lists.'
+      }
+    };
+
+    var pending = null;
+    var checking = false;
+    var checkedAt = 0;
+
+    function check() {
+      if (!pending || checking || window.MppPlan.pro || Date.now() - checkedAt < 1500) { return; }
+      checking = true;
+      checkedAt = Date.now();
+
+      fetch('/api/v1/me', { headers: { 'X-Requested-With': 'viewmpp' }, cache: 'no-store' })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (me) {
+          if (!me || !me.pro || window.MppPlan.pro) { return; }
+          window.MppPlan.pro = true;
+          var done = pending;
+          pending = null;
+          if (dialog && dialog.open) { dialog.close(); }
+          document.dispatchEvent(new CustomEvent('mpp:pro'));
+          if (done && done.retry) { done.retry(); }
+        })
+        .catch(function () {})
+        .then(function () { checking = false; });
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') { check(); }
+    });
+    window.addEventListener('focus', check);
+
+    function begin(what, retry) {
+      pending = { what: what, retry: retry || null };
+      window.MppSignal('paywall_click:' + what);
+    }
+
+    function shown(what) {
+      window.MppSignal('paywall_shown:' + what);
+    }
+
+    var current = null;
+
+    if (dialog) {
+      var status = dialog.querySelector('[data-offer-status]');
+      var alt = dialog.querySelector('[data-offer-alt]');
+      var cta = dialog.querySelector('[data-offer-cta]');
+      var form = dialog.querySelector('[data-offer-form]');
+
+      dialog.querySelector('[data-offer-close]').addEventListener('click', function () { dialog.close(); });
+
+      alt.addEventListener('click', function () {
+        var run = current && current.alt && current.alt.run;
+        dialog.close();
+        if (run) { run(); }
+      });
+
+      var started = function () {
+        if (!current) { return; }
+        begin(current.what, current.retry);
+        status.textContent = 'Finish in the new tab, then come back here. This tab keeps your plan open.';
+      };
+
+      if (form) {
+        form.addEventListener('submit', started);
+      } else if (cta) {
+        cta.addEventListener('click', started);
+      }
+
+      dialog.addEventListener('close', function () { status.textContent = ''; });
+    }
+
+    function open(what, options) {
+      options = options || {};
+      if (!dialog || typeof dialog.showModal !== 'function') {
+        window.location.assign('/pricing');
+        return;
+      }
+
+      var copy = COPY[what] || COPY.compare;
+      current = { what: what, retry: options.retry || null, alt: options.alt || null };
+
+      dialog.querySelector('[data-offer-title]').textContent = copy.title;
+      dialog.querySelector('[data-offer-text]').textContent = copy.text;
+      dialog.querySelector('[data-offer-status]').textContent = '';
+
+      var alt = dialog.querySelector('[data-offer-alt]');
+      alt.textContent = options.alt ? options.alt.label : '';
+      alt.classList.toggle('is-hidden', !options.alt);
+
+      if (!dialog.open) { dialog.showModal(); }
+      shown(what);
+    }
+
+    function link() {
+      return {
+        href: dialog ? dialog.dataset.offerHref : '/pricing',
+        label: dialog ? dialog.dataset.offerLabel : 'See Pro'
+      };
+    }
+
+    return { open: open, begin: begin, shown: shown, link: link, copy: COPY };
+  })();
 
   window.MppSignal = function (name) {
     fetch('/api/v1/signals?name=' + encodeURIComponent(name), {
@@ -50,6 +176,29 @@
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = base + '.xlsx';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        document.dispatchEvent(new CustomEvent('mpp:exported'));
+      });
+    },
+
+    report: function (contract, fileName, sample) {
+      var base = String(fileName || '').replace(/\.[^.]*$/, '') || 'project';
+      var request = sample
+        ? fetch('/api/v1/examples/' + encodeURIComponent(sample) + '/report', { headers: { 'X-Requested-With': 'viewmpp' } })
+        : fetch('/api/v1/report?name=' + encodeURIComponent(fileName || ''), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'viewmpp' },
+          body: JSON.stringify(contract)
+        });
+
+      return request.then(function (response) {
+        if (!response.ok) { return refusal(response); }
+        return response.blob();
+      }).then(function (blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = base + ' - report.xlsx';
         a.click();
         URL.revokeObjectURL(a.href);
         document.dispatchEvent(new CustomEvent('mpp:exported'));

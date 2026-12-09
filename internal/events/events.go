@@ -16,12 +16,14 @@ const (
 	UploadTooLarge    Name = "upload_too_large"
 	UploadInterrupted Name = "upload_interrupted"
 
-	ExportXLSX      Name = "export_xlsx"
-	ExportLookahead Name = "export_lookahead"
-	ExportSaved     Name = "export_saved"
-	ExportTooLarge  Name = "export_too_large"
-	SaveTooLarge    Name = "save_too_large"
-	SaveLimit       Name = "save_limit"
+	ExportXLSX          Name = "export_xlsx"
+	ExportLookahead     Name = "export_lookahead"
+	ExportReport        Name = "export_report"
+	ExportReportExample Name = "export_report_example"
+	ExportSaved         Name = "export_saved"
+	ExportTooLarge      Name = "export_too_large"
+	SaveTooLarge        Name = "save_too_large"
+	SaveLimit           Name = "save_limit"
 
 	ShareCreated      Name = "share_created"
 	ShareOpen         Name = "share_open"
@@ -45,6 +47,9 @@ const (
 	LookaheadOn Name = "lookahead_on"
 
 	PassPurchased Name = "pass_purchased"
+
+	PaywallShown  Name = "paywall_shown"
+	PaywallClick  Name = "paywall_click"
 	TrialReminder Name = "trial_reminder_sent"
 
 	WishPDF        Name = "wish_pdf"
@@ -87,6 +92,8 @@ var (
 	lookaheads   = []string{"2", "3", "6"}
 )
 
+var paidFeatures = []string{"pdf_large", "lookahead", "compare", "report"}
+
 var fromViewer = allowedFromViewer()
 
 func allowedFromViewer() map[string]Name {
@@ -112,6 +119,13 @@ func allowedFromViewer() map[string]Name {
 	for _, weeks := range lookaheads {
 		name := LookaheadOn + Name(":"+weeks)
 		allowed[string(name)] = name
+	}
+
+	for _, feature := range paidFeatures {
+		for _, event := range []Name{PaywallShown, PaywallClick} {
+			name := event + Name(":"+feature)
+			allowed[string(name)] = name
+		}
 	}
 
 	return allowed

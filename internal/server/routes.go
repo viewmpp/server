@@ -36,6 +36,7 @@ func (s *Server) mux() *http.ServeMux {
 	mux.HandleFunc("POST /api/v1/upload", s.fromApp(s.uploadHandler.Upload))
 	mux.HandleFunc("POST /api/v1/xlsx", s.fromApp(s.exportHandler.XLSX))
 	mux.HandleFunc("POST /api/v1/pdf", s.fromApp(s.exportHandler.PDF))
+	mux.HandleFunc("POST /api/v1/report", s.fromApp(s.exportHandler.Report))
 	mux.HandleFunc("POST /api/v1/compare", s.fromApp(s.exportHandler.Compare))
 	mux.HandleFunc("POST /api/v1/compare/xlsx", s.fromApp(s.requireAuthAPI(s.exportHandler.CompareXLSX)))
 	mux.HandleFunc("POST /api/v1/projects", s.fromApp(s.requireAuthAPI(s.projectHandler.Create)))
@@ -45,6 +46,8 @@ func (s *Server) mux() *http.ServeMux {
 	mux.HandleFunc("POST /api/v1/projects/{id}/versions", s.fromApp(s.requireAuthAPI(s.projectHandler.AddVersion)))
 
 	mux.HandleFunc("GET /api/v1/examples/{name}", s.throttle(s.readLimits, "read-ip:", s.viewerHandler.ExampleContract))
+	mux.HandleFunc("GET /api/v1/examples/{name}/report", s.exportHandler.ExampleReport)
+	mux.HandleFunc("GET /api/v1/me", s.throttle(s.readLimits, "me-ip:", s.userHandler.Me))
 	mux.HandleFunc("POST /api/v1/signals", s.fromApp(s.throttle(s.readLimits, "signal-ip:", s.viewerHandler.Signal)))
 
 	mux.HandleFunc("GET /mpp-to-excel", s.projectHandler.ConvertPage)

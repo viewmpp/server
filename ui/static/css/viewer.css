@@ -284,6 +284,13 @@ dialog.viewer-surface::backdrop { background: #10111380; backdrop-filter: blur(6
 
 .app #export-pdf { color: var(--main); }
 .viewer-surface.pdf-export { width: min(460px, calc(100% - 32px)); }
+.viewer-surface.offer { width: min(460px, calc(100% - 32px)); }
+.offer__actions [data-offer-alt] { order: -1; margin-right: auto; }
+@media (max-width: 480px) {
+  .offer__actions { flex-direction: column-reverse; align-items: stretch; }
+  .offer__actions [data-offer-alt] { order: 0; margin-right: 0; }
+  .offer__actions .btn { justify-content: center; width: 100%; }
+}
 .viewer-surface .paper { min-width: 0; margin: 4px 0 0; padding: 0; border: 0; }
 .viewer-surface .paper__legend { margin: 0 0 10px; padding: 0; color: var(--text); font-size: 13px; font-weight: 500; }
 .viewer-surface .paper__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -296,6 +303,12 @@ dialog.viewer-surface::backdrop { background: #10111380; backdrop-filter: blur(6
 .viewer-surface .paper__opt:has(input:checked) { border-color: color-mix(in srgb, var(--main) 55%, var(--line)); background: color-mix(in srgb, var(--main) 7%, var(--bg)); }
 .viewer-surface .paper__opt:has(input:checked) .paper__sheet { border-color: var(--main); opacity: 1; }
 .viewer-surface .paper__opt:has(input:focus-visible) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--main) 28%, transparent); }
+.viewer-surface .pro-tag { display: inline-flex; align-items: center; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--main) 13%, transparent); color: var(--main); font-size: 10.5px; font-weight: 600; line-height: 1.5; letter-spacing: .03em; vertical-align: 1px; }
+.viewer-surface .pdf-export__pro { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--main) 28%, var(--line)); border-radius: 14px; background: color-mix(in srgb, var(--main) 6%, var(--bg)); }
+.viewer-surface .pdf-export__pro-text { margin: 0; color: var(--text); font-size: 13px; line-height: 1.5; }
+.viewer-surface .pdf-export__pro-price { margin: 0; color: var(--secondary); font-size: 12.5px; line-height: 1.5; }
+.viewer-surface .pdf-export__small { justify-self: start; margin: 2px 0 0; padding: 0; border: 0; background: none; color: var(--main); font: inherit; font-size: 13px; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+.viewer-surface .pdf-export__small:hover { text-decoration-thickness: 2px; }
 .viewer-surface .pdf-export__status { margin: 0; color: var(--error); font-size: 13px; line-height: 1.5; }
 .viewer-surface .pdf-export__status:empty { display: none; }
 .viewer-surface .pdf-export__actions { gap: 8px; }

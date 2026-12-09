@@ -43,6 +43,13 @@ func ForbiddenResponse(w http.ResponseWriter, message string) {
 	errorResponse(w, http.StatusForbidden, message)
 }
 
+const ProHeader = "X-Pro-Required"
+
+func ProRequiredResponse(w http.ResponseWriter, feature, message string) {
+	w.Header().Set(ProHeader, feature)
+	errorResponse(w, http.StatusForbidden, message)
+}
+
 func UnauthorizedResponse(w http.ResponseWriter) {
 	errorResponse(w, http.StatusUnauthorized, "you must be signed in to do that")
 }

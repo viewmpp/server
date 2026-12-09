@@ -11,6 +11,7 @@ import (
 	"server/internal/events"
 	"server/internal/fixtures"
 	"server/internal/ratelimit"
+	"server/internal/user"
 	"testing"
 	"time"
 
@@ -40,10 +41,16 @@ func newCountingHandler(t *testing.T, limit int, counts tally) *Handler {
 
 func post(t *testing.T, h *Handler, body []byte, name string) *httptest.ResponseRecorder {
 	t.Helper()
+	return postAs(t, h, body, name, user.AnonymousUser)
+}
+
+func postAs(t *testing.T, h *Handler, body []byte, name string, u *user.User) *httptest.ResponseRecorder {
+	t.Helper()
 
 	r := httptest.NewRequest(http.MethodPost, "/api/v1/xlsx?name="+name, bytes.NewReader(body))
 	r.RemoteAddr = "203.0.113.5:1234"
 	r = clientip.SetContext(r, "203.0.113.5")
+	r = user.SetUserContext(r, u)
 
 	rec := httptest.NewRecorder()
 	h.XLSX(rec, r)
@@ -218,7 +225,7 @@ func TestALookaheadWorkbookIsCountedApartFromAFullExport(t *testing.T) {
 	counts := tally{}
 	h := newCountingHandler(t, 100, counts)
 
-	rec := post(t, h, fixtures.All()["mpp8.json"], "plan.mpp&lookahead_from=2014-10-27&lookahead_weeks=3")
+	rec := postAs(t, h, fixtures.All()["mpp8.json"], "plan.mpp&lookahead_from=2014-10-27&lookahead_weeks=3", proUser())
 	if rec.Code != http.StatusOK {
 		t.Fatalf("got %d, want 200: %s", rec.Code, rec.Body.String())
 	}
@@ -242,7 +249,7 @@ func TestAMalformedLookaheadWindowIsRefused(t *testing.T) {
 	h := newCountingHandler(t, 100, counts)
 
 	for _, query := range []string{"&lookahead_from=yesterday&lookahead_weeks=3", "&lookahead_from=2014-10-27&lookahead_weeks=52", "&lookahead_weeks=3"} {
-		if rec := post(t, h, fixtures.All()["mpp8.json"], "plan.mpp"+query); rec.Code != http.StatusBadRequest {
+		if rec := postAs(t, h, fixtures.All()["mpp8.json"], "plan.mpp"+query, proUser()); rec.Code != http.StatusBadRequest {
 			t.Errorf("%s: got %d, want 400", query, rec.Code)
 		}
 	}

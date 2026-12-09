@@ -59,15 +59,30 @@ Two independent axes get confused constantly: **email verification** and **subsc
 | Upload and view a plan | ✓ | ✓ | ✓ | ✓ |
 | Save a project to the account | - | ✓ | ✓ | ✓ |
 | Recover a forgotten password | - | **✗** | ✓ | ✓ |
-| Subscribe | - | **✗** | ✓ | ✓ |
+| Buy a pass or a subscription | - | ✓ | ✓ | ✓ |
 | Make a project public (share) | - | - | ✓ (2 at a time) | ✓ (unlimited) |
 | Upload above 10 MB | - | - | - | ✓ (50 MB) |
+| Excel export, PDF on A4 or Letter | ✓ | ✓ | ✓ | ✓ |
+| Compare and lookahead on screen | ✓ | ✓ | ✓ | ✓ |
+| PDF on A3 or Tabloid, no viewmpp.com mark | - | - | - | ✓ |
+| Lookahead and change report as workbooks | - | - | - | ✓ |
+| Excel report (summary, timeline in cells, late tasks, milestones) | sample plans | sample plans | sample plans | ✓ |
 
-**Verification is not a feature gate - it is an access-recovery gate.** The only thing an unverified free user actually loses is the ability to get back in after forgetting the password, because there is no proven address to send a reset to. Subscription is also blocked: selling to an address that may not exist has no way to deliver a receipt.
+**Verification is not a feature gate - it is an access-recovery gate.** The only thing an unverified free user actually loses is the ability to get back in after forgetting the password, because there is no proven address to send a reset to. Buying is not blocked any more (December 2026): Paddle asks for an email on its own checkout and sends the receipt there, so an unconfirmed address on our side costs nothing at the moment someone is ready to pay.
 
 **Sharing always requires a verified address**, at any tier - links sent from an unproven mailbox are a reputation problem. Beyond that the free tier gets **2 public projects at a time**; Pro removes the cap. The limit counts projects currently public, not projects ever shared: stop sharing one and the slot returns. Free sharing exists because the link is the growth channel - the recipient meets the product with no barrier at all - and capping it at two is what leaves something to sell.
 
-**Saving is deliberately free.** What is sold is the second party: a colleague with no MS Project opening the plan through a link. That is the recurring value and the reason the product exists; storing a file for its own owner is the hook that leads there, not the product.
+**Saving is deliberately free.** Storing a file for its own owner is the hook, not the product.
+
+### What is sold, and why
+
+Since December 2026 Pro is sold on what people carry out of the viewer, at the moment they try to carry it out: a PDF on a sheet big enough for the site office wall, the lookahead as a workbook for the site meeting, the change report as a workbook for the client, and the Excel report that goes out with the plan: where it stands on the status date, the timeline drawn in cells, the late tasks and the milestones. Reading, the full-plan Excel export and A4 or Letter PDFs stay free, because they are what brings people in from search.
+
+- **Prices.** A 7-day pass for $12, paid once and never renewed, for someone who needs one export this week. Pro for $19 a month or $149 a year for someone who comes back. There is no free trial: a free week is the same product as the pass.
+- **Where the offer appears.** In the export itself: the PDF dialog when A3 or Tabloid is picked, the lookahead export button, the change report button, the Excel report button. Payment opens in a new tab, because the plan open in the viewer exists only in that tab. When the tab gets focus again it asks `/api/v1/me`, and if Pro is on the export goes ahead without a reload.
+- **The server decides.** Every paid export is refused with 403 and an `X-Pro-Required` header naming the feature (`pdf_large`, `lookahead`, `compare`, `report`), so a hand-made request gets nothing the button would not give.
+- **The report has a free sample.** On `/example/{name}` the Excel report downloads for anyone from `GET /api/v1/examples/{name}/report`. The server builds that report from its own copy of the sample and reads nothing from the request, so the free route cannot be fed a real plan. The offer dialog for the report links to a sample plan.
+- **Measured** by `paywall_shown:<feature>`, `paywall_click:<feature>`, `checkout_start:<plan>` and `pass_purchased`; see measurement.md.
 
 Do not word user-facing messages as if verification unlocked sharing - it does not, and that wording has already been written and corrected once.
 

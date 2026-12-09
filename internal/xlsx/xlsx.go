@@ -3,6 +3,7 @@ package xlsx
 import (
 	"fmt"
 	"io"
+	"math"
 	"server/internal/contract"
 	"strings"
 	"time"
@@ -258,7 +259,7 @@ func assigned(t contract.Task, names map[int64]string) string {
 			continue
 		}
 		if a.Units != nil && *a.Units != 100 {
-			name = fmt.Sprintf("%s (%g%%)", name, *a.Units)
+			name = fmt.Sprintf("%s (%g%%)", name, math.Round(*a.Units*10)/10)
 		}
 		parts = append(parts, name)
 	}

@@ -4,7 +4,8 @@
   <span class="loading__text" id="loading-text">{{if .FileName}}Opening {{.FileName}}{{else}}Opening the plan{{end}}</span>
 </div>
 <div class="app viewer-surface is-hidden" id="app" data-project-id="{{.ProjectID}}" data-example-name="{{.ExampleName}}" data-file-name="{{.FileName}}"
-     data-viewer="{{if .ProjectID}}{{if .IsOwner}}owner{{else}}shared{{end}}{{else if .ExampleName}}example{{else}}file{{end}}">
+     data-viewer="{{if .ProjectID}}{{if .IsOwner}}owner{{else}}shared{{end}}{{else if .ExampleName}}example{{else}}file{{end}}"
+     data-pro="{{if .Pro}}1{{end}}">
   <header class="bar">
     <div class="bar__row">
       <div class="bar__title">
@@ -108,8 +109,8 @@
           </svg>
           PDF
         </button>
-        <button class="btn btn--sm" type="button" data-wish="wish_xlsx_report" aria-haspopup="dialog" aria-controls="wish-xlsx-report">
-          Excel report <span class="tag tag--muted">soon</span>
+        <button class="btn btn--sm" id="export-report" type="button">
+          Excel report{{if not (or .Pro .ExampleName)}} <span class="pro-tag" data-pro-tag>Pro</span>{{end}}
         </button>
 
         {{if .IsOwner}}
@@ -330,26 +331,20 @@
         <legend class="paper__legend">Paper size</legend>
         <div class="paper__grid">
           <label class="paper__opt"><input type="radio" name="paper" value="a4"><span class="paper__sheet" style="--w:297;--h:210" aria-hidden="true"></span><span class="paper__name">A4</span><span class="paper__size">297 × 210 mm</span></label>
-          <label class="paper__opt"><input type="radio" name="paper" value="a3"><span class="paper__sheet" style="--w:420;--h:297" aria-hidden="true"></span><span class="paper__name">A3</span><span class="paper__size">420 × 297 mm</span></label>
+          <label class="paper__opt"><input type="radio" name="paper" value="a3" data-pro-paper><span class="paper__sheet" style="--w:420;--h:297" aria-hidden="true"></span><span class="paper__name">A3{{if not .Pro}} <span class="pro-tag" data-pro-tag>Pro</span>{{end}}</span><span class="paper__size">420 × 297 mm</span></label>
           <label class="paper__opt"><input type="radio" name="paper" value="letter"><span class="paper__sheet" style="--w:279;--h:216" aria-hidden="true"></span><span class="paper__name">Letter</span><span class="paper__size">11 × 8.5 in</span></label>
-          <label class="paper__opt"><input type="radio" name="paper" value="tabloid"><span class="paper__sheet" style="--w:432;--h:279" aria-hidden="true"></span><span class="paper__name">Tabloid</span><span class="paper__size">17 × 11 in</span></label>
+          <label class="paper__opt"><input type="radio" name="paper" value="tabloid" data-pro-paper><span class="paper__sheet" style="--w:432;--h:279" aria-hidden="true"></span><span class="paper__name">Tabloid{{if not .Pro}} <span class="pro-tag" data-pro-tag>Pro</span>{{end}}</span><span class="paper__size">17 × 11 in</span></label>
         </div>
       </fieldset>
+      <div class="pdf-export__pro is-hidden" data-pdf-pro>
+        <p class="pdf-export__pro-text">A3 and Tabloid are part of Pro, and Pro PDFs leave the viewmpp.com mark off the footer. A4 and Letter stay free.</p>
+        <p class="pdf-export__pro-price">{{template "offer-price" .}}</p>
+        <button class="pdf-export__small" type="button" data-pdf-small>Download on A4 instead</button>
+      </div>
       <p class="pdf-export__status" data-pdf-status role="alert"></p>
       <div class="wish__actions pdf-export__actions">
         <button class="btn btn--sm btn--inline" type="button" data-pdf-cancel>Cancel</button>
         <button class="btn btn--sm btn--primary btn--inline" type="submit" data-pdf-submit>Download PDF</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog class="wish viewer-surface" id="wish-xlsx-report" aria-labelledby="wish-xlsx-report-title">
-    <form class="wish__body" method="dialog">
-      <h2 class="wish__title" id="wish-xlsx-report-title">The Excel report isn't built yet</h2>
-      <p class="wish__text">We're choosing what to build next, and your click counts as a vote for this one.</p>
-      <p class="wish__text">It would draw the timeline right in the cells and add a summary sheet with milestones and overdue tasks.</p>
-      <div class="wish__actions">
-        <button class="btn btn--sm btn--primary" type="submit">OK</button>
       </div>
     </form>
   </dialog>
@@ -381,26 +376,24 @@
     <p class="compare__note" id="compare-note">Shifts are counted in calendar days. The report lists what differs between the two files, not why it changed.</p>
   </dialog>
 
-  <dialog class="wish viewer-surface" id="compare-gate" aria-labelledby="compare-gate-title">
+
+  <dialog class="wish viewer-surface offer" id="pro-offer" aria-labelledby="pro-offer-title"
+          data-offer-href="{{template "offer-href" .}}" data-offer-label="{{template "offer-label" .}}">
     <div class="wish__body">
-      <h2 class="wish__title" id="compare-gate-title">The change report is part of Pro</h2>
-      <p class="wish__text">Download every change as an Excel workbook to send on: what was added, removed and edited, what moved and by how much, and how the critical path changed.</p>
-      <p class="wish__text">{{if .Billing}}{{if .PassOffered}}A 7-day pass is $12, paid once. Pro is $19 a month.{{else}}Pro is $19 a month or $149 a year.{{end}}{{else}}Pro is free during early access{{if and .UserEmail (not .Verified)}} - confirm your email address first, then turn it on from your account{{end}}.{{end}}</p>
-      <div class="wish__actions compare-gate__actions">
-        <form method="dialog">
-          <button class="btn btn--sm" type="submit">Not now</button>
-        </form>
-        {{if and .UserEmail .Billing}}
-          <a class="btn btn--sm btn--primary btn--inline" href="/billing/pay?plan={{if .PassOffered}}pass{{else}}monthly{{end}}" target="_blank" rel="noopener">{{if .PassOffered}}Get a 7-day pass{{else}}Choose a plan{{end}}</a>
-        {{else if and .UserEmail (not .Verified)}}
-          <a class="btn btn--sm btn--primary btn--inline" href="/verify" target="_blank" rel="noopener">Confirm your email</a>
-        {{else if .UserEmail}}
-          <form action="/subscribe" method="POST" target="_blank">
+      <h2 class="wish__title" id="pro-offer-title" tabindex="-1" autofocus data-offer-title>Part of Pro</h2>
+      <p class="wish__text" data-offer-text></p>
+      <p class="wish__text offer__price">{{template "offer-price" .}}</p>
+      <p class="wish__text offer__status" data-offer-status role="status"></p>
+      <div class="wish__actions offer__actions">
+        <button class="btn btn--sm btn--inline" type="button" data-offer-close>Not now</button>
+        <button class="btn btn--sm btn--inline is-hidden" type="button" data-offer-alt></button>
+        {{if and .UserEmail (not .Billing) .Verified}}
+          <form action="/subscribe" method="POST" target="_blank" data-offer-form>
             <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-            <button class="btn btn--sm btn--primary btn--inline" type="submit">Turn on Pro</button>
+            <button class="btn btn--sm btn--primary btn--inline" type="submit" data-offer-cta>Turn on Pro</button>
           </form>
         {{else}}
-          <a class="btn btn--sm btn--primary btn--inline" href="/signup" target="_blank" rel="noopener">Create a free account</a>
+          <a class="btn btn--sm btn--primary btn--inline" href="{{template "offer-href" .}}" target="_blank" rel="noopener" data-offer-cta>{{template "offer-label" .}}</a>
         {{end}}
       </div>
     </div>

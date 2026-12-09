@@ -286,7 +286,7 @@ func TestNoDialogLivesInsideTheHiddenViewer(t *testing.T) {
 	if inside := strings.Count(body[open:end], "<dialog"); inside != 0 {
 		t.Errorf("%d dialogs sit inside #app: while the viewer is hidden, a modal inside it opens and stays invisible", inside)
 	}
-	if strings.Count(body, "<dialog") < 5 {
+	if strings.Count(body, "<dialog") < 4 {
 		t.Error("the dialogs are gone from the page altogether")
 	}
 }
@@ -310,5 +310,71 @@ func TestEveryLandingPageIsLinkedFromTheFooter(t *testing.T) {
 		if !strings.Contains(footer, `href="`+page.Slug+`"`) {
 			t.Errorf("%s is not in the footer: a page reached only through the sitemap looks like an orphan to a crawler", page.Slug)
 		}
+	}
+}
+
+func TestTheProOfferLeadsEachVisitorToTheirNextStep(t *testing.T) {
+	pages, err := NewPages()
+	assert.NilError(t, err)
+
+	tests := []struct {
+		name    string
+		page    Page
+		want    []string
+		without []string
+	}{
+		{"visitor", Page{Billing: true, PassOffered: true},
+			[]string{`href="/signup" target="_blank"`, "Create a free account", "Pro belongs to an account", "data-pro-tag", `id="export-report"`},
+			[]string{`data-pro="1"`, "data-offer-form", "wish-xlsx-report"}},
+		{"free account, pass on sale", Page{UserEmail: "a@b.c", Billing: true, PassOffered: true},
+			[]string{`href="/billing/pay?plan=pass" target="_blank"`, "Get a 7-day pass", "A 7-day pass is $12", "data-pro-tag"},
+			[]string{"Pro belongs to an account", "data-offer-form"}},
+		{"free account, no pass", Page{UserEmail: "a@b.c", Verified: true, Billing: true},
+			[]string{`href="/billing/pay?plan=monthly" target="_blank"`, "Choose a plan", "$149 a year"},
+			[]string{"plan=pass", "data-offer-form"}},
+		{"before launch", Page{UserEmail: "a@b.c", Verified: true},
+			[]string{`action="/subscribe" method="POST" target="_blank" data-offer-form`, "Pro is free during early access"},
+			[]string{"/billing/pay"}},
+		{"pro", Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true},
+			[]string{`data-pro="1"`},
+			[]string{"data-pro-tag"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tt.page.Form = stubComparison{Pair: "{}"}
+			body := renderState(t, pages.Comparison, tt.page)
+			for _, s := range tt.want {
+				if !strings.Contains(body, s) {
+					t.Errorf("missing %s", s)
+				}
+			}
+			for _, s := range tt.without {
+				if strings.Contains(body, s) {
+					t.Errorf("shows %s, which this state must not see", s)
+				}
+			}
+		})
+	}
+}
+
+func TestTheReportIsMarkedProEverywhereButOnASamplePlan(t *testing.T) {
+	pages, err := NewPages()
+	assert.NilError(t, err)
+
+	const tagged = `Excel report <span class="pro-tag" data-pro-tag>Pro</span>`
+
+	e, ok := examples.ByName("office-fit-out")
+	if !ok {
+		t.Fatal("the office fit-out sample is gone")
+	}
+	sample := renderState(t, pages.Example, Page{Form: e, ExampleName: e.Name, Billing: true, PassOffered: true})
+	if !strings.Contains(sample, `id="export-report"`) || strings.Contains(sample, tagged) {
+		t.Error("on a sample plan the report should be there and free")
+	}
+
+	own := renderState(t, pages.Comparison, Page{Form: stubComparison{Pair: "{}"}, Billing: true, PassOffered: true})
+	if !strings.Contains(own, tagged) {
+		t.Error("the report on a visitor's own plan is not marked Pro")
 	}
 }
