@@ -37,7 +37,7 @@ func NewPage(r *http.Request, form any) htmlutil.Page {
 	}
 	if offer.billing != nil && offer.billing(u.ID) {
 		page.Billing = true
-		page.TrialDays = offer.trialDays
+		page.PassOffered = offer.pass
 	}
 	if !u.IsAnonymous() {
 		page.UserEmail = u.Email

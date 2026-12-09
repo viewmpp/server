@@ -3,8 +3,6 @@ package user
 import (
 	"context"
 	"database/sql"
-	"errors"
-	"sync"
 	"testing"
 	"time"
 )
@@ -20,110 +18,6 @@ func trialUser(t *testing.T, db *sql.DB, verified bool) int64 {
 	}
 	t.Cleanup(func() { _, _ = db.Exec(`DELETE FROM users WHERE id = $1`, id) })
 	return id
-}
-
-func TestATrialIsGivenOncePerAccount(t *testing.T) {
-	db := openSeatQuotaTestDB(t)
-	store := NewStore(db)
-	ctx := context.Background()
-	id := trialUser(t, db, true)
-
-	if open, err := store.TrialOpen(ctx, id); err != nil || !open {
-		t.Fatalf("a new account has no trial: open=%v err=%v", open, err)
-	}
-
-	until := time.Now().Add(7 * 24 * time.Hour).UTC().Truncate(time.Second)
-	if err := store.StartTrial(ctx, id, until); err != nil {
-		t.Fatalf("start trial: %v", err)
-	}
-	u, err := store.GetByID(ctx, id)
-	if err != nil || !u.HasSubscription() || !u.SubscriptionUntil.Equal(until) {
-		t.Fatalf("after the trial started: %+v, %v", u, err)
-	}
-
-	if _, err = db.Exec(`UPDATE users SET subscription_until = now() - interval '1 hour' WHERE id = $1`, id); err != nil {
-		t.Fatal(err)
-	}
-	if err = store.StartTrial(ctx, id, until); !errors.Is(err, ErrTrialUsed) {
-		t.Errorf("a second trial after the first ran out: err = %v", err)
-	}
-	if open, _ := store.TrialOpen(ctx, id); open {
-		t.Error("the trial still shows as open after it was used")
-	}
-}
-
-func TestTwoClicksAtOnceStartOneTrial(t *testing.T) {
-	db := openSeatQuotaTestDB(t)
-	store := NewStore(db)
-	id := trialUser(t, db, true)
-	until := time.Now().Add(7 * 24 * time.Hour)
-
-	const clicks = 6
-	errs := make(chan error, clicks)
-	start := make(chan struct{})
-	var wg sync.WaitGroup
-	for range clicks {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			<-start
-			errs <- store.StartTrial(context.Background(), id, until)
-		}()
-	}
-	close(start)
-	wg.Wait()
-	close(errs)
-
-	started := 0
-	for err := range errs {
-		switch {
-		case err == nil:
-			started++
-		case errors.Is(err, ErrTrialUsed), errors.Is(err, ErrEditConflict):
-		default:
-			t.Errorf("unexpected error: %v", err)
-		}
-	}
-	if started != 1 {
-		t.Errorf("%d trials started, want 1", started)
-	}
-}
-
-func TestNoTrialForAnUnconfirmedOrPayingAccount(t *testing.T) {
-	db := openSeatQuotaTestDB(t)
-	store := NewStore(db)
-	ctx := context.Background()
-	until := time.Now().Add(7 * 24 * time.Hour)
-
-	unconfirmed := trialUser(t, db, false)
-	if err := store.StartTrial(ctx, unconfirmed, until); !errors.Is(err, ErrEditConflict) {
-		t.Errorf("unconfirmed account: err = %v", err)
-	}
-
-	paid := trialUser(t, db, true)
-	if _, err := db.Exec(`
-		INSERT INTO billing_subscriptions (user_id, subscription_id, customer_id, variant_id, status, access_until, event_at, test_mode)
-		VALUES ($1, $2, '1', '1', 'expired', now(), now(), true)`, paid, "sub-"+randomTestSuffix(t)); err != nil {
-		t.Fatal(err)
-	}
-	if err := store.StartTrial(ctx, paid, until); !errors.Is(err, ErrTrialUsed) {
-		t.Errorf("an account that already paid got a trial: err = %v", err)
-	}
-}
-
-func TestEarlyAccessCountsAsTheTrial(t *testing.T) {
-	db := openSeatQuotaTestDB(t)
-	store := NewStore(db)
-	ctx := context.Background()
-	id := trialUser(t, db, true)
-
-	until := time.Now().Add(90 * 24 * time.Hour)
-	if _, err := store.GrantSubscription(ctx, id, &until, 1_000_000); err != nil {
-		t.Fatalf("grant: %v", err)
-	}
-	if open, err := store.TrialOpen(ctx, id); err != nil || open {
-		t.Errorf("early access left the trial open: open=%v err=%v", open, err)
-	}
 }
 
 func TestEachEndingTrialGetsOneReminder(t *testing.T) {

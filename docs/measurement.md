@@ -38,9 +38,10 @@ Events
 | `version_uploaded` | An owner uploaded a new version to an existing link. The figure the living link bet is judged by |
 | `upload_for_version` | The file for that new version was uploaded and parsed; it is not counted as an opened plan |
 | `upload_for_compare` | A file was uploaded with `store=no` to be compared; it is not counted in `upload_ok` or `upload_from` |
-| `trial_start` | The free trial started. Counted only where payments are offered; early access grants are not counted |
+| `trial_start` | The free trial started. The trial was removed in December 2026 when the 7-day pass came in; no new counts arrive |
 | `trial_reminder_sent` | The email the day before a trial or early access ends went out |
-| `checkout_start:<plan>` | A signed-in buyer opened the Paddle checkout page; `monthly` or `yearly` |
+| `checkout_start:<plan>` | A signed-in buyer opened the Paddle checkout page; `pass`, `monthly` or `yearly`. A confirmed email is no longer needed to get there |
+| `pass_purchased` | A 7-day pass was paid for and Pro was extended. Repeated deliveries are not counted |
 | `billing:<event>` | A Paddle webhook changed a subscription: `subscription.created`, `subscription.updated`, `subscription.canceled` and the rest. Repeats and late deliveries are not counted. Counts from before the switch carry the old Lemon Squeezy names (`subscription_created`) |
 
 ### Visitors

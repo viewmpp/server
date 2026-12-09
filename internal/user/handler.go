@@ -30,7 +30,6 @@ type Handler struct {
 	baseURL           string
 	earlyAccessSeats  int
 	earlyAccessPeriod time.Duration
-	trialPeriod       time.Duration
 	billing           Billing
 	counts            counter
 	templates         *htmlutil.Templates
@@ -51,7 +50,6 @@ func NewHandler(
 	baseURL string,
 	earlyAccessSeats int,
 	earlyAccessPeriod time.Duration,
-	trialPeriod time.Duration,
 	billing Billing,
 	counts counter,
 	templates *htmlutil.Templates,
@@ -71,7 +69,6 @@ func NewHandler(
 		baseURL:           baseURL,
 		earlyAccessSeats:  earlyAccessSeats,
 		earlyAccessPeriod: earlyAccessPeriod,
-		trialPeriod:       trialPeriod,
 		billing:           billing,
 		counts:            counts,
 		templates:         templates,

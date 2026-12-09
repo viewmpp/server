@@ -41,6 +41,8 @@
           {{if .PaidStatus}}
             {{if eq .PaidStatus "cancelled"}}
               <span class="acc-pass__note is-warn">cancelled, Pro stays until {{.PaidDate}}</span>
+            {{else if eq .PaidStatus "pass"}}
+              <span class="acc-pass__note">7-day pass, until {{.PaidDate}}</span>
             {{else if eq .PaidStatus "past_due"}}
               <span class="acc-pass__note is-warn">the last payment failed and will be retried - update your card to keep Pro</span>
             {{else}}
@@ -55,7 +57,7 @@
       </div>
 
       <div class="acc-pass__actions">
-        {{if .PaidStatus}}
+        {{if and .PaidStatus (ne .PaidStatus "pass")}}
           <a class="btn btn--sm btn--inline" href="/billing/portal">Manage subscription</a>
         {{else if .Billing}}
           {{if .BuyClosed}}

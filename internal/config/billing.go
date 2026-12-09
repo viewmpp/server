@@ -7,7 +7,6 @@ import (
 	"server/internal/env"
 	"strconv"
 	"strings"
-	"time"
 )
 
 const (
@@ -23,9 +22,9 @@ type Billing struct {
 	BillingWebhookSecret string
 	BillingPriceMonthly  string
 	BillingPriceYearly   string
+	BillingPricePass     string
 	BillingTestUsersRaw  string
 	BillingTestUsers     []int64
-	BillingTrialPeriod   time.Duration
 
 	billingProblem error
 }
@@ -41,10 +40,10 @@ func (cfg *Config) loadBilling() {
 		"paddle price id of the monthly plan")
 	flag.StringVar(&cfg.BillingPriceYearly, "paddle-price-yearly", env.GetString("PADDLE_PRICE_YEARLY", ""),
 		"paddle price id of the yearly plan")
+	flag.StringVar(&cfg.BillingPricePass, "paddle-price-pass", env.GetString("PADDLE_PRICE_PASS", ""),
+		"paddle price id of the one-time 7-day pass; unset hides the pass")
 	flag.StringVar(&cfg.BillingTestUsersRaw, "paddle-test-users", env.GetString("PADDLE_TEST_USERS", ""),
 		"comma separated account ids that see payments while in the sandbox")
-	flag.DurationVar(&cfg.BillingTrialPeriod, "trial-period", env.GetDuration("TRIAL_PERIOD", 7*24*time.Hour),
-		"length of the free pro trial once payments are offered")
 }
 
 func (b *Billing) fillBilling() {
@@ -96,9 +95,6 @@ func (b Billing) validate() error {
 	}
 	if set == 0 {
 		return nil
-	}
-	if b.BillingTrialPeriod <= 0 {
-		return errors.New("TRIAL_PERIOD must be longer than zero")
 	}
 	if b.BillingEnvRaw != PaddleSandbox && b.BillingEnvRaw != PaddleLive {
 		return errors.New("PADDLE_ENV must be sandbox or live once billing is set: a forgotten value must not open live payments")

@@ -65,9 +65,11 @@ func TestEveryPageTemplateRenders(t *testing.T) {
 		{"updated link", Page{ProjectID: "abc123", Access: "public", PreviousFileName: "plan rev13.mpp", UpdatedOn: "12 Nov 2026", UpdatedAt: "2026-11-12T21:20:59Z"}},
 		{"example page", Page{ExampleName: "viaduct", ExampleLabel: "Viaduct", FileName: "виадук.mpp"}},
 		{"with flash", Page{UserEmail: "a@b.c", Flash: "done", SavedNote: "20 of 20"}},
-		{"billing, anonymous", Page{Billing: true, TrialDays: 7}},
-		{"billing, trial open", Page{UserEmail: "a@b.c", Verified: true, Billing: true, TrialOpen: true, TrialDays: 7}},
-		{"billing, on trial", Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true, TrialDays: 7, ProUntil: "20 Nov 2026", ProWarning: "ends in 7 days"}},
+		{"billing, anonymous", Page{Billing: true, PassOffered: true}},
+		{"billing, free", Page{UserEmail: "a@b.c", Verified: true, Billing: true, PassOffered: true}},
+		{"billing, unverified", Page{UserEmail: "a@b.c", Billing: true, PassOffered: true}},
+		{"billing, on a pass", Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true, PassOffered: true, PaidStatus: "pass", PaidDate: "16 Dec 2026", ProWarning: "ends in 7 days"}},
+		{"billing, early access", Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true, ProUntil: "20 Nov 2026", ProWarning: "ends in 7 days"}},
 		{"billing, paid", Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true, PaidStatus: "active", PaidDate: "13 Dec 2026", CheckoutDone: true}},
 		{"billing, cancelled", Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true, PaidStatus: "cancelled", PaidYearly: true, PaidDate: "13 Nov 2027"}},
 		{"billing, past due", Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true, PaidStatus: "past_due"}},
@@ -184,11 +186,13 @@ func TestEachAccountStateOffersTheRightAction(t *testing.T) {
 	}{
 		{"before launch, free", Page{UserEmail: "a@b.c", Verified: true},
 			[]string{trial, "Upgrade to Pro"}, []string{checkout, portal}},
-		{"trial still open", Page{UserEmail: "a@b.c", Verified: true, Billing: true, TrialOpen: true, TrialDays: 7},
-			[]string{trial, "Start a 7-day free trial", checkout, `plan=monthly`, `plan=yearly`}, []string{portal}},
-		{"trial used up", Page{UserEmail: "a@b.c", Verified: true, Billing: true, TrialDays: 7},
-			[]string{checkout}, []string{trial, portal}},
-		{"on trial", Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true, ProUntil: "20 Nov 2026"},
+		{"free, with the pass on sale", Page{UserEmail: "a@b.c", Verified: true, Billing: true, PassOffered: true},
+			[]string{`plan=pass`, "$12 for 7 days", `plan=monthly`, "$19 / month", `plan=yearly`, "$149 / year"}, []string{trial, portal, "free trial"}},
+		{"free, without the pass", Page{UserEmail: "a@b.c", Verified: true, Billing: true},
+			[]string{`plan=monthly`, `plan=yearly`}, []string{`plan=pass`, trial, portal}},
+		{"on a pass", Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true, PassOffered: true, PaidStatus: "pass", PaidDate: "16 Dec 2026"},
+			[]string{"7-day pass, until 16 Dec 2026", checkout}, []string{trial, portal, "renews"}},
+		{"end of early access", Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true, ProUntil: "20 Nov 2026"},
 			[]string{checkout, "free until 20 Nov 2026"}, []string{trial, portal}},
 		{"early access with months left", Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true, ProUntil: "16 Feb 2027", BuyClosed: true, BuyFrom: "9 Feb 2027"},
 			[]string{"free until 16 Feb 2027", "Paid plans open on 9 Feb 2027"}, []string{checkout, trial, portal}},
@@ -198,8 +202,8 @@ func TestEachAccountStateOffersTheRightAction(t *testing.T) {
 			[]string{portal, "monthly, renews 13 Dec 2026"}, []string{trial, checkout}},
 		{"cancelled", Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true, PaidStatus: "cancelled", PaidDate: "13 Dec 2026"},
 			[]string{portal, "Pro stays until 13 Dec 2026"}, []string{checkout}},
-		{"unconfirmed email", Page{UserEmail: "a@b.c", Billing: true, TrialDays: 7},
-			[]string{`href="/verify"`}, []string{checkout}},
+		{"unconfirmed email", Page{UserEmail: "a@b.c", Billing: true, PassOffered: true},
+			[]string{checkout, `plan=pass`}, []string{trial}},
 	}
 
 	for _, tt := range tests {
@@ -224,16 +228,22 @@ func TestThePricingPageSellsOnlyOncePaymentsAreOffered(t *testing.T) {
 	assert.NilError(t, err)
 
 	before := renderState(t, pages.Pricing, Page{UserEmail: "a@b.c", Verified: true})
-	if strings.Contains(before, `href="/billing/pay?plan=`) || strings.Contains(before, "free trial") {
+	if strings.Contains(before, `href="/billing/pay?plan=`) {
 		t.Error("the pricing page sells Pro before payments are offered")
 	}
 	if strings.Contains(before, "plans__was") {
 		t.Error("a struck-through price that was never charged is back on the page")
 	}
 
-	anonymous := renderState(t, pages.Pricing, Page{Billing: true, TrialDays: 7})
-	if !strings.Contains(anonymous, `href="/signup">Start a 7-day free trial`) {
-		t.Error("a visitor is not invited to start the trial")
+	anonymous := renderState(t, pages.Pricing, Page{Billing: true, PassOffered: true})
+	if !strings.Contains(anonymous, `href="/signup">Create an account to buy`) {
+		t.Error("a visitor is not shown how to buy")
+	}
+	if strings.Contains(anonymous, "free trial") {
+		t.Error("the pricing page still promises a free trial")
+	}
+	if !strings.Contains(anonymous, "$12 for 7 days") || !strings.Contains(anonymous, "Can I pay for just one week?") {
+		t.Error("the pass is not on the pricing page")
 	}
 
 	pro := renderState(t, pages.Pricing, Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true})

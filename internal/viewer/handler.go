@@ -1,7 +1,6 @@
 package viewer
 
 import (
-	"context"
 	"fmt"
 	"html/template"
 	"log/slog"
@@ -20,14 +19,9 @@ type counter interface {
 	Count(name events.Name)
 }
 
-type trials interface {
-	TrialOpen(ctx context.Context, userID int64) (bool, error)
-}
-
 type Handler struct {
 	templates *htmlutil.Templates
 	baseURL   string
-	trials    trials
 	counts    counter
 	logger    *slog.Logger
 }
@@ -35,14 +29,12 @@ type Handler struct {
 func NewHandler(
 	templates *htmlutil.Templates,
 	baseURL string,
-	trials trials,
 	counts counter,
 	logger *slog.Logger,
 ) *Handler {
 	return &Handler{
 		templates: templates,
 		baseURL:   strings.TrimSuffix(baseURL, "/"),
-		trials:    trials,
 		counts:    counts,
 		logger:    logger,
 	}
@@ -173,19 +165,7 @@ func (h *Handler) SharePage(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) PricingPage(w http.ResponseWriter, r *http.Request) {
-	page := user.NewPage(r, nil)
-
-	u := user.GetUserContext(r)
-	if page.Billing && !u.IsAnonymous() && !page.Pro && h.trials != nil {
-		open, err := h.trials.TrialOpen(r.Context(), u.ID)
-		if err != nil {
-			htmlutil.ServerErrorResponse(w, r, err, h.logger)
-			return
-		}
-		page.TrialOpen = open
-	}
-
-	h.landingPage(w, r, "/pricing", h.templates.Pricing, page)
+	h.landingPage(w, r, "/pricing", h.templates.Pricing, user.NewPage(r, nil))
 }
 
 func (h *Handler) landing(w http.ResponseWriter, r *http.Request, slug string, tmpl *template.Template) {

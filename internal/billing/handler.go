@@ -23,7 +23,10 @@ const (
 const (
 	PlanMonthly = "monthly"
 	PlanYearly  = "yearly"
+	PlanPass    = "pass"
 )
+
+const StatusPass = "pass"
 
 const MsgPortalDown = "Subscription management is unavailable right now. Try again in a few minutes"
 
@@ -44,6 +47,8 @@ var PayPolicy = strings.Join([]string{
 type subscriptions interface {
 	Apply(ctx context.Context, e Event, access time.Time) (Outcome, int64, error)
 	Find(ctx context.Context, userID int64) (*Subscription, error)
+	AddPass(ctx context.Context, p Purchase, now time.Time) (Outcome, time.Time, error)
+	PassUntil(ctx context.Context, userID int64) (*time.Time, error)
 }
 
 type api interface {
@@ -60,6 +65,7 @@ type Settings struct {
 	ClientToken string
 	Monthly     string
 	Yearly      string
+	Pass        string
 	Sandbox     bool
 	TestUsers   []int64
 	BaseURL     string
@@ -80,6 +86,11 @@ type Handler struct {
 func NewHandler(store subscriptions, api api, settings Settings, templates *htmlutil.Templates, counts counter, logger *slog.Logger) *Handler {
 	settings.BaseURL = strings.TrimRight(settings.BaseURL, "/")
 
+	prices := map[string]string{PlanMonthly: settings.Monthly, PlanYearly: settings.Yearly}
+	if settings.Pass != "" {
+		prices[PlanPass] = settings.Pass
+	}
+
 	testers := make(map[int64]bool, len(settings.TestUsers))
 	for _, id := range settings.TestUsers {
 		testers[id] = true
@@ -89,7 +100,7 @@ func NewHandler(store subscriptions, api api, settings Settings, templates *html
 		store:     store,
 		api:       api,
 		settings:  settings,
-		prices:    map[string]string{PlanMonthly: settings.Monthly, PlanYearly: settings.Yearly},
+		prices:    prices,
 		testers:   testers,
 		templates: templates,
 		counts:    counts,
@@ -122,7 +133,7 @@ func (h *Handler) Webhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !isSubscription {
-		w.WriteHeader(http.StatusOK)
+		h.purchase(w, r, body)
 		return
 	}
 
@@ -209,12 +220,6 @@ func (h *Handler) Pay(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		if !u.Verified {
-			session.FromContext(r).Put("flash", user.MsgSubscribeNeedsEmail)
-			http.Redirect(w, r, "/account", http.StatusSeeOther)
-			return
-		}
-
 		sub, err := h.mine(r.Context(), u.ID)
 		if err != nil {
 			htmlutil.ServerErrorResponse(w, r, err, h.logger)
@@ -243,6 +248,47 @@ func (h *Handler) Pay(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Security-Policy", PayPolicy)
 	htmlutil.WriteHTML(w, r, http.StatusOK, h.templates.Pay, page, h.logger)
+}
+
+func (h *Handler) purchase(w http.ResponseWriter, r *http.Request, body []byte) {
+	p, isPurchase, err := ParseTransaction(body)
+	if err != nil {
+		h.logger.Error("billing webhook not understood", "err", err)
+		http.Error(w, "payload not understood", http.StatusBadRequest)
+		return
+	}
+	if !isPurchase || h.settings.Pass == "" || p.PriceID != h.settings.Pass {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	args := []any{"event", TransactionCompleted, "event_id", p.ID, "transaction", p.TransactionID}
+
+	if p.Site != "" && p.Site != h.settings.BaseURL {
+		h.logger.Warn("pass bought on another site ignored", append(args, "site", p.Site)...)
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+	if p.UserID == 0 {
+		h.logger.Error("pass paid without an account, grant it by hand", args...)
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	outcome, until, err := h.store.AddPass(r.Context(), p, h.now())
+	if err != nil {
+		h.logger.Error("pass not applied", append(args, "err", err)...)
+		http.Error(w, "not applied", http.StatusInternalServerError)
+		return
+	}
+
+	h.logger.Info("pass bought", append(args, "outcome", string(outcome), "user_id", p.UserID, "until", until)...)
+
+	if outcome == Applied {
+		h.counts.Count(events.PassPurchased)
+	}
+
+	w.WriteHeader(http.StatusOK)
 }
 
 func (h *Handler) Portal(w http.ResponseWriter, r *http.Request) {
@@ -286,8 +332,11 @@ func (h *Handler) mine(ctx context.Context, userID int64) (*Subscription, error)
 
 func (h *Handler) Plan(ctx context.Context, userID int64) (*user.PaidPlan, error) {
 	sub, err := h.mine(ctx, userID)
-	if err != nil || sub == nil || !sub.Live(h.now()) {
+	if err != nil {
 		return nil, err
+	}
+	if sub == nil || !sub.Live(h.now()) {
+		return h.pass(ctx, userID)
 	}
 
 	return &user.PaidPlan{
@@ -295,6 +344,14 @@ func (h *Handler) Plan(ctx context.Context, userID int64) (*user.PaidPlan, error
 		Yearly:    sub.VariantID == h.settings.Yearly,
 		PeriodEnd: sub.PeriodEnd,
 	}, nil
+}
+
+func (h *Handler) pass(ctx context.Context, userID int64) (*user.PaidPlan, error) {
+	until, err := h.store.PassUntil(ctx, userID)
+	if err != nil || until == nil || !until.After(h.now()) {
+		return nil, err
+	}
+	return &user.PaidPlan{Status: StatusPass, PeriodEnd: until}, nil
 }
 
 func (h *Handler) Cancel(ctx context.Context, userID int64) error {

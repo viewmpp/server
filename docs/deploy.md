@@ -250,9 +250,9 @@ untrusted binary input, so it is the one that gets nothing worth stealing.
 | `PADDLE_CLIENT_TOKEN` | | `test_...` in the sandbox, `live_...` live. Public: it ends up in the pay page |
 | `PADDLE_WEBHOOK_SECRET` | | The secret key of the notification destination pointed at `https://viewmpp.com/webhooks/paddle` |
 | `PADDLE_PRICE_MONTHLY` / `_YEARLY` | `pri_...` | Events for any other price are acknowledged and ignored |
-| `PADDLE_TEST_USERS` | your test account ids, comma separated | Only these accounts see the trial and the payment buttons in the sandbox; everyone else keeps early access. Ignored once live |
+| `PADDLE_PRICE_PASS` | `pri_...` of a one-time price | The 7-day pass. Unset hides it everywhere and ignores its payments; the subscriptions keep working |
+| `PADDLE_TEST_USERS` | your test account ids, comma separated | Only these accounts see the payment buttons in the sandbox; everyone else keeps early access. Ignored once live |
 | `INTERNAL_USER_IDS` | your own account ids, comma separated | Visits from these accounts, and from any browser where one of them has signed in, are left out of the visitor counts. See measurement.md |
-| `TRIAL_PERIOD` | unset | Defaults to `168h`. The length of the free trial once payments are offered |
 | `DIAGNOSTIC_SERVER_ADDRESS` | unset | Defaults to `127.0.0.1:6060`. Must stay on loopback in prod, and off 4000, 5432 and 8080 |
 | `LOG_LEVEL` | unset | Defaults to `info`. `debug` adds a line per request |
 
@@ -302,22 +302,26 @@ DELETE FROM billing_subscriptions;
 ### Sandbox
 
 1. In the sandbox dashboard (sandbox-vendors.paddle.com): a product with a
-   monthly and a yearly price, an API key with read and write on customers,
-   customer portal sessions and subscriptions, a client-side token, and a
-   notification destination pointed at `https://viewmpp.com/webhooks/paddle`
-   with every `subscription.*` event. Its secret key is `PADDLE_WEBHOOK_SECRET`.
+   monthly and a yearly price and a one-time price for the pass (quantity 1 to
+   1), an API key with read and write on customers, customer portal sessions
+   and subscriptions, a client-side token, and a notification destination
+   pointed at `https://viewmpp.com/webhooks/paddle` with every
+   `subscription.*` event and `transaction.completed`. Its secret key is
+   `PADDLE_WEBHOOK_SECRET`.
 2. Under Checkout settings, set the default payment link to
    `https://viewmpp.com/billing/pay`.
-3. Put `PADDLE_ENV=sandbox`, the key, the token, the secret, both price ids and
+3. Put `PADDLE_ENV=sandbox`, the key, the token, the secret, the three price ids and
    your own account ids (`SELECT id FROM users WHERE email = ...`) in
    `PADDLE_TEST_USERS` into `.env`, then `up -d`. The log says
    `billing on sandbox=true`.
-4. Only the listed accounts see the trial and the payment buttons. Pay with the
-   test card `4242 4242 4242 4242` (or another from the test cards in
-   Paddle's developer docs) and any future date. An account that
-   already had early access has used its trial: test the trial on a new one.
-5. Check after each step: the account page, `billing:` counts in `/events`, and
-   `billing webhook` lines in `docker compose logs server`.
+4. Only the listed accounts see the payment buttons. Pay with the test card
+   `4242 4242 4242 4242` (or another from the test cards in Paddle's developer
+   docs) and any future date. Buy the pass on an account without Pro, then on
+   one with free Pro left: the week starts at the payment in the first case and
+   after the free Pro in the second.
+5. Check after each step: the account page, `billing:` and `pass_purchased`
+   counts in `/events`, and `billing webhook` and `pass bought` lines in
+   `docker compose logs server`.
 
 ### Going live
 
@@ -335,8 +339,8 @@ DELETE FROM billing_subscriptions;
    ```
 
 3. Put `PADDLE_ENV=live` and the live values in `.env`, then `up -d`. The log
-   says `billing on sandbox=false`. From now on every visitor sees the trial
-   and the payment buttons, and early access stops.
+   says `billing on sandbox=false`. From now on every visitor sees the payment
+   buttons, and early access stops.
 
 ### What the code relies on
 
@@ -358,7 +362,15 @@ DELETE FROM billing_subscriptions;
 - Deleting an account cancels its subscription first, at the end of the period
   (a paused one at once). If Paddle cannot be reached, the account is not
   deleted and the user is asked to try again.
-- The trial reminder runs hourly and claims a row before sending, so a failure
+- A pass arrives as `transaction.completed` with no subscription id. It is
+  stored once per transaction id, so a repeated delivery adds nothing. Its 7
+  days start at the payment, or where the account's Pro already ends. When a
+  subscription ends while a pass is still running, Pro stays until the pass
+  ends. A pass paid without an account id in `custom_data` is logged as
+  `pass paid without an account` and has to be granted by hand.
+- There is no free trial since December 2026. Reminders still go out for free
+  Pro that was granted before (trials and early access) and is about to end.
+  The reminder runs hourly and claims a row before sending, so a failure
   loses that one email rather than sending it twice.
 
 Backups

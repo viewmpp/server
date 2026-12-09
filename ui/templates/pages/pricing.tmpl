@@ -1,7 +1,7 @@
 {{define "title"}}Pricing - View MPP{{end}}
 
 {{define "head"}}
-<link rel="stylesheet" href="/static/css/pricing.css?v={{.Version}}-6">
+<link rel="stylesheet" href="/static/css/pricing.css?v={{.Version}}-7">
 {{end}}
 
 {{define "main"}}
@@ -30,8 +30,9 @@
         <article class="pricing-offer pricing-offer--pro" aria-labelledby="pro-title" data-rise="5" data-rise-visual>
           <h2 id="pro-title">ViewMPP <span>Pro</span></h2>
           <p class="pricing-offer__description">For plans you keep and share.</p>
-          <div class="pricing-offer__price"><strong>$6.99</strong><span>/ month</span></div>
-          <p class="pricing-annual">Or <strong>$59 / year</strong><span>Save $24.88 over 12 monthly payments.</span></p>
+          <div class="pricing-offer__price"><strong>$19</strong><span>/ month</span></div>
+          <p class="pricing-annual">Or <strong>$149 / year</strong><span>Save $79 over 12 monthly payments.</span></p>
+          {{if .PassOffered}}<p class="pricing-annual">Or <strong>$12 for 7 days</strong><span>Paid once, no renewal.</span></p>{{end}}
           <ul class="pricing-inclusions">
             <li>Unlimited saved plans and share links</li>
             <li>Password-protected sharing</li>
@@ -137,10 +138,10 @@
 
       <dt>What happens when Pro ends?</dt>
       <dd>You drop back to the free tier. No plan is deleted and public links keep working, but sharing returns to 2 links at a time, saving stops above 20 plans, and <strong>any password-protected link becomes private and stops opening for the people you sent it to</strong>. {{if .Billing}}Subscribing again brings it all back.{{else}}Renewing is one click on the account page.{{end}}</dd>
-      {{if .Billing}}
+      {{if .PassOffered}}
 
-      <dt>Is there a free trial?</dt>
-      <dd>Yes - {{.TrialDays}} days of Pro, once per account, with no card. It ends by itself and nothing is charged. We send one email the day before it ends.</dd>
+      <dt>Can I pay for just one week?</dt>
+      <dd>Yes. The 7-day pass is $12, charged once, and it does not renew, so there is nothing to cancel. If your account already has Pro, the week is added after it ends.</dd>
       {{end}}
 
       <dt>How do I cancel?</dt>

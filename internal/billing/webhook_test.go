@@ -15,6 +15,7 @@ const (
 	testSecret  = "pdl_ntfset_test"
 	testMonthly = "pri_monthly"
 	testYearly  = "pri_yearly"
+	testPass    = "pri_pass"
 )
 
 var testNow = time.Date(2026, 11, 18, 12, 0, 0, 0, time.UTC)
@@ -180,5 +181,65 @@ func TestABrokenPayloadIsReportedNotGuessed(t *testing.T) {
 				t.Errorf("err = %v, want ErrMalformed", err)
 			}
 		})
+	}
+}
+
+func transactionBody(price string, fields map[string]string) string {
+	values := map[string]string{
+		"user_id":         `"42"`,
+		"site":            `"https://viewmpp.com"`,
+		"subscription_id": `null`,
+		"quantity":        `1`,
+	}
+	for k, v := range fields {
+		values[k] = v
+	}
+
+	return `{
+	  "event_id": "evt_txn_01",
+	  "event_type": "transaction.completed",
+	  "occurred_at": "2026-11-18T11:59:00.000000Z",
+	  "notification_id": "ntf_02",
+	  "data": {
+	    "id": "txn_01",
+	    "status": "completed",
+	    "customer_id": "ctm_01",
+	    "subscription_id": ` + values["subscription_id"] + `,
+	    "origin": "web",
+	    "custom_data": {"user_id": ` + values["user_id"] + `, "site": ` + values["site"] + `},
+	    "items": [{"quantity": ` + values["quantity"] + `, "price": {"id": "` + price + `", "type": "standard"}}],
+	    "billed_at": "2026-11-18T11:59:00Z"
+	  }
+	}`
+}
+
+func TestAOneTimePurchaseIsRead(t *testing.T) {
+	p, ok, err := ParseTransaction([]byte(transactionBody(testPass, map[string]string{"quantity": `2`})))
+	if err != nil || !ok {
+		t.Fatalf("ok = %v, err = %v", ok, err)
+	}
+	want := Purchase{
+		ID: "evt_txn_01", TransactionID: "txn_01", UserID: 42, Site: "https://viewmpp.com",
+		CustomerID: "ctm_01", PriceID: testPass, Quantity: 2,
+		OccurredAt: time.Date(2026, 11, 18, 11, 59, 0, 0, time.UTC),
+	}
+	if p != want {
+		t.Errorf("purchase = %+v, want %+v", p, want)
+	}
+}
+
+func TestOnlyCompletedOneTimeTransactionsArePurchases(t *testing.T) {
+	renewal := transactionBody(testMonthly, map[string]string{"subscription_id": `"sub_01"`})
+	if _, ok, err := ParseTransaction([]byte(renewal)); ok || err != nil {
+		t.Errorf("a subscription payment was read as a pass: ok = %v, err = %v", ok, err)
+	}
+
+	created := strings.Replace(transactionBody(testPass, nil), "transaction.completed", "transaction.created", 1)
+	if _, ok, err := ParseTransaction([]byte(created)); ok || err != nil {
+		t.Errorf("an unpaid transaction was read as a pass: ok = %v, err = %v", ok, err)
+	}
+
+	if _, _, err := ParseTransaction([]byte(`{"event_type": "transaction.completed", "data": {"id": "txn_01", "items": []}}`)); !errors.Is(err, ErrMalformed) {
+		t.Errorf("err = %v, want ErrMalformed", err)
 	}
 }

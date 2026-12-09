@@ -34,33 +34,24 @@ func (f *fakeBilling) Cancel(_ context.Context, userID int64) error {
 	return nil
 }
 
-func TestTrialDaysRoundToWholeDays(t *testing.T) {
-	for d, want := range map[time.Duration]int{168 * time.Hour: 7, 7*24*time.Hour - time.Minute: 7, 14 * 24 * time.Hour: 14} {
-		if got := TrialDays(d); got != want {
-			t.Errorf("TrialDays(%v) = %d, want %d", d, got, want)
-		}
-	}
-}
-
 func TestPagesKnowWhoIsOfferedPayments(t *testing.T) {
-	t.Cleanup(func() { OfferBilling(nil, 0) })
-	OfferBilling(func(id int64) bool { return id == 7 }, 7*24*time.Hour)
+	t.Cleanup(func() { OfferBilling(nil, false) })
+	OfferBilling(func(id int64) bool { return id == 7 }, true)
 
-	page := func(u *User) (bool, int) {
+	page := func(u *User) bool {
 		r := SetUserContext(httptest.NewRequest(http.MethodGet, "/", nil), u)
-		p := NewPage(r, nil)
-		return p.Billing, p.TrialDays
+		return NewPage(r, nil).Billing
 	}
 
-	if billing, days := page(&User{ID: 7, Email: "t@b.c", Verified: true}); !billing || days != 7 {
-		t.Errorf("the tester sees billing=%v, trial=%d days", billing, days)
+	if !page(&User{ID: 7, Email: "t@b.c", Verified: true}) {
+		t.Error("the tester does not see billing")
 	}
-	if billing, _ := page(&User{ID: 8, Email: "o@b.c", Verified: true}); billing {
+	if page(&User{ID: 8, Email: "o@b.c", Verified: true}) {
 		t.Error("an account that is not offered payments sees them")
 	}
 
-	OfferBilling(nil, 0)
-	if billing, _ := page(&User{ID: 7, Email: "t@b.c", Verified: true}); billing {
+	OfferBilling(nil, false)
+	if page(&User{ID: 7, Email: "t@b.c", Verified: true}) {
 		t.Error("with billing off a page still sells Pro")
 	}
 }

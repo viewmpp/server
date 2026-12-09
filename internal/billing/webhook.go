@@ -158,6 +158,83 @@ func ParseEvent(body []byte) (Event, bool, error) {
 	return e, true, nil
 }
 
+const TransactionCompleted = "transaction.completed"
+
+type Purchase struct {
+	ID            string
+	TransactionID string
+	UserID        int64
+	Site          string
+	CustomerID    string
+	PriceID       string
+	Quantity      int
+	OccurredAt    time.Time
+}
+
+type transactionPayload struct {
+	EventID    string `json:"event_id"`
+	EventType  string `json:"event_type"`
+	OccurredAt string `json:"occurred_at"`
+	Data       struct {
+		ID             string  `json:"id"`
+		CustomerID     *string `json:"customer_id"`
+		SubscriptionID *string `json:"subscription_id"`
+		CustomData     *struct {
+			UserID json.RawMessage `json:"user_id"`
+			Site   string          `json:"site"`
+		} `json:"custom_data"`
+		Items []struct {
+			Quantity int `json:"quantity"`
+			Price    struct {
+				ID string `json:"id"`
+			} `json:"price"`
+		} `json:"items"`
+	} `json:"data"`
+}
+
+func ParseTransaction(body []byte) (Purchase, bool, error) {
+	var p transactionPayload
+	if err := json.Unmarshal(body, &p); err != nil {
+		return Purchase{}, false, fmt.Errorf("%w: %v", ErrMalformed, err)
+	}
+
+	if p.EventType != TransactionCompleted {
+		return Purchase{}, false, nil
+	}
+	if p.Data.SubscriptionID != nil && *p.Data.SubscriptionID != "" {
+		return Purchase{}, false, nil
+	}
+
+	d := p.Data
+	if d.ID == "" || len(d.Items) == 0 {
+		return Purchase{}, false, fmt.Errorf("%w: a transaction without an id or items", ErrMalformed)
+	}
+
+	occurred, err := parseTime(&p.OccurredAt)
+	if err != nil || occurred == nil {
+		return Purchase{}, false, fmt.Errorf("%w: occurred_at %q", ErrMalformed, p.OccurredAt)
+	}
+
+	purchase := Purchase{
+		ID:            p.EventID,
+		TransactionID: d.ID,
+		PriceID:       d.Items[0].Price.ID,
+		Quantity:      max(d.Items[0].Quantity, 1),
+		OccurredAt:    *occurred,
+	}
+	if d.CustomerID != nil {
+		purchase.CustomerID = *d.CustomerID
+	}
+	if d.CustomData != nil {
+		purchase.Site = d.CustomData.Site
+		if purchase.UserID, err = userID(d.CustomData.UserID); err != nil {
+			return Purchase{}, false, err
+		}
+	}
+
+	return purchase, true, nil
+}
+
 func userID(raw json.RawMessage) (int64, error) {
 	text := strings.Trim(strings.TrimSpace(string(raw)), `"`)
 	if text == "" || text == "null" {

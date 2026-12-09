@@ -40,9 +40,8 @@ type Page struct {
 	Verified          bool
 	Pro               bool
 	Billing           bool
-	TrialOpen         bool
-	TrialDays         int
 	BuyClosed         bool
+	PassOffered       bool
 	BuyFrom           string
 	PaidStatus        string
 	PaidYearly        bool

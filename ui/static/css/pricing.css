@@ -21,6 +21,7 @@
 .pricing-annual { margin: 12px 0 20px; color: var(--secondary); font-size: 14px; line-height: 1.7; }
 .pricing-annual strong { color: var(--text); font-weight: 500; }
 .pricing-annual > span { display: block; margin-top: 2px; font-size: 12px; }
+.pricing-annual + .pricing-annual { margin-top: -10px; }
 .pricing-free-options { display: grid; gap: 24px; margin: 30px 0 24px; }
 .pricing-free-options h3 { margin: 0 0 6px; font-size: 14px; font-weight: 500; }
 .pricing-free-options p { margin: 0; color: var(--secondary); font-size: 14px; line-height: 1.7; }

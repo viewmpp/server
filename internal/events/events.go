@@ -44,7 +44,7 @@ const (
 
 	LookaheadOn Name = "lookahead_on"
 
-	TrialStart    Name = "trial_start"
+	PassPurchased Name = "pass_purchased"
 	TrialReminder Name = "trial_reminder_sent"
 
 	WishPDF        Name = "wish_pdf"

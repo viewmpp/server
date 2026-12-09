@@ -2,7 +2,6 @@ package config
 
 import (
 	"testing"
-	"time"
 )
 
 func fullBilling() Billing {
@@ -13,7 +12,6 @@ func fullBilling() Billing {
 		BillingWebhookSecret: "pdl_ntfset_example",
 		BillingPriceMonthly:  "pri_monthly",
 		BillingPriceYearly:   "pri_yearly",
-		BillingTrialPeriod:   7 * 24 * time.Hour,
 	}
 	b.fillBilling()
 	return b

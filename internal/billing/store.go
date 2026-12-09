@@ -166,11 +166,20 @@ func (s *Store) Apply(ctx context.Context, e Event, access time.Time) (Outcome, 
 		return "", 0, err
 	}
 
+	var passUntil *time.Time
+	if err = tx.QueryRowContext(ctx, `
+		SELECT max(until) FROM billing_passes WHERE user_id = $1 AND test_mode = $2`, userID, s.sandbox).Scan(&passUntil); err != nil {
+		return "", 0, err
+	}
+
 	lifetime := plan == user.SubscriptionPro && until == nil
 	if !lifetime {
 		effective := access
 		if prior != nil && prior.After(effective) {
 			effective = *prior
+		}
+		if passUntil != nil && passUntil.After(effective) {
+			effective = *passUntil
 		}
 
 		if _, err = tx.ExecContext(ctx, `
@@ -186,4 +195,80 @@ func (s *Store) Apply(ctx context.Context, e Event, access time.Time) (Outcome, 
 	}
 
 	return Applied, userID, nil
+}
+
+const PassDays = 7
+
+func (s *Store) AddPass(ctx context.Context, p Purchase, now time.Time) (Outcome, time.Time, error) {
+	ctx, cancel := context.WithTimeout(ctx, storeTimeout)
+	defer cancel()
+
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return "", time.Time{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var plan user.Subscription
+	var until *time.Time
+	err = tx.QueryRowContext(ctx, `
+		SELECT subscription, subscription_until FROM users WHERE id = $1 FOR UPDATE`, p.UserID).
+		Scan(&plan, &until)
+	if errors.Is(err, sql.ErrNoRows) {
+		return NoUser, time.Time{}, nil
+	}
+	if err != nil {
+		return "", time.Time{}, err
+	}
+
+	var known time.Time
+	err = tx.QueryRowContext(ctx, `
+		SELECT until FROM billing_passes WHERE transaction_id = $1`, p.TransactionID).Scan(&known)
+	if err == nil {
+		return Stale, known, nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return "", time.Time{}, err
+	}
+
+	days := PassDays * max(p.Quantity, 1)
+	lifetime := plan == user.SubscriptionPro && until == nil
+
+	start := now
+	if plan == user.SubscriptionPro && until != nil && until.After(start) {
+		start = *until
+	}
+	ends := start.Add(time.Duration(days) * 24 * time.Hour).UTC().Truncate(time.Second)
+
+	if _, err = tx.ExecContext(ctx, `
+		INSERT INTO billing_passes (transaction_id, user_id, customer_id, price_id, days, until, test_mode)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+		p.TransactionID, p.UserID, p.CustomerID, p.PriceID, days, ends, s.sandbox); err != nil {
+		return "", time.Time{}, err
+	}
+
+	if !lifetime {
+		if _, err = tx.ExecContext(ctx, `
+			UPDATE users
+			SET subscription = $1, subscription_until = $2, version = version + 1
+			WHERE id = $3`, user.SubscriptionPro, ends, p.UserID); err != nil {
+			return "", time.Time{}, err
+		}
+	}
+
+	if err = tx.Commit(); err != nil {
+		return "", time.Time{}, err
+	}
+
+	return Applied, ends, nil
+}
+
+func (s *Store) PassUntil(ctx context.Context, userID int64) (*time.Time, error) {
+	ctx, cancel := context.WithTimeout(ctx, storeTimeout)
+	defer cancel()
+
+	var until *time.Time
+	err := s.db.QueryRowContext(ctx, `
+		SELECT max(until) FROM billing_passes WHERE user_id = $1 AND test_mode = $2`, userID, s.sandbox).Scan(&until)
+	return until, err
 }

@@ -127,6 +127,7 @@ func run() error {
 				ClientToken: cfg.BillingClientToken,
 				Monthly:     cfg.BillingPriceMonthly,
 				Yearly:      cfg.BillingPriceYearly,
+				Pass:        cfg.BillingPricePass,
 				Sandbox:     cfg.BillingSandbox,
 				TestUsers:   cfg.BillingTestUsers,
 				BaseURL:     cfg.AppBaseURL,
@@ -134,7 +135,7 @@ func run() error {
 			templates, counts, logger)
 		accounts = billingHandler
 
-		user.OfferBilling(billingHandler.Offered, cfg.BillingTrialPeriod)
+		user.OfferBilling(billingHandler.Offered, cfg.BillingPricePass != "")
 
 		only := []int64(nil)
 		if cfg.BillingSandbox {
@@ -146,13 +147,13 @@ func run() error {
 		logger.Info("billing on", "sandbox", cfg.BillingSandbox, "test_users", len(cfg.BillingTestUsers))
 	}
 
-	viewerHandler := viewer.NewHandler(templates, cfg.AppBaseURL, str.Users, counts, logger)
+	viewerHandler := viewer.NewHandler(templates, cfg.AppBaseURL, counts, logger)
 	uploadHandler := upload.NewHandler(client, str.Projects, uploadLimiter, counts, logger)
 	exportHandler := export.NewHandler(exportLimiter, counts, logger)
 	projectHandler := project.NewHandler(str.Projects, cfg.AppBaseURL, projectLimiter, cfg.ProjLenListLimit, templates, counts, logger)
 	userHandler := user.NewHandler(str.Users, str.Projects, str.Tokens, str.Sessions, userLimiter, mail,
 		cfg.MailerVerificationTTL, cfg.MailerVerificationRC, cfg.ResetTTL, cfg.AppBaseURL, cfg.AppEarlyAccessSeats, cfg.AppEarlyAccessPeriod,
-		cfg.BillingTrialPeriod, accounts, counts, templates, &wg, logger)
+		accounts, counts, templates, &wg, logger)
 
 	noticeLimiter := ratelimit.New(1, server.ThrottleNoticeWindow)
 	defer noticeLimiter.Close()

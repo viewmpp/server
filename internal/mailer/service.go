@@ -94,7 +94,7 @@ func (m *Mailer) SendTrialEnding(email string, endsAt time.Time) error {
 	data := TrialEndingData{
 		Subject: "Your View MPP Pro ends " + endsAt.UTC().Format("2 January"),
 		Message: "Your free Pro on View MPP ends on " + endsAt.UTC().Format("2 January 2006, 15:04") + " UTC. " +
-			"To keep it, choose a plan: $6.99 a month or $59 a year, cancel any time.",
+			"To keep it, choose a plan: $19 a month or $149 a year, cancel any time, or $12 for one more week.",
 		Detail: "If you do nothing, the account moves to the free plan. No plan is deleted, but password-protected links " +
 			"turn private, sharing goes back to 2 links at a time and saving stops above 20 plans.",
 		Hint: "This is the only reminder we send about it.",

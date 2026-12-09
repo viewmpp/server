@@ -22,6 +22,23 @@ type fakeStore struct {
 	outcome Outcome
 	err     error
 	found   *Subscription
+	passes  []Purchase
+	until   *time.Time
+}
+
+func (f *fakeStore) AddPass(_ context.Context, p Purchase, now time.Time) (Outcome, time.Time, error) {
+	if f.err != nil {
+		return "", time.Time{}, f.err
+	}
+	f.passes = append(f.passes, p)
+	if f.outcome == "" {
+		return Applied, now.Add(PassDays * 24 * time.Hour), nil
+	}
+	return f.outcome, now, nil
+}
+
+func (f *fakeStore) PassUntil(context.Context, int64) (*time.Time, error) {
+	return f.until, nil
 }
 
 func (f *fakeStore) Apply(_ context.Context, e Event, access time.Time) (Outcome, int64, error) {
@@ -88,6 +105,7 @@ func testHandler(t *testing.T, store *fakeStore, api *fakeAPI, counts *fakeCount
 		ClientToken: "test_token",
 		Monthly:     testMonthly,
 		Yearly:      testYearly,
+		Pass:        testPass,
 		Sandbox:     true,
 		TestUsers:   []int64{42},
 		BaseURL:     "https://viewmpp.com/",
@@ -238,7 +256,7 @@ func pay(t *testing.T, h *Handler, target string, u *user.User) (*httptest.Respo
 }
 
 func TestThePayPageOpensPaddleForTheBuyersAccount(t *testing.T) {
-	for plan, price := range map[string]string{PlanMonthly: testMonthly, PlanYearly: testYearly} {
+	for plan, price := range map[string]string{PlanMonthly: testMonthly, PlanYearly: testYearly, PlanPass: testPass} {
 		t.Run(plan, func(t *testing.T) {
 			counts := &fakeCounts{}
 			h := testHandler(t, &fakeStore{}, &fakeAPI{}, counts)
@@ -282,16 +300,6 @@ func TestThePayPageRefusesWhatItShouldNotSell(t *testing.T) {
 		h := testHandler(t, &fakeStore{}, &fakeAPI{}, &fakeCounts{})
 		if w, _ := pay(t, h, "/billing/pay?plan=lifetime", verified()); w.Code != http.StatusBadRequest {
 			t.Errorf("status = %d", w.Code)
-		}
-	})
-
-	t.Run("an unconfirmed email", func(t *testing.T) {
-		h := testHandler(t, &fakeStore{}, &fakeAPI{}, &fakeCounts{})
-		u := verified()
-		u.Verified = false
-		w, sess := pay(t, h, "/billing/pay?plan=monthly", u)
-		if w.Header().Get("Location") != "/account" || sess.Data["flash"] != user.MsgSubscribeNeedsEmail {
-			t.Errorf("location = %q, flash = %q", w.Header().Get("Location"), sess.Data["flash"])
 		}
 	})
 
@@ -510,4 +518,119 @@ func TestDeletingAnAccountCancelsOnlyWhatStillCharges(t *testing.T) {
 			t.Error("a failed cancellation was reported as done; the account would be deleted and still charged")
 		}
 	})
+}
+
+func TestAnUnconfirmedEmailCanStillPay(t *testing.T) {
+	for _, plan := range []string{PlanPass, PlanMonthly} {
+		t.Run(plan, func(t *testing.T) {
+			h := testHandler(t, &fakeStore{}, &fakeAPI{}, &fakeCounts{})
+			u := verified()
+			u.Verified = false
+
+			w, _ := pay(t, h, "/billing/pay?plan="+plan, u)
+			if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `data-email="buyer@example.com"`) {
+				t.Errorf("status = %d, location = %q: checkout still waits for a confirmed email", w.Code, w.Header().Get("Location"))
+			}
+		})
+	}
+}
+
+func TestNoPassIsSoldWithoutItsPrice(t *testing.T) {
+	templates, err := htmlutil.NewTemplates()
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := NewHandler(&fakeStore{}, &fakeAPI{}, Settings{
+		Secret: testSecret, ClientToken: "test_token", Monthly: testMonthly, Yearly: testYearly,
+		Sandbox: true, TestUsers: []int64{42}, BaseURL: "https://viewmpp.com",
+	}, templates, &fakeCounts{}, slog.New(slog.NewTextHandler(io.Discard, nil)))
+
+	if w, _ := pay(t, h, "/billing/pay?plan=pass", verified()); w.Code != http.StatusBadRequest {
+		t.Errorf("status = %d", w.Code)
+	}
+
+	body := transactionBody(testPass, nil)
+	if w := deliver(h, body, signAt(body, time.Now())); w.Code != http.StatusOK {
+		t.Errorf("webhook status = %d", w.Code)
+	}
+}
+
+func TestASubscriberIsNotSoldAPass(t *testing.T) {
+	live := &Subscription{UserID: 42, SubscriptionID: "sub_01", Status: StatusActive, AccessUntil: testNow.Add(time.Hour), TestMode: true}
+	h := testHandler(t, &fakeStore{found: live}, &fakeAPI{}, &fakeCounts{})
+
+	if w, _ := pay(t, h, "/billing/pay?plan=pass", verified()); w.Header().Get("Location") != "/billing/portal" {
+		t.Errorf("location = %q", w.Header().Get("Location"))
+	}
+}
+
+func TestAPaidPassIsAddedOnce(t *testing.T) {
+	store, counts := &fakeStore{}, &fakeCounts{}
+	h := testHandler(t, store, &fakeAPI{}, counts)
+
+	body := transactionBody(testPass, nil)
+	if w := deliver(h, body, sign(body)); w.Code != http.StatusOK {
+		t.Fatalf("status = %d", w.Code)
+	}
+	if len(store.passes) != 1 || store.passes[0].UserID != 42 || store.passes[0].TransactionID != "txn_01" {
+		t.Fatalf("passes = %+v", store.passes)
+	}
+	if len(counts.names) != 1 || counts.names[0] != events.PassPurchased {
+		t.Errorf("counted %v", counts.names)
+	}
+
+	store.outcome = Stale
+	if w := deliver(h, body, sign(body)); w.Code != http.StatusOK {
+		t.Fatalf("repeat status = %d", w.Code)
+	}
+	if len(counts.names) != 1 {
+		t.Errorf("a repeated delivery was counted again: %v", counts.names)
+	}
+}
+
+func TestOtherTransactionsAreAcknowledgedAndIgnored(t *testing.T) {
+	cases := map[string]string{
+		"a subscription payment": transactionBody(testMonthly, map[string]string{"subscription_id": `"sub_01"`}),
+		"another product":        transactionBody("pri_other", nil),
+		"another site":           transactionBody(testPass, map[string]string{"site": `"https://example.com"`}),
+		"no account":             transactionBody(testPass, map[string]string{"user_id": `null`}),
+	}
+	for name, body := range cases {
+		t.Run(name, func(t *testing.T) {
+			store := &fakeStore{}
+			h := testHandler(t, store, &fakeAPI{}, &fakeCounts{})
+
+			if w := deliver(h, body, sign(body)); w.Code != http.StatusOK {
+				t.Errorf("status = %d", w.Code)
+			}
+			if len(store.passes) != 0 {
+				t.Errorf("passes = %+v", store.passes)
+			}
+		})
+	}
+}
+
+func TestAFailedPassIsRetried(t *testing.T) {
+	h := testHandler(t, &fakeStore{err: errors.New("database is down")}, &fakeAPI{}, &fakeCounts{})
+
+	body := transactionBody(testPass, nil)
+	if w := deliver(h, body, sign(body)); w.Code != http.StatusInternalServerError {
+		t.Errorf("status = %d, want 500 so Paddle sends it again", w.Code)
+	}
+}
+
+func TestThePlanShowsALivePass(t *testing.T) {
+	until := testNow.Add(3 * 24 * time.Hour)
+	h := testHandler(t, &fakeStore{until: &until}, &fakeAPI{}, &fakeCounts{})
+
+	plan, err := h.Plan(context.Background(), 42)
+	if err != nil || plan == nil || plan.Status != StatusPass || !plan.PeriodEnd.Equal(until) {
+		t.Fatalf("plan = %+v, err = %v", plan, err)
+	}
+
+	over := testNow.Add(-time.Hour)
+	h = testHandler(t, &fakeStore{until: &over}, &fakeAPI{}, &fakeCounts{})
+	if plan, err = h.Plan(context.Background(), 42); err != nil || plan != nil {
+		t.Errorf("an ended pass is shown: %+v, err = %v", plan, err)
+	}
 }

@@ -208,7 +208,9 @@ func (h *Handler) describePlan(r *http.Request, u *User, page *htmlutil.Page) er
 		if plan.PeriodEnd != nil {
 			page.PaidDate = plan.PeriodEnd.Format("2 Jan 2006")
 		}
-		return nil
+		if plan.Status != PlanPass {
+			return nil
+		}
 	}
 
 	if !u.CanBuy(time.Now()) {
@@ -218,10 +220,5 @@ func (h *Handler) describePlan(r *http.Request, u *User, page *htmlutil.Page) er
 		}
 	}
 
-	if page.Pro {
-		return nil
-	}
-
-	page.TrialOpen, err = h.store.TrialOpen(r.Context(), u.ID)
-	return err
+	return nil
 }

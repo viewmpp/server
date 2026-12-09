@@ -1,20 +1,15 @@
 {{define "buy"}}
 <div class="buy">
   {{if not .UserEmail}}
-    <a class="btn btn--sm btn--primary btn--inline" href="/signup">Start a {{.TrialDays}}-day free trial</a>
-    <span class="buy__note">No card needed. It ends by itself.</span>
-  {{else if not .Verified}}
-    <a class="btn btn--sm btn--primary btn--inline" href="/verify">Confirm your email to start</a>
+    <a class="btn btn--sm btn--primary btn--inline" href="/signup">Create an account to buy</a>
+    <span class="buy__note">Pro is tied to your account. Reading plans needs no account.</span>
   {{else}}
-    {{if .TrialOpen}}
-      <form action="/subscribe" method="POST">
-        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-        <button class="btn btn--sm btn--primary btn--inline" type="submit">Start a {{.TrialDays}}-day free trial</button>
-      </form>
+    {{if .PassOffered}}
+      <a class="btn btn--sm btn--primary btn--inline" href="/billing/pay?plan=pass">$12 for 7 days</a>
     {{end}}
-    <a class="btn btn--sm btn--inline{{if not .TrialOpen}} btn--primary{{end}}" href="/billing/pay?plan=monthly">$6.99 / month</a>
-    <a class="btn btn--sm btn--inline" href="/billing/pay?plan=yearly">$59 / year</a>
-    {{if .TrialOpen}}<span class="buy__note">The trial needs no card and ends by itself.</span>{{end}}
+    <a class="btn btn--sm btn--inline{{if not .PassOffered}} btn--primary{{end}}" href="/billing/pay?plan=monthly">$19 / month</a>
+    <a class="btn btn--sm btn--inline" href="/billing/pay?plan=yearly">$149 / year</a>
+    {{if .PassOffered}}<span class="buy__note">The 7-day pass is charged once and does not renew.</span>{{end}}
   {{end}}
 </div>
 {{end}}
