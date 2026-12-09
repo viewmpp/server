@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <!-- Continuous Apple-style squircle preserving brand-icon & reference curvature -->
+    <path id="l-tile" d="M76 4H180C230 4 252 26 252 76V180C252 230 230 252 180 252H76C26 252 4 230 4 180V76C4 26 26 4 76 4Z"/>
+
+    <!-- Exact 3 staggered Gantt bars preserving brand-icon.png geometry -->
+    <rect id="l-b1" x="42" y="54.5" width="114" height="35" rx="12.5"/>
+    <rect id="l-b2" x="85" y="110.5" width="130" height="35" rx="12.5"/>
+    <rect id="l-b3" x="54" y="166.5" width="107" height="35" rx="12.5"/>
+    <g id="l-bars">
+      <use href="#l-b1"/>
+      <use href="#l-b2"/>
+      <use href="#l-b3"/>
+    </g>
+
+    <clipPath id="l-tile-clip"><use href="#l-tile"/></clipPath>
+    <clipPath id="l-bars-clip">
+      <use href="#l-b1"/>
+      <use href="#l-b2"/>
+      <use href="#l-b3"/>
+    </clipPath>
+
+    <!-- Sunlit botanical chartreuse-mint to cool jade tile (reference harmony, crisp on #ffffff & #f0f3ef) -->
+    <linearGradient id="l-bg" x1="18" y1="12" x2="238" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b4ef6e"/>
+      <stop offset="0.36" stop-color="#7bd99a"/>
+      <stop offset="0.72" stop-color="#5fc597"/>
+      <stop offset="1" stop-color="#8ad9bc"/>
+    </linearGradient>
+
+    <radialGradient id="l-sun" cx="46" cy="36" r="175" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d8ff8c" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#96eb9f" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#5fc597" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Frosted luminous mint perimeter (crisp separation on light surfaces) -->
+    <linearGradient id="l-rim-broad" x1="20" y1="16" x2="236" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#dffcc4" stop-opacity="0.28"/>
+      <stop offset="0.45" stop-color="#c0f1d6" stop-opacity="0.34"/>
+      <stop offset="0.78" stop-color="#c4f1da" stop-opacity="0.56"/>
+      <stop offset="1" stop-color="#d0f6e2" stop-opacity="0.78"/>
+    </linearGradient>
+
+    <linearGradient id="l-rim-tight" x1="16" y1="14" x2="240" y2="242" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e8ffd4" stop-opacity="0.28"/>
+      <stop offset="0.50" stop-color="#ccf4de" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#e0faec" stop-opacity="0.62"/>
+    </linearGradient>
+
+    <linearGradient id="l-rim-hair" x1="12" y1="12" x2="244" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4ea854" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#38996e" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#68bf98" stop-opacity="0.36"/>
+    </linearGradient>
+
+    <!-- Deep velvety obsidian-pine bars with luminous emerald bounce -->
+    <linearGradient id="l-bar-fill" x1="42" y1="54" x2="215" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#06140c"/>
+      <stop offset="0.42" stop-color="#0c2618"/>
+      <stop offset="0.76" stop-color="#19422c"/>
+      <stop offset="1" stop-color="#2b6446"/>
+    </linearGradient>
+
+    <linearGradient id="l-bar-sheen" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#7ce8ae" stop-opacity="0.11"/>
+      <stop offset="0.45" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#020c06" stop-opacity="0.22"/>
+    </linearGradient>
+
+    <!-- Razor-sharp luminous specular Edge Inline -->
+    <linearGradient id="l-inline" x1="42" y1="54" x2="215" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f4ffe4" stop-opacity="0.96"/>
+      <stop offset="0.38" stop-color="#bcf7d2" stop-opacity="0.80"/>
+      <stop offset="0.72" stop-color="#d8ffe8" stop-opacity="0.90"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+
+    <linearGradient id="l-inline-bloom" x1="42" y1="54" x2="215" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e0ffc6" stop-opacity="0.40"/>
+      <stop offset="0.50" stop-color="#a2f4c6" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#ecfff6" stop-opacity="0.46"/>
+    </linearGradient>
+
+    <filter id="l-blur-rim" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <filter id="l-blur-edge" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.6"/>
+    </filter>
+    <filter id="l-bar-shadow" x="-20%" y="-20%" width="140%" height="160%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="3.5" stdDeviation="4.5" flood-color="#0a3620" flood-opacity="0.28"/>
+    </filter>
+    <filter id="l-blur-inline" x="-15%" y="-30%" width="130%" height="160%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="1.8"/>
+    </filter>
+  </defs>
+
+  <use href="#l-tile" fill="url(#l-bg)"/>
+  <g clip-path="url(#l-tile-clip)">
+    <rect x="4" y="4" width="248" height="248" fill="url(#l-sun)"/>
+    <use href="#l-tile" stroke="url(#l-rim-broad)" stroke-width="28" filter="url(#l-blur-rim)"/>
+    <use href="#l-tile" stroke="url(#l-rim-tight)" stroke-width="7.5" filter="url(#l-blur-edge)"/>
+    <use href="#l-tile" stroke="url(#l-rim-hair)" stroke-width="1.8"/>
+  </g>
+
+  <g filter="url(#l-bar-shadow)">
+    <use href="#l-bars" fill="url(#l-bar-fill)"/>
+  </g>
+  <use href="#l-b1" fill="url(#l-bar-sheen)"/>
+  <use href="#l-b2" fill="url(#l-bar-sheen)"/>
+  <use href="#l-b3" fill="url(#l-bar-sheen)"/>
+
+  <g clip-path="url(#l-bars-clip)">
+    <use href="#l-bars" stroke="url(#l-inline-bloom)" stroke-width="5.6" filter="url(#l-blur-inline)"/>
+    <use href="#l-bars" stroke="url(#l-inline)" stroke-width="3.2"/>
+  </g>
+</svg>

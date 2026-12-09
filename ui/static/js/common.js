@@ -528,4 +528,82 @@
 
     body.inert = body.classList.contains('is-collapsed');
   });
+
+  bindHeader();
+
+  function bindHeader() {
+    var header = document.querySelector('[data-header]');
+    if (!header) { return; }
+
+    var inner = header.querySelector('.side__inner');
+    var scroller = document.querySelector('.main');
+    var scrolled = false;
+    var raf = 0;
+
+    function scrollTop() {
+      return Math.max(scroller ? scroller.scrollTop : 0, window.scrollY || 0);
+    }
+
+    function update() {
+      raf = 0;
+      var y = scrollTop();
+      var next = scrolled ? y > 14 : y > 28;
+      if (next !== scrolled) {
+        scrolled = next;
+        header.classList.toggle('is-scrolled', scrolled);
+      }
+    }
+
+    function onScroll() {
+      if (!raf) { raf = requestAnimationFrame(update); }
+    }
+
+    if (scroller) { scroller.addEventListener('scroll', onScroll, { passive: true }); }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+
+    var burger = header.querySelector('[data-nav-toggle]');
+    if (burger) {
+      function setOpen(open) {
+        header.classList.toggle('is-open', open);
+        burger.setAttribute('aria-expanded', String(open));
+      }
+
+      burger.addEventListener('click', function () {
+        setOpen(!header.classList.contains('is-open'));
+      });
+
+      document.addEventListener('click', function (event) {
+        if (header.classList.contains('is-open') && !header.contains(event.target)) {
+          setOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && header.classList.contains('is-open')) {
+          setOpen(false);
+          burger.focus();
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        if (window.innerWidth > 760 && header.classList.contains('is-open')) {
+          setOpen(false);
+        }
+      });
+    }
+
+    if (inner && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      inner.addEventListener('pointermove', function (event) {
+        var r = inner.getBoundingClientRect();
+        if (!r.width) { return; }
+        var x = ((event.clientX - r.left) / r.width) * 100;
+        inner.style.setProperty('--hx', x.toFixed(1) + '%');
+      }, { passive: true });
+
+      inner.addEventListener('pointerleave', function () {
+        inner.style.removeProperty('--hx');
+      });
+    }
+  }
 })();

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+<defs>
+<path id="l-tile" d="M69 4H187C233 4 252 23 252 69V187C252 233 233 252 187 252H69C23 252 4 233 4 187V69C4 23 23 4 69 4Z"/>
+<path id="l-b1" d="M59 53H148A7 7 0 0 1 155 60V80L141 94H59A7 7 0 0 1 52 87V60A7 7 0 0 1 59 53Z"/>
+<path id="l-b2" d="M101 108H203A7 7 0 0 1 210 115V135L196 149H101A7 7 0 0 1 94 142V115A7 7 0 0 1 101 108Z"/>
+<path id="l-b3" d="M77 163H154A7 7 0 0 1 161 170V190L147 204H77A7 7 0 0 1 70 197V170A7 7 0 0 1 77 163Z"/>
+<g id="l-mark"><use href="#l-b1"/><use href="#l-b2"/><use href="#l-b3"/></g>
+<clipPath id="l-in"><use href="#l-tile"/></clipPath>
+<clipPath id="l-min"><use href="#l-b1"/><use href="#l-b2"/><use href="#l-b3"/></clipPath>
+<radialGradient id="l-base" cx="0" cy="0" r="1" gradientTransform="translate(26 18) rotate(45) scale(330 310)" gradientUnits="userSpaceOnUse"><stop stop-color="#bde86c"/><stop offset=".33" stop-color="#97da80"/><stop offset=".68" stop-color="#7acf8e"/><stop offset="1" stop-color="#86d6a6"/></radialGradient>
+<linearGradient id="l-rim" x1="40" y1="20" x2="216" y2="240" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff" stop-opacity=".16"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".26"/><stop offset="1" stop-color="#f4fff7" stop-opacity=".8"/></linearGradient>
+<linearGradient id="l-fill" x1="80" y1="53" x2="150" y2="204" gradientUnits="userSpaceOnUse"><stop stop-color="#0b1f15"/><stop offset=".55" stop-color="#143826"/><stop offset="1" stop-color="#285c3e"/></linearGradient>
+<linearGradient id="l-line" x1="52" y1="53" x2="210" y2="204" gradientUnits="userSpaceOnUse"><stop stop-color="#e4f8c6"/><stop offset=".6" stop-color="#d4f3c8" stop-opacity=".92"/><stop offset="1" stop-color="#c6efcf" stop-opacity=".85"/></linearGradient>
+<filter id="l-fx-soft" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.4"/></filter>
+<filter id="l-fx-rim" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+<filter id="l-fx-glow" color-interpolation-filters="sRGB" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
+</defs>
+<g filter="url(#l-fx-soft)">
+<use href="#l-tile" fill="url(#l-base)"/>
+<g clip-path="url(#l-in)">
+<use href="#l-tile" stroke="url(#l-rim)" stroke-width="24" filter="url(#l-fx-rim)"/>
+</g>
+</g>
+<use href="#l-mark" fill="url(#l-fill)"/>
+<g clip-path="url(#l-min)">
+<use href="#l-mark" stroke="#d8f8c8" stroke-opacity=".1" stroke-width="7" filter="url(#l-fx-glow)"/>
+<use href="#l-mark" stroke="url(#l-line)" stroke-width="3.4"/>
+</g>
+</svg>

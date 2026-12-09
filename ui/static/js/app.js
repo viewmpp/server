@@ -212,6 +212,132 @@
 
   bindPdfExport();
   bindReport();
+  bindWorkspaceSwitcher();
+
+  function bindWorkspaceSwitcher() {
+    var toggle = document.getElementById('workspace-toggle');
+    var list = document.getElementById('ws-projects');
+    if (!toggle || !list) { return; }
+
+    var searchWrap = document.getElementById('ws-search-wrap');
+    var search = document.getElementById('ws-search');
+    var loadedPlans = null;
+    var loading = false;
+
+    function extOf(name) {
+      var m = String(name || '').match(/\.([a-z0-9]{2,5})$/i);
+      return m ? m[1].toLowerCase() : 'plan';
+    }
+
+    function shortDate(iso) {
+      var s = String(iso || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) { return ''; }
+      var parts = s.split('-');
+      var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var m = months[Number(parts[1]) - 1];
+      return m ? Number(parts[2]) + ' ' + m : s;
+    }
+
+    function setNote(text) {
+      list.textContent = '';
+      var p = document.createElement('p');
+      p.className = 'ws-panel__empty';
+      p.textContent = text;
+      list.appendChild(p);
+    }
+
+    function render(query) {
+      if (!loadedPlans) { return; }
+      var q = String(query || '').trim().toLowerCase();
+      var items = q
+        ? loadedPlans.filter(function (p) { return String(p.file_name || '').toLowerCase().indexOf(q) !== -1; })
+        : loadedPlans;
+
+      list.textContent = '';
+
+      if (!items.length) {
+        setNote(loadedPlans.length ? 'No matching projects.' : 'No saved projects yet.');
+        return;
+      }
+
+      items.forEach(function (plan) {
+        var current = Boolean(openProjectID && plan.id === openProjectID);
+        var link = document.createElement('a');
+        link.className = 'ws-plan' + (current ? ' is-current' : '');
+        link.href = '/p/' + encodeURIComponent(plan.id);
+        if (current) { link.setAttribute('aria-current', 'page'); }
+
+        var ext = document.createElement('span');
+        ext.className = 'ws-plan__ext';
+        ext.textContent = extOf(plan.file_name);
+
+        var name = document.createElement('span');
+        name.className = 'ws-plan__name';
+        name.textContent = plan.file_name || 'Untitled plan';
+        name.title = plan.file_name || 'Untitled plan';
+
+        var meta = document.createElement('span');
+        meta.className = 'ws-plan__meta';
+
+        if (current) {
+          var check = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          check.setAttribute('class', 'ws-plan__check');
+          check.setAttribute('viewBox', '0 0 16 16');
+          check.setAttribute('fill', 'none');
+          check.setAttribute('stroke', 'currentColor');
+          check.setAttribute('stroke-width', '2');
+          check.setAttribute('stroke-linecap', 'round');
+          check.setAttribute('stroke-linejoin', 'round');
+          check.setAttribute('aria-hidden', 'true');
+          var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', 'M3.5 8.5 6.5 11.5 12.5 5');
+          check.appendChild(path);
+          meta.appendChild(check);
+        } else {
+          meta.textContent = shortDate(plan.created_at);
+        }
+
+        link.appendChild(ext);
+        link.appendChild(name);
+        link.appendChild(meta);
+        list.appendChild(link);
+      });
+    }
+
+    function load() {
+      if (loadedPlans || loading) { return; }
+      loading = true;
+      setNote('Loading your projects…');
+
+      fetch('/api/v1/projects', { headers: { 'X-Requested-With': 'viewmpp' } })
+        .then(function (response) {
+          if (!response.ok) { return window.MppRefusal(response); }
+          return response.json();
+        })
+        .then(function (plans) {
+          loadedPlans = Array.isArray(plans) ? plans : [];
+          if (searchWrap) { searchWrap.classList.toggle('is-hidden', loadedPlans.length <= 4); }
+          render(search ? search.value : '');
+        })
+        .catch(function () {
+          setNote('Could not load your projects.');
+        })
+        .then(function () { loading = false; });
+    }
+
+    toggle.addEventListener('click', function () {
+      load();
+      if (search && searchWrap && !searchWrap.classList.contains('is-hidden')) {
+        window.setTimeout(function () {
+          if (toggle.getAttribute('aria-expanded') === 'true') { search.focus(); }
+        }, 40);
+      }
+    });
+
+    if (search) {
+      search.addEventListener('input', function () { render(search.value); });
+    }
+  }
 
   function bindReport() {
     var button = document.getElementById('export-report');
@@ -381,6 +507,13 @@
   }
 
   document.getElementById('reset').addEventListener('click', function () {
+    var wsMenu = document.getElementById('workspace-menu');
+    if (wsMenu) {
+      var panel = wsMenu.querySelector('[data-menu-panel]');
+      var btn = wsMenu.querySelector('[data-menu-toggle]');
+      if (panel) { panel.classList.add('is-hidden'); }
+      if (btn) { btn.setAttribute('aria-expanded', 'false'); }
+    }
     if (servedOpen) {
       window.location.assign('/');
       return;

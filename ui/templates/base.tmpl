@@ -1,3 +1,69 @@
+{{define "theme-toggle"}}
+<div class="theme" role="group" aria-label="Colour theme">
+  <button class="theme__btn" type="button" data-theme-set="light" aria-pressed="false" aria-label="Light" title="Light">
+    <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="3.4"/>
+      <path d="M10 2.6v1.6M10 15.8v1.6M2.6 10h1.6M15.8 10h1.6M4.8 4.8l1.1 1.1M14.1 14.1l1.1 1.1M15.2 4.8l-1.1 1.1M5.9 14.1l-1.1 1.1"/>
+    </svg>
+  </button>
+  <button class="theme__btn" type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark" title="Dark">
+    <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M16.5 11.3A6.9 6.9 0 0 1 8.7 3.5a6.9 6.9 0 1 0 7.8 7.8Z"/>
+    </svg>
+  </button>
+  <button class="theme__btn" type="button" data-theme-set="system" aria-pressed="false" aria-label="System" title="System">
+    <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="2.8" y="4" width="14.4" height="9.5" rx="1.5"/>
+      <path d="M7 16.5h6"/>
+    </svg>
+  </button>
+</div>
+{{end}}
+
+{{define "account-panel"}}
+<div class="menu__panel is-hidden" data-menu-panel>
+  <div class="menu__who">
+    <span class="menu__mail">{{.UserEmail}}</span>
+    <span class="menu__plan{{if or (not .Verified) .ProWarning}} menu__plan--warn{{end}}">
+      {{if not .Verified}}Email not confirmed
+      {{else if .Pro}}Pro{{with .ProWarning}} · {{.}}{{end}}
+      {{else}}Free plan{{end}}
+    </span>
+  </div>
+  <hr class="menu__sep">
+  {{if not .Verified}}
+    <form action="/verify/resend" method="POST" data-cooldown="{{.ResendSeconds}}">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <button class="menu__item menu__item--warn" type="submit">Confirm your email</button>
+    </form>
+    <hr class="menu__sep">
+  {{else if not .Pro}}
+    {{if .Billing}}
+      <a class="menu__item menu__item--pro" href="/pricing">Upgrade to Pro</a>
+    {{else}}
+      <form action="/subscribe" method="POST">
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+        <button class="menu__item menu__item--pro" type="submit">Upgrade to Pro</button>
+      </form>
+    {{end}}
+    <hr class="menu__sep">
+  {{end}}
+
+  <a class="menu__item" href="/account"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 16.5c0-2.5 2.7-4 6-4s6 1.5 6 4"/></svg>Account</a>
+
+  <form action="/signout" method="POST">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <button class="menu__item" type="submit"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/><path d="m12.5 13 3-3-3-3M15.5 10H8"/></svg>Sign out</button>
+  </form>
+
+  <hr class="menu__sep">
+  <div class="menu__theme">
+    <span class="menu__theme-label">Theme</span>
+    {{template "theme-toggle" .}}
+  </div>
+</div>
+{{end}}
+
 {{define "base"}}<!doctype html>
 <html lang="en">
 <head>
@@ -26,134 +92,83 @@ r.setAttribute('data-gantt-theme',m==='dark'?'dark':'terrace');
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('motion');
 setTimeout(function(){if(!window.__motion){r.classList.remove('motion');}},2500);}}catch(e){}})();
 </script>
-<link rel="icon" href="/static/icons/favicon.ico?v={{.Version}}-brand-1" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
-<link rel="icon" type="image/png" href="/static/icons/icon-192.png?v={{.Version}}-brand-1" sizes="192x192">
-<link rel="icon" type="image/svg+xml" href="/static/icons/favicon.svg?v={{.Version}}-brand-1">
-<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png?v={{.Version}}-brand-1" sizes="180x180">
+<link rel="icon" href="/static/icons/favicon.ico?v={{.Version}}-brand-inline-1" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
+<link rel="icon" type="image/png" href="/static/icons/icon-192.png?v={{.Version}}-brand-inline-1" sizes="192x192">
+<link rel="icon" type="image/svg+xml" href="/static/icons/favicon.svg?v={{.Version}}-brand-inline-1">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png?v={{.Version}}-brand-inline-1" sizes="180x180">
 <link rel="preload" href="/static/fonts/mona-sans-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/mona-sans-medium.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/app.css?v={{.Version}}-5">
-<link rel="stylesheet" href="/static/css/home.css?v={{.Version}}-13">
-<link rel="stylesheet" href="/static/css/viewer.css?v={{.Version}}-10">
+<link rel="preload" href="/static/fonts/mona-sans-semibold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/app.css?v={{.Version}}-6">
+<link rel="stylesheet" href="/static/css/home.css?v={{.Version}}-18">
+<link rel="stylesheet" href="/static/css/viewer.css?v={{.Version}}-14">
 {{block "head" .}}{{end}}
 </head>
 <body>
-<aside class="side">
-  <a class="side__brand" href="/">
-    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="17" height="5" rx="2"/><rect x="10" y="13.5" width="19" height="5" rx="2"/><rect x="6" y="22" width="15" height="5" rx="2"/></svg>
-    <span>View<span class="brand-light">MPP</span></span>
-  </a>
-  <p class="side__caption">Your schedule, in view.</p>
-
-  <nav class="side__nav">
-    <a href="/"{{if eq .Slug "/"}} class="is-current" aria-current="page"{{end}}>
-      <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M11 2.5H5.5A1.5 1.5 0 0 0 4 4v12a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 16 16V7.5L11 2.5Z"/>
-        <path d="M11 2.5V7a.5.5 0 0 0 .5.5H16"/>
-        <path d="M10 14v-4.5M8 11.5 10 9.5l2 2"/>
-      </svg>
-      Open a file
+<header class="side" data-header>
+  <div class="side__inner">
+    <a class="side__brand" href="/" aria-label="ViewMPP home">
+      <img class="brand-mark brand-mark--light" src="/static/icons/logo-light.svg?v=brand-inline-1" width="32" height="32" alt="">
+      <img class="brand-mark brand-mark--dark" src="/static/icons/logo-dark.svg?v=brand-inline-1" width="32" height="32" alt="">
+      <span class="side__wordmark"><span>View<span class="brand-light">MPP</span></span></span>
     </a>
-    <a href="/examples"{{if eq .Slug "/examples"}} class="is-current" aria-current="page"{{end}}>
-      <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M3 15.5V5a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 17 5v10.5"/>
-        <path d="M3 15.5h14"/>
-        <path d="M6.5 12.5v-3M10 12.5v-6M13.5 12.5v-4"/>
-      </svg>
-      Examples
-    </a>
-    {{if .UserEmail}}
-      <a href="/projects"{{if eq .Slug "/projects"}} class="is-current" aria-current="page"{{end}}>
-        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.2a1 1 0 0 1 .8.4l1 1.35a1 1 0 0 0 .8.4H16a1.5 1.5 0 0 1 1.5 1.5V15a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 15v-9.5Z"/>
-        </svg>
-        Projects
-      </a>
-    {{end}}
-  </nav>
 
-  <div class="side__foot">
-    {{if .UserEmail}}
-      <div class="menu menu--up" data-menu>
-        <button class="account" type="button" data-menu-toggle
-                aria-haspopup="true" aria-expanded="false" title="{{.UserEmail}}">
-          <span class="account__avatar" aria-hidden="true">
-            <svg viewBox="0 0 20 20">
-              <circle cx="10" cy="7" r="3"/>
-              <path d="M4 16.5c0-2.5 2.7-4 6-4s6 1.5 6 4"/>
-            </svg>
-          </span>
-          <span class="account__id">
-            <span class="account__mail">{{.UserEmail}}</span>
-            <span class="account__plan{{if or (not .Verified) .ProWarning}} account__plan--warn{{end}}">
-              {{if not .Verified}}Email not confirmed
-              {{else if .Pro}}Pro{{with .ProWarning}} - {{.}}{{end}}
-              {{else}}Free{{end}}
-            </span>
-          </span>
-          <svg class="ico account__chev" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M7 8.5 10 5.5l3 3"/>
-            <path d="M7 11.5 10 14.5l3-3"/>
-          </svg>
-        </button>
+    <div class="side__panel" id="site-nav" data-nav-panel>
+      <nav class="side__nav" aria-label="Primary">
+        <a href="/"{{if eq .Slug "/"}} class="is-current" aria-current="page"{{end}}>Open a file</a>
+        <a href="/examples"{{if eq .Slug "/examples"}} class="is-current" aria-current="page"{{end}}>Examples</a>
+        {{if .UserEmail}}
+          <a href="/projects"{{if eq .Slug "/projects"}} class="is-current" aria-current="page"{{end}}>Projects</a>
+        {{else if .Billing}}
+          <a href="/pricing"{{if eq .Slug "/pricing"}} class="is-current" aria-current="page"{{end}}>Pricing</a>
+        {{end}}
+      </nav>
 
-        <div class="menu__panel is-hidden" data-menu-panel>
-          {{if not .Verified}}
-            <form action="/verify/resend" method="POST" data-cooldown="{{.ResendSeconds}}">
-              <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-              <button class="menu__item menu__item--warn" type="submit">Confirm your email</button>
-            </form>
-            <hr class="menu__sep">
-          {{else if not .Pro}}
-            {{if .Billing}}
-              <a class="menu__item menu__item--pro" href="/pricing">Upgrade to Pro</a>
-            {{else}}
-              <form action="/subscribe" method="POST">
-                <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-                <button class="menu__item menu__item--pro" type="submit">Upgrade to Pro</button>
-              </form>
-            {{end}}
-            <hr class="menu__sep">
-          {{end}}
+      <div class="side__foot">
+        {{if .UserEmail}}
+          <div class="menu" data-menu>
+            <button class="account" type="button" data-menu-toggle
+                    aria-haspopup="true" aria-expanded="false" title="{{.UserEmail}}">
+              <span class="account__avatar" aria-hidden="true">
+                <svg viewBox="0 0 20 20">
+                  <circle cx="10" cy="7" r="3"/>
+                  <path d="M4 16.5c0-2.5 2.7-4 6-4s6 1.5 6 4"/>
+                </svg>
+              </span>
+              <span class="account__id">
+                <span class="account__mail">{{.UserEmail}}</span>
+                <span class="account__plan{{if or (not .Verified) .ProWarning}} account__plan--warn{{end}}">
+                  {{if not .Verified}}Email not confirmed
+                  {{else if .Pro}}Pro{{with .ProWarning}} - {{.}}{{end}}
+                  {{else}}Free{{end}}
+                </span>
+              </span>
+              <svg class="ico account__chev" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M6.5 8.2 10 11.8l3.5-3.6"/>
+              </svg>
+            </button>
 
-          <a class="menu__item" href="/account"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 16.5c0-2.5 2.7-4 6-4s6 1.5 6 4"/></svg>Account</a>
+            {{template "account-panel" .}}
+          </div>
+        {{else}}
+          {{template "theme-toggle" .}}
 
-          <form action="/signout" method="POST">
-            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-            <button class="menu__item" type="submit"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/><path d="m12.5 13 3-3-3-3M15.5 10H8"/></svg>Sign out</button>
-          </form>
-        </div>
+          <div class="side__cta">
+            <a class="side__signin" href="/signin">Sign in</a>
+            <a class="btn btn--primary side__signup" href="/signup">
+              <span>Create free account</span>
+              <svg class="side__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5"/></svg>
+            </a>
+          </div>
+        {{end}}
       </div>
-    {{else}}
-      <div class="side__cta">
-        <p class="side__save-title">Keep your plans close.</p>
-        <p class="side__save-text">Save projects and come back to them anytime.</p>
-        <a class="btn btn--primary" href="/signup">Create free account</a>
-        <a class="side__signin" href="/signin">Sign in</a>
-      </div>
-    {{end}}
-
-    <div class="theme" role="group" aria-label="Colour theme">
-      <button class="theme__btn" type="button" data-theme-set="light" aria-pressed="false" aria-label="Light" title="Light">
-        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
-          <circle cx="10" cy="10" r="3.4"/>
-          <path d="M10 2.6v1.6M10 15.8v1.6M2.6 10h1.6M15.8 10h1.6M4.8 4.8l1.1 1.1M14.1 14.1l1.1 1.1M15.2 4.8l-1.1 1.1M5.9 14.1l-1.1 1.1"/>
-        </svg>
-      </button>
-      <button class="theme__btn" type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark" title="Dark">
-        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M16.5 11.3A6.9 6.9 0 0 1 8.7 3.5a6.9 6.9 0 1 0 7.8 7.8Z"/>
-        </svg>
-      </button>
-      <button class="theme__btn" type="button" data-theme-set="system" aria-pressed="false" aria-label="System" title="System">
-        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true">
-          <rect x="2.8" y="4" width="14.4" height="9.5" rx="1.5"/>
-          <path d="M7 16.5h6"/>
-        </svg>
-      </button>
     </div>
+
+    <button class="side__burger" type="button" data-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
+      <span class="side__burger-lines" aria-hidden="true"><i></i><i></i></span>
+    </button>
   </div>
-</aside>
+</header>
 
 <div class="main">
 {{template "main" .}}
@@ -170,7 +185,7 @@ setTimeout(function(){if(!window.__motion){r.classList.remove('motion');}},2500)
   {{end}}
 </div>
 <script src="/static/js/theme.js?v={{.Version}}"></script>
-<script src="/static/js/common.js?v={{.Version}}"></script>
+<script src="/static/js/common.js?v={{.Version}}-2"></script>
 <script src="/static/js/flash.js?v={{.Version}}"></script>
 <script src="/static/js/motion.js?v={{.Version}}"></script>
 {{block "scripts" .}}{{end}}

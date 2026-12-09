@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <!-- Continuous Apple-style squircle preserving brand-icon & reference curvature -->
+    <path id="d-tile" d="M76 4H180C230 4 252 26 252 76V180C252 230 230 252 180 252H76C26 252 4 230 4 180V76C4 26 26 4 76 4Z"/>
+
+    <!-- Exact 3 staggered Gantt bars preserving brand-icon.png geometry -->
+    <rect id="d-b1" x="42" y="54.5" width="114" height="35" rx="12.5"/>
+    <rect id="d-b2" x="85" y="110.5" width="130" height="35" rx="12.5"/>
+    <rect id="d-b3" x="54" y="166.5" width="107" height="35" rx="12.5"/>
+    <g id="d-bars">
+      <use href="#d-b1"/>
+      <use href="#d-b2"/>
+      <use href="#d-b3"/>
+    </g>
+
+    <clipPath id="d-tile-clip"><use href="#d-tile"/></clipPath>
+    <clipPath id="d-bars-clip">
+      <use href="#d-b1"/>
+      <use href="#d-b2"/>
+      <use href="#d-b3"/>
+    </clipPath>
+
+    <!-- Velvety obsidian-pine tile base -->
+    <linearGradient id="d-bg" x1="20" y1="12" x2="236" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#040b07"/>
+      <stop offset="0.48" stop-color="#08180f"/>
+      <stop offset="0.80" stop-color="#112c1d"/>
+      <stop offset="1" stop-color="#1b442d"/>
+    </linearGradient>
+
+    <!-- Subtle machined sapphire-glass top-left sheen -->
+    <radialGradient id="d-glass" cx="62" cy="40" r="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b8f2d0" stop-opacity="0.065"/>
+      <stop offset="0.55" stop-color="#6cc294" stop-opacity="0.015"/>
+      <stop offset="1" stop-color="#040b07" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Soft smoked-jade frosted inner rim (reference-grade optical edge) -->
+    <linearGradient id="d-rim-broad" x1="22" y1="16" x2="234" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#76c49a" stop-opacity="0.09"/>
+      <stop offset="0.42" stop-color="#4e9e74" stop-opacity="0.16"/>
+      <stop offset="0.76" stop-color="#6fc798" stop-opacity="0.44"/>
+      <stop offset="1" stop-color="#a6e2c2" stop-opacity="0.70"/>
+    </linearGradient>
+
+    <linearGradient id="d-rim-tight" x1="16" y1="14" x2="240" y2="242" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c6f2d9" stop-opacity="0.20"/>
+      <stop offset="0.50" stop-color="#60ab82" stop-opacity="0.09"/>
+      <stop offset="0.84" stop-color="#8ed4ae" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#ccfae0" stop-opacity="0.54"/>
+    </linearGradient>
+
+    <linearGradient id="d-rim-hair" x1="12" y1="12" x2="244" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d6f9e5" stop-opacity="0.28"/>
+      <stop offset="0.52" stop-color="#64b087" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#d2fce4" stop-opacity="0.48"/>
+    </linearGradient>
+
+    <!-- Subtle emerald ambient bounce behind the 3 bars -->
+    <radialGradient id="d-ambient" cx="130" cy="130" r="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#45d187" stop-opacity="0.15"/>
+      <stop offset="0.65" stop-color="#227d4e" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#08180f" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Sculptural sunlit chartreuse-mint to deep jewel-emerald bars -->
+    <linearGradient id="d-bar-fill" x1="42" y1="54" x2="215" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c4f6be"/>
+      <stop offset="0.32" stop-color="#78d89e"/>
+      <stop offset="0.68" stop-color="#41a873"/>
+      <stop offset="1" stop-color="#206b46"/>
+    </linearGradient>
+
+    <linearGradient id="d-bar-sheen" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="0.40" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#041f11" stop-opacity="0.26"/>
+    </linearGradient>
+
+    <!-- Razor-sharp luminous specular Edge Inline -->
+    <linearGradient id="d-inline" x1="42" y1="54" x2="215" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="0.34" stop-color="#e2ffef" stop-opacity="0.86"/>
+      <stop offset="0.66" stop-color="#9cf2c2" stop-opacity="0.64"/>
+      <stop offset="1" stop-color="#f5fff9" stop-opacity="0.98"/>
+    </linearGradient>
+
+    <linearGradient id="d-inline-bloom" x1="42" y1="54" x2="215" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f5fff8" stop-opacity="0.56"/>
+      <stop offset="0.50" stop-color="#9cf2c2" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#e2ffef" stop-opacity="0.50"/>
+    </linearGradient>
+
+    <filter id="d-blur-rim" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <filter id="d-blur-edge" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.8"/>
+    </filter>
+    <filter id="d-bar-shadow" x="-20%" y="-20%" width="140%" height="160%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000000" flood-opacity="0.58"/>
+    </filter>
+    <filter id="d-blur-inline" x="-15%" y="-30%" width="130%" height="160%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.0"/>
+    </filter>
+  </defs>
+
+  <use href="#d-tile" fill="url(#d-bg)"/>
+  <g clip-path="url(#d-tile-clip)">
+    <rect x="4" y="4" width="248" height="248" fill="url(#d-glass)"/>
+    <rect x="4" y="4" width="248" height="248" fill="url(#d-ambient)"/>
+    <use href="#d-tile" stroke="url(#d-rim-broad)" stroke-width="28" filter="url(#d-blur-rim)"/>
+    <use href="#d-tile" stroke="url(#d-rim-tight)" stroke-width="7.5" filter="url(#d-blur-edge)"/>
+    <use href="#d-tile" stroke="url(#d-rim-hair)" stroke-width="2"/>
+  </g>
+
+  <g filter="url(#d-bar-shadow)">
+    <use href="#d-bars" fill="url(#d-bar-fill)"/>
+  </g>
+  <use href="#d-b1" fill="url(#d-bar-sheen)"/>
+  <use href="#d-b2" fill="url(#d-bar-sheen)"/>
+  <use href="#d-b3" fill="url(#d-bar-sheen)"/>
+
+  <g clip-path="url(#d-bars-clip)">
+    <use href="#d-bars" stroke="url(#d-inline-bloom)" stroke-width="6.4" filter="url(#d-blur-inline)"/>
+    <use href="#d-bars" stroke="url(#d-inline)" stroke-width="3.2"/>
+  </g>
+</svg>

@@ -7,7 +7,7 @@
 {{end}}
 
 {{define "head"}}
-<link rel="stylesheet" href="/static/css/index.css?v={{.Version}}-4">
+<link rel="stylesheet" href="/static/css/index.css?v={{.Version}}-32">
 {{end}}
 
 {{define "main"}}
@@ -26,7 +26,8 @@
   </p>
   </div>
 
-  <div class="drop home-drop" id="drop" data-rise="4" data-rise-visual data-max-upload="{{.MaxUpload}}" data-open-saved>
+  <div class="home-drop-wrap" data-rise="4" data-rise-visual>
+  <div class="drop home-drop" id="drop" data-max-upload="{{.MaxUpload}}" data-open-saved>
     <p class="drop__hint">Drop your project file here</p>
     <p class="home-drop__sub">Drag it here, or choose it from your computer.</p>
     <label for="file" class="home-open">
@@ -38,6 +39,7 @@
       <li>.mpp .xml .mpx .mpd .xer</li>
       <li>up to {{.MaxUploadLabel}}</li>
     </ul>
+  </div>
   </div>
 
   <p class="drop__error is-hidden" id="error" role="alert"></p>
@@ -293,12 +295,12 @@
 
 {{define "scripts"}}
 <script src="/static/js/mapper.js?v={{.Version}}"></script>
-<script src="/static/js/app.js?v={{.Version}}"></script>
+<script src="/static/js/app.js?v={{.Version}}-1"></script>
 <script src="/static/js/wish.js?v={{.Version}}"></script>
 <script src="/static/js/compare.js?v={{.Version}}"></script>
-<script src="/static/js/version.js?v={{.Version}}"></script>
+<script src="/static/js/version.js?v={{.Version}}-1"></script>
 <script src="/static/js/save.js?v={{.Version}}"></script>
 <script src="/static/js/send.js?v={{.Version}}"></script>
-<script src="/static/js/index.js?v={{.Version}}-9"></script>
+<script src="/static/js/index.js?v={{.Version}}-62"></script>
 {{end}}
 

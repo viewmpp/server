@@ -49,10 +49,20 @@
     }
   }
 
-  if (banner && changes) {
-    changes.addEventListener('click', function () {
+  var triggers = Array.prototype.slice.call(document.querySelectorAll('#version-changes, [data-version-changes]'));
+
+  if (banner && triggers.length) {
+    var openChanges = function (btn) {
+      var menu = btn.closest && btn.closest('[data-menu]');
+      if (menu) {
+        var panel = menu.querySelector('[data-menu-panel]');
+        var toggle = menu.querySelector('[data-menu-toggle]');
+        if (panel) { panel.classList.add('is-hidden'); }
+        if (toggle) { toggle.setAttribute('aria-expanded', 'false'); }
+      }
+
       window.MppSignal('version_changes_open:' + viewer);
-      changes.disabled = true;
+      triggers.forEach(function (el) { el.disabled = true; });
 
       fetch('/api/v1/projects/' + encodeURIComponent(project) + '/previous')
         .then(function (response) {
@@ -63,7 +73,11 @@
           return window.MppCompare.show(previous, banner.dataset.previousName);
         })
         .catch(function (err) { window.alert(err.message); })
-        .then(function () { changes.disabled = false; });
+        .then(function () { triggers.forEach(function (el) { el.disabled = false; }); });
+    };
+
+    triggers.forEach(function (btn) {
+      btn.addEventListener('click', function () { openChanges(btn); });
     });
   }
 
