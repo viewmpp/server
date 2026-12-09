@@ -380,6 +380,7 @@ body {
   right: 0;
   left: auto;
   min-width: 236px;
+  max-width: min(296px, calc(100vw - 24px));
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--home-surface);
@@ -389,6 +390,7 @@ body {
 :is(.side, .app) .menu__who {
   display: grid;
   gap: 2px;
+  min-width: 0;
   padding: 8px 10px 6px;
 }
 :is(.side, .app) .menu__mail {
