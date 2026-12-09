@@ -51,6 +51,10 @@ const (
 	WishXLSXReport Name = "wish_xlsx_report"
 	ExportAsked    Name = "export_asked"
 	ExportPurpose  Name = "export_purpose"
+
+	Visitors       Name = "visitors"
+	VisitorsUpload Name = "visitors_upload"
+	VisitorsExport Name = "visitors_export"
 )
 
 const OtherPage = "other"
@@ -61,6 +65,10 @@ func UploadFrom(page string) Name {
 
 func CheckoutStart(plan string) Name {
 	return Name("checkout_start:" + plan)
+}
+
+func Ref(source string) Name {
+	return Name("ref:" + source)
 }
 
 func ExportPDF(paper string) Name {

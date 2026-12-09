@@ -44,6 +44,7 @@ func Load() Config {
 
 	cfg.fillSecretKey()
 	cfg.fillBilling()
+	cfg.fillInternalUsers()
 
 	return cfg
 }
@@ -51,6 +52,9 @@ func Load() Config {
 func (cfg *Config) Validate() error {
 	if err := cfg.Billing.validate(); err != nil {
 		return err
+	}
+	if cfg.internalProblem != nil {
+		return cfg.internalProblem
 	}
 
 	switch {

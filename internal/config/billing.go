@@ -49,10 +49,10 @@ func (cfg *Config) loadBilling() {
 
 func (b *Billing) fillBilling() {
 	b.BillingSandbox = b.BillingEnvRaw == PaddleSandbox
-	b.BillingTestUsers, b.billingProblem = parseIDs(b.BillingTestUsersRaw)
+	b.BillingTestUsers, b.billingProblem = parseIDs("PADDLE_TEST_USERS", b.BillingTestUsersRaw)
 }
 
-func parseIDs(raw string) ([]int64, error) {
+func parseIDs(name, raw string) ([]int64, error) {
 	var ids []int64
 	for _, part := range strings.Split(raw, ",") {
 		part = strings.TrimSpace(part)
@@ -61,7 +61,7 @@ func parseIDs(raw string) ([]int64, error) {
 		}
 		id, err := strconv.ParseInt(part, 10, 64)
 		if err != nil || id <= 0 {
-			return nil, fmt.Errorf("PADDLE_TEST_USERS holds %q, which is not an account id", part)
+			return nil, fmt.Errorf("%s holds %q, which is not an account id", name, part)
 		}
 		ids = append(ids, id)
 	}

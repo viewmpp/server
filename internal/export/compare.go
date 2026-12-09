@@ -14,6 +14,7 @@ import (
 	"server/internal/jsonutil"
 	"server/internal/safelog"
 	"server/internal/user"
+	"server/internal/visit"
 	"server/internal/xlsx"
 	"strconv"
 	"strings"
@@ -95,6 +96,7 @@ func (h *Handler) CompareXLSX(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Length", strconv.Itoa(buf.Len()))
 
 	h.counts.Count(events.CompareExport)
+	visit.Mark(r, visit.Export)
 
 	_, _ = buf.WriteTo(w)
 }

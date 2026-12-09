@@ -22,6 +22,7 @@ import (
 	"server/internal/upload"
 	"server/internal/user"
 	"server/internal/viewer"
+	"server/internal/visit"
 	"sync"
 	"syscall"
 	"time"
@@ -33,6 +34,7 @@ type Services struct {
 	pg     *postgres.Postgres
 	str    *store.Store
 	diag   *diagnostics.Server
+	visits *visit.Tracker
 	logger *slog.Logger
 }
 
@@ -42,6 +44,7 @@ func NewServices(
 	pg *postgres.Postgres,
 	str *store.Store,
 	diag *diagnostics.Server,
+	visits *visit.Tracker,
 	logger *slog.Logger,
 ) Services {
 	return Services{
@@ -50,6 +53,7 @@ func NewServices(
 		pg:     pg,
 		str:    str,
 		diag:   diag,
+		visits: visits,
 		logger: logger,
 	}
 }

@@ -25,6 +25,7 @@ import (
 	"server/internal/user"
 	"server/internal/vcs"
 	"server/internal/viewer"
+	"server/internal/visit"
 	"sync"
 	"time"
 )
@@ -156,7 +157,9 @@ func run() error {
 	noticeLimiter := ratelimit.New(1, server.ThrottleNoticeWindow)
 	defer noticeLimiter.Close()
 
-	services := server.NewServices(cfg, client, pg, str, diag, logger)
+	visits := visit.New(counts, cfg.AppInternalUsers, cfg.AppBaseURL, cfg.AppEnv == "prod")
+
+	services := server.NewServices(cfg, client, pg, str, diag, visits, logger)
 
 	limits := server.NewLimits(resolver, readLimiter, exportLimiter, addressLimiter, noticeLimiter)
 

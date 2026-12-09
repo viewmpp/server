@@ -15,6 +15,7 @@ import (
 	"server/internal/pdf"
 	"server/internal/ratelimit"
 	"server/internal/safelog"
+	"server/internal/visit"
 	"server/internal/xlsx"
 	"strconv"
 	"time"
@@ -107,6 +108,7 @@ func (h *Handler) PDF(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Length", strconv.Itoa(buf.Len()))
 
 	h.counts.Count(events.ExportPDF(paper.Key))
+	visit.Mark(r, visit.Export)
 
 	_, _ = buf.WriteTo(w)
 }
@@ -147,6 +149,7 @@ func (h *Handler) XLSX(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Length", strconv.Itoa(buf.Len()))
 
 	h.counts.Count(view)
+	visit.Mark(r, visit.Export)
 
 	_, _ = buf.WriteTo(w)
 }

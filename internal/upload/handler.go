@@ -17,6 +17,7 @@ import (
 	"server/internal/ratelimit"
 	"server/internal/safelog"
 	"server/internal/user"
+	"server/internal/visit"
 	"strconv"
 )
 
@@ -119,6 +120,8 @@ func (h *Handler) Upload(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+
+	visit.Mark(r, visit.Upload)
 
 	switch {
 	case !forCompare:

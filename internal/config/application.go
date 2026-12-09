@@ -16,6 +16,9 @@ type Application struct {
 	AppProxies           int
 	AppEarlyAccessSeats  int
 	AppEarlyAccessPeriod time.Duration
+	AppInternalUsersRaw  string
+	AppInternalUsers     []int64
+	internalProblem      error
 }
 
 func (cfg *Config) loadApplication() {
@@ -31,6 +34,12 @@ func (cfg *Config) loadApplication() {
 		"how long an early access grant lasts before it has to be renewed")
 	flag.IntVar(&cfg.AppProxies, "proxies", env.GetInt("PROXIES", 0),
 		"number of trusted reverse proxies in front of the server; 0 means none")
+	flag.StringVar(&cfg.AppInternalUsersRaw, "internal-users", env.GetString("INTERNAL_USER_IDS", ""),
+		"comma separated account ids of the site's own team, left out of the visitor counts")
+}
+
+func (cfg *Config) fillInternalUsers() {
+	cfg.AppInternalUsers, cfg.internalProblem = parseIDs("INTERNAL_USER_IDS", cfg.AppInternalUsersRaw)
 }
 
 func (cfg *Config) Level() slog.Level {

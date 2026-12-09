@@ -130,6 +130,7 @@ func (b *book) summary(r diff.Report, previous, current string) error {
 		[]any{"Tasks added", len(r.Added)},
 		[]any{"Tasks removed", len(r.Removed)},
 		[]any{"Tasks edited", len(r.Edited)},
+		[]any{"Matches to check", len(r.Uncertain)},
 		[]any{"Links changed", len(r.Links)},
 		[]any{"Tasks moved", len(r.Moved)},
 		[]any{"Tasks finishing later", slipped},
@@ -165,21 +166,27 @@ func (b *book) summary(r diff.Report, previous, current string) error {
 }
 
 func (b *book) changed(r diff.Report) error {
-	headers := []string{"Row", "Outline", "Task", "Change", "Before", "Now"}
-	if err := b.sheet(changedSheet, headers, []float64{7, 10, 46, 18, 28, 28}); err != nil {
+	headers := []string{"Row", "ID / outline", "Task", "Change", "Before", "Now"}
+	if err := b.sheet(changedSheet, headers, []float64{7, 12, 46, 18, 28, 28}); err != nil {
 		return err
 	}
 
 	var rows [][]any
+	for _, m := range r.Uncertain {
+		rows = append(rows, []any{m.Current.Row, key(m.Current), m.Current.Name, "Check this match", key(m.Previous) + "  " + m.Previous.Name, key(m.Current) + "  " + m.Current.Name})
+	}
 	for _, ref := range r.Added {
-		rows = append(rows, []any{ref.Row, ref.Outline, ref.Name, "Added", "", ""})
+		rows = append(rows, []any{ref.Row, key(ref), ref.Name, "Added", "", ""})
 	}
 	for _, ref := range r.Removed {
-		rows = append(rows, []any{ref.Row, ref.Outline, ref.Name, "Removed", "", ""})
+		rows = append(rows, []any{ref.Row, key(ref), ref.Name, "Removed", "", ""})
 	}
 	for _, e := range r.Edited {
 		line := func(change string, before, now any) []any {
-			return []any{e.Task.Row, e.Task.Outline, e.Task.Name, change, before, now}
+			return []any{e.Task.Row, key(e.Task), e.Task.Name, change, before, now}
+		}
+		if e.Code != nil {
+			rows = append(rows, line("Activity ID", e.Code.Old, e.Code.New))
 		}
 		if e.Name != nil {
 			rows = append(rows, line("Renamed", e.Name.Old, e.Name.New))
@@ -218,8 +225,8 @@ func (b *book) changed(r diff.Report) error {
 }
 
 func (b *book) moved(r diff.Report) error {
-	headers := []string{"Row", "Outline", "Task", "Kind", "Start before", "Start now", "Start shift, days", "Finish before", "Finish now", "Finish shift, days"}
-	if err := b.sheet(movedSheet, headers, []float64{7, 10, 46, 10, 18, 18, 14, 18, 18, 14}); err != nil {
+	headers := []string{"Row", "ID / outline", "Task", "Kind", "Start before", "Start now", "Start shift, days", "Finish before", "Finish now", "Finish shift, days"}
+	if err := b.sheet(movedSheet, headers, []float64{7, 12, 46, 10, 18, 18, 14, 18, 18, 14}); err != nil {
 		return err
 	}
 
@@ -229,7 +236,7 @@ func (b *book) moved(r diff.Report) error {
 		moves []diff.Move
 	}{{"Task", r.Moved}, {"Summary", r.Rollups}} {
 		for _, m := range group.moves {
-			if err := b.row(movedSheet, row, []any{m.Task.Row, m.Task.Outline, m.Task.Name, group.kind}); err != nil {
+			if err := b.row(movedSheet, row, []any{m.Task.Row, key(m.Task), m.Task.Name, group.kind}); err != nil {
 				return err
 			}
 			if err := b.shift(movedSheet, row, 5, m.Start); err != nil {
@@ -292,8 +299,8 @@ func (b *book) links(r diff.Report) error {
 }
 
 func (b *book) critical(r diff.Report) error {
-	headers := []string{"Row", "Outline", "Task", "Change"}
-	if err := b.sheet(criticalSheet, headers, []float64{7, 10, 46, 20}); err != nil {
+	headers := []string{"Row", "ID / outline", "Task", "Change"}
+	if err := b.sheet(criticalSheet, headers, []float64{7, 12, 46, 20}); err != nil {
 		return err
 	}
 
@@ -303,7 +310,7 @@ func (b *book) critical(r diff.Report) error {
 		refs   []diff.Ref
 	}{{"Became critical", r.Entered}, {"No longer critical", r.Left}} {
 		for _, ref := range group.refs {
-			if err := b.row(criticalSheet, row, []any{ref.Row, ref.Outline, ref.Name, group.change}); err != nil {
+			if err := b.row(criticalSheet, row, []any{ref.Row, key(ref), ref.Name, group.change}); err != nil {
 				return err
 			}
 			row++
@@ -311,6 +318,13 @@ func (b *book) critical(r diff.Report) error {
 	}
 
 	return b.filter(criticalSheet, len(headers), row-2)
+}
+
+func key(r diff.Ref) string {
+	if r.Code != "" {
+		return r.Code
+	}
+	return r.Outline
 }
 
 func days(s *diff.Shift) float64 {

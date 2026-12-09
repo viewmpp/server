@@ -106,6 +106,33 @@ func TestTheChangedSheetListsWhatThePlannerDid(t *testing.T) {
 	}
 }
 
+func TestARenamedActivityIDIsListedAsAMatchToCheck(t *testing.T) {
+	load := func(name string) *contract.Contract {
+		raw, err := os.ReadFile(filepath.Join("..", "diff", "testdata", name))
+		assert.NilError(t, err)
+		c, err := contract.Decode(raw)
+		assert.NilError(t, err)
+		return c
+	}
+
+	var buf bytes.Buffer
+	report := diff.Compare(load("links-before.json"), load("links-renamed.json"))
+	assert.NilError(t, WriteChanges(&buf, report, "links-before.xer", "links-renamed.xer"))
+
+	f, err := excelize.OpenReader(&buf)
+	assert.NilError(t, err)
+	t.Cleanup(func() { _ = f.Close() })
+
+	changed, err := f.GetRows(changedSheet)
+	assert.NilError(t, err)
+	findRow(t, changed, "A1015", "Check this match", "A1010  Pile foundations", "A1015  Pile foundations")
+	findRow(t, changed, "A1015", "Activity ID", "A1010")
+
+	summary, err := f.GetRows(summarySheet)
+	assert.NilError(t, err)
+	findRow(t, summary, "Matches to check", "1")
+}
+
 func TestTheMovedSheetGivesShiftsAsNumbers(t *testing.T) {
 	f := changesBook(t)
 

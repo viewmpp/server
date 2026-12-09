@@ -15,6 +15,7 @@ import (
 	"server/internal/lookahead"
 	"server/internal/ratelimit"
 	"server/internal/user"
+	"server/internal/visit"
 	"server/internal/xlsx"
 	"strconv"
 	"strings"
@@ -136,6 +137,7 @@ func (h *Handler) Export(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Length", strconv.Itoa(buf.Len()))
 
 	h.counts.Count(view)
+	visit.Mark(r, visit.Export)
 
 	_, _ = buf.WriteTo(w)
 }

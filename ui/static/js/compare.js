@@ -35,7 +35,7 @@
   };
 
   var NOTE = ui.note.textContent;
-  var XER_NOTE = ' Comparing Primavera .xer versions has not been checked against real updates yet - verify anything surprising in P6.';
+  var XER_NOTE = ' In Primavera .xer files activities are matched by Activity ID, so a new task_id from another database does not count as a change. A pair matched by name alone is listed under "Check these matches". Verify anything surprising in P6.';
 
   var UNITS = {
     MINUTES: 'm', HOURS: 'h', DAYS: 'd', WEEKS: 'w', MONTHS: 'mo', YEARS: 'y',
@@ -198,12 +198,23 @@
   function compareWith(contract) {
     other = contract;
 
-    if (progress(other) > progress(current) + 0.01) {
+    var ahead = progress(other) - progress(current);
+    var otherDate = dataDate(other);
+    var currentDate = dataDate(current);
+
+    if (ahead > 0.01) {
       swapped = true;
-      guessed = true;
+      guessed = 'progress';
+    } else if (Math.abs(ahead) <= 0.01 && otherDate && currentDate && otherDate > currentDate) {
+      swapped = true;
+      guessed = 'the data date';
     }
 
     return run();
+  }
+
+  function dataDate(contract) {
+    return (contract && contract.project && contract.project.status_date) || '';
   }
 
   function loadSaved() {
@@ -303,7 +314,7 @@
     var pair = versions();
 
     ui.files.textContent = 'Older: ' + pair.previousName + '  →  Newer: ' + pair.currentName +
-      (guessed ? '  ·  order guessed from progress, swap if wrong' : '');
+      (guessed ? '  ·  order guessed from ' + guessed + ', swap if wrong' : '');
     ui.swap.disabled = true;
     exportButton.disabled = true;
     status('Comparing...');
@@ -349,6 +360,8 @@
   }
 
   function render() {
+    report.uncertain = report.uncertain || [];
+
     var counts = {
       edited: report.added.length + report.removed.length + report.edited.length,
       moved: report.moved.length + report.rollups.length,
@@ -379,6 +392,7 @@
     ui.summary.appendChild(fact('Removed', String(report.removed.length)));
     ui.summary.appendChild(fact('Edited', String(report.edited.length)));
     ui.summary.appendChild(fact('Finishing later', String(slipped)));
+    if (report.uncertain.length) { ui.summary.appendChild(fact('To check', String(report.uncertain.length))); }
   }
 
   function fact(label, value, shift) {
@@ -427,6 +441,9 @@
     ui.body.scrollTop = 0;
 
     if (tab === 'edited') {
+      section('Check these matches - paired by name because the Activity ID changed', report.uncertain, function (match) {
+        return [match.current.row, label(match.previous) + ' → ' + label(match.current), 'Confirm it is the same activity'];
+      });
       section('Added', report.added, function (ref) { return [ref.row, label(ref), '']; });
       section('Removed - rows as they were in the previous version', report.removed, function (ref) { return [ref.row, label(ref), '']; });
       section('Edited', report.edited, function (edit) { return [edit.task.row, label(edit.task), editText(edit)]; });
@@ -528,11 +545,13 @@
   }
 
   function label(ref) {
-    return (ref.outline ? ref.outline + '  ' : '') + (ref.name || 'Untitled task');
+    var key = ref.code || ref.outline;
+    return (key ? key + '  ' : '') + (ref.name || 'Untitled task');
   }
 
   function editText(edit) {
     var parts = [];
+    if (edit.code) { parts.push('Activity ID ' + edit.code.old + ' → ' + edit.code.new); }
     if (edit.name) { parts.push('Renamed from “' + edit.name.old + '”'); }
     if (edit.parent) { parts.push('Moved from ' + phase(edit.parent.old) + ' to ' + phase(edit.parent.new)); }
     if (edit.duration) { parts.push('Duration ' + amount(edit.duration.old) + ' → ' + amount(edit.duration.new)); }

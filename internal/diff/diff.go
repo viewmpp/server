@@ -5,14 +5,21 @@ import (
 	"math"
 	"server/internal/contract"
 	"slices"
+	"strings"
 	"time"
 )
 
 type Ref struct {
 	ID      int64  `json:"id"`
+	Code    string `json:"code,omitempty"`
 	Row     int    `json:"row"`
 	Name    string `json:"name"`
 	Outline string `json:"outline,omitempty"`
+}
+
+type Match struct {
+	Previous Ref `json:"previous"`
+	Current  Ref `json:"current"`
 }
 
 type Change[T any] struct {
@@ -28,6 +35,7 @@ type Shift struct {
 
 type Edit struct {
 	Task      Ref                       `json:"task"`
+	Code      *Change[string]           `json:"code,omitempty"`
 	Name      *Change[string]           `json:"name,omitempty"`
 	Parent    *Change[*Ref]             `json:"parent,omitempty"`
 	Duration  *Change[*contract.Amount] `json:"duration,omitempty"`
@@ -54,21 +62,23 @@ type LinkChange struct {
 }
 
 type Report struct {
-	Start   *Shift       `json:"start"`
-	Finish  *Shift       `json:"finish"`
-	Added   []Ref        `json:"added"`
-	Removed []Ref        `json:"removed"`
-	Edited  []Edit       `json:"edited"`
-	Links   []LinkChange `json:"links"`
-	Moved   []Move       `json:"moved"`
-	Entered []Ref        `json:"entered_critical"`
-	Left    []Ref        `json:"left_critical"`
-	Rollups []Move       `json:"rollups"`
+	Start     *Shift       `json:"start"`
+	Finish    *Shift       `json:"finish"`
+	Added     []Ref        `json:"added"`
+	Removed   []Ref        `json:"removed"`
+	Edited    []Edit       `json:"edited"`
+	Links     []LinkChange `json:"links"`
+	Moved     []Move       `json:"moved"`
+	Entered   []Ref        `json:"entered_critical"`
+	Left      []Ref        `json:"left_critical"`
+	Rollups   []Move       `json:"rollups"`
+	Uncertain []Match      `json:"uncertain"`
 }
 
 type version struct {
 	contract *contract.Contract
 	tasks    map[int64]*contract.Task
+	order    []*contract.Task
 	rows     map[int64]int
 	project  *int64
 }
@@ -77,6 +87,7 @@ func newVersion(c *contract.Contract) *version {
 	v := &version{
 		contract: c,
 		tasks:    make(map[int64]*contract.Task, len(c.Tasks)),
+		order:    make([]*contract.Task, 0, len(c.Tasks)),
 		rows:     c.RowIDs(),
 	}
 
@@ -85,6 +96,7 @@ func newVersion(c *contract.Contract) *version {
 		t := &c.Tasks[i]
 		if _, seen := v.tasks[t.ID]; !seen {
 			v.tasks[t.ID] = t
+			v.order = append(v.order, t)
 		}
 		if t.ParentID == nil {
 			roots = append(roots, t)
@@ -102,7 +114,153 @@ func (v *version) isProject(id int64) bool {
 }
 
 func (v *version) ref(t *contract.Task) Ref {
-	return Ref{ID: t.ID, Row: v.rows[t.ID], Name: deref(t.Name), Outline: deref(t.OutlineNumber)}
+	return Ref{ID: t.ID, Code: deref(t.Code), Row: v.rows[t.ID], Name: deref(t.Name), Outline: deref(t.OutlineNumber)}
+}
+
+func (v *version) codes() map[string]int64 {
+	out := make(map[string]int64)
+	repeated := make(map[string]bool)
+
+	for _, t := range v.order {
+		code := deref(t.Code)
+		if code == "" || v.isProject(t.ID) {
+			continue
+		}
+		if _, seen := out[code]; seen {
+			repeated[code] = true
+			continue
+		}
+		out[code] = t.ID
+	}
+
+	for code := range repeated {
+		delete(out, code)
+	}
+	return out
+}
+
+type match struct {
+	toCur map[int64]int64
+	toOld map[int64]int64
+	guess map[int64]bool
+}
+
+func (m match) link(old, cur int64, guessed bool) {
+	m.toCur[old] = cur
+	m.toOld[cur] = old
+	if guessed {
+		m.guess[cur] = true
+	}
+}
+
+func (m match) curParent(oldParent *Ref) int64 {
+	id := parentID(oldParent)
+	if id < 0 {
+		return id
+	}
+	if cur, ok := m.toCur[id]; ok {
+		return cur
+	}
+	return -2
+}
+
+func pairTasks(old, cur *version) match {
+	m := match{toCur: map[int64]int64{}, toOld: map[int64]int64{}, guess: map[int64]bool{}}
+
+	if old.project != nil && cur.project != nil {
+		m.link(*old.project, *cur.project, false)
+	}
+
+	oldCodes, curCodes := old.codes(), cur.codes()
+	for _, t := range cur.order {
+		code := deref(t.Code)
+		before, inOld := oldCodes[code]
+		if code == "" || !inOld || curCodes[code] != t.ID {
+			continue
+		}
+		if _, taken := m.toCur[before]; taken {
+			continue
+		}
+		m.link(before, t.ID, false)
+	}
+
+	for _, t := range cur.order {
+		if _, done := m.toOld[t.ID]; done || cur.isProject(t.ID) {
+			continue
+		}
+		before, exists := old.tasks[t.ID]
+		if !exists || old.isProject(t.ID) {
+			continue
+		}
+		if _, taken := m.toCur[t.ID]; taken {
+			continue
+		}
+		if codesDiffer(before, t) && deref(before.Name) != deref(t.Name) {
+			continue
+		}
+		m.link(t.ID, t.ID, false)
+	}
+
+	if len(oldCodes) == 0 || len(curCodes) == 0 {
+		return m
+	}
+
+	pool := make(map[string][]*contract.Task)
+	for _, t := range old.order {
+		if _, done := m.toCur[t.ID]; done || old.isProject(t.ID) {
+			continue
+		}
+		if key := nameKey(t.Name); key != "" {
+			pool[key] = append(pool[key], t)
+		}
+	}
+
+	for _, t := range cur.order {
+		if _, done := m.toOld[t.ID]; done || cur.isProject(t.ID) {
+			continue
+		}
+		key := nameKey(t.Name)
+		candidates := pool[key]
+		if key == "" || len(candidates) == 0 {
+			continue
+		}
+
+		best := 0
+		for i := range candidates {
+			if distance(candidates[i].Start, t.Start) < distance(candidates[best].Start, t.Start) {
+				best = i
+			}
+		}
+
+		m.link(candidates[best].ID, t.ID, true)
+		pool[key] = slices.Delete(candidates, best, best+1)
+	}
+
+	return m
+}
+
+func codesDiffer(a, b *contract.Task) bool {
+	x, y := deref(a.Code), deref(b.Code)
+	return x != "" && y != "" && x != y
+}
+
+func nameKey(name *string) string {
+	return strings.ToLower(strings.Join(strings.Fields(deref(name)), " "))
+}
+
+func distance(a, b *string) time.Duration {
+	if a == nil || b == nil {
+		return math.MaxInt64
+	}
+	x, errA := time.Parse(contract.DateLayout, *a)
+	y, errB := time.Parse(contract.DateLayout, *b)
+	if errA != nil || errB != nil {
+		return math.MaxInt64
+	}
+	if d := x.Sub(y); d >= 0 {
+		return d
+	}
+	return y.Sub(x)
 }
 
 func (v *version) parentRef(t *contract.Task) *Ref {
@@ -135,14 +293,15 @@ func Compare(previous, current *contract.Contract) Report {
 	old, cur := newVersion(previous), newVersion(current)
 
 	r := Report{
-		Added:   []Ref{},
-		Removed: []Ref{},
-		Edited:  []Edit{},
-		Links:   []LinkChange{},
-		Moved:   []Move{},
-		Entered: []Ref{},
-		Left:    []Ref{},
-		Rollups: []Move{},
+		Added:     []Ref{},
+		Removed:   []Ref{},
+		Edited:    []Edit{},
+		Links:     []LinkChange{},
+		Moved:     []Move{},
+		Entered:   []Ref{},
+		Left:      []Ref{},
+		Rollups:   []Move{},
+		Uncertain: []Match{},
 	}
 
 	oldStart, oldFinish := old.projectDates()
@@ -150,35 +309,40 @@ func Compare(previous, current *contract.Contract) Report {
 	r.Start = shift(oldStart, curStart)
 	r.Finish = shift(oldFinish, curFinish)
 
-	for i := range current.Tasks {
-		t := &current.Tasks[i]
-		if cur.tasks[t.ID] != t || cur.isProject(t.ID) {
+	m := pairTasks(old, cur)
+
+	for _, t := range cur.order {
+		if cur.isProject(t.ID) {
 			continue
 		}
 
-		before, existed := old.tasks[t.ID]
+		was, existed := m.toOld[t.ID]
 		if !existed {
 			r.Added = append(r.Added, cur.ref(t))
 			continue
 		}
+		if old.isProject(was) {
+			continue
+		}
+
+		before := old.tasks[was]
+		compareTask(&r, old, cur, m, before, t)
+
+		if m.guess[t.ID] {
+			r.Uncertain = append(r.Uncertain, Match{Previous: old.ref(before), Current: cur.ref(t)})
+		}
+	}
+
+	for _, t := range old.order {
 		if old.isProject(t.ID) {
 			continue
 		}
-
-		compareTask(&r, old, cur, before, t)
-	}
-
-	for i := range previous.Tasks {
-		t := &previous.Tasks[i]
-		if old.tasks[t.ID] != t || old.isProject(t.ID) {
-			continue
-		}
-		if _, kept := cur.tasks[t.ID]; !kept {
+		if _, kept := m.toCur[t.ID]; !kept {
 			r.Removed = append(r.Removed, old.ref(t))
 		}
 	}
 
-	r.Links = compareLinks(old, cur)
+	r.Links = compareLinks(old, cur, m)
 
 	byMagnitude := func(a, b Move) int {
 		return cmp.Or(
@@ -193,30 +357,32 @@ func Compare(previous, current *contract.Contract) Report {
 }
 
 func Overlap(previous, current *contract.Contract) float64 {
-	names := make(map[int64]string, len(previous.Tasks))
-	for _, t := range previous.Tasks {
-		if _, seen := names[t.ID]; !seen {
-			names[t.ID] = deref(t.Name)
+	old, cur := newVersion(previous), newVersion(current)
+	m := pairTasks(old, cur)
+
+	shared := 0
+	for _, t := range cur.order {
+		was, ok := m.toOld[t.ID]
+		if ok && !m.guess[t.ID] && deref(old.tasks[was].Name) == deref(t.Name) {
+			shared++
 		}
 	}
 
-	shared := make(map[int64]bool, len(current.Tasks))
-	for _, t := range current.Tasks {
-		if name, ok := names[t.ID]; ok && name == deref(t.Name) {
-			shared[t.ID] = true
-		}
-	}
-
-	larger := max(len(names), len(current.Tasks))
+	larger := max(len(old.order), len(current.Tasks))
 	if larger == 0 {
 		return 1
 	}
-	return float64(len(shared)) / float64(larger)
+	return float64(shared) / float64(larger)
 }
 
-func compareTask(r *Report, old, cur *version, before, after *contract.Task) {
+func compareTask(r *Report, old, cur *version, m match, before, after *contract.Task) {
 	edit := Edit{Task: cur.ref(after)}
 	edited := false
+
+	if codesDiffer(before, after) {
+		edit.Code = &Change[string]{Old: deref(before.Code), New: deref(after.Code)}
+		edited = true
+	}
 
 	if deref(before.Name) != deref(after.Name) {
 		edit.Name = &Change[string]{Old: deref(before.Name), New: deref(after.Name)}
@@ -224,7 +390,7 @@ func compareTask(r *Report, old, cur *version, before, after *contract.Task) {
 	}
 
 	oldParent, newParent := old.parentRef(before), cur.parentRef(after)
-	if parentID(oldParent) != parentID(newParent) {
+	if m.curParent(oldParent) != parentID(newParent) {
 		edit.Parent = &Change[*Ref]{Old: oldParent, New: newParent}
 		edited = true
 	}
@@ -288,19 +454,34 @@ func links(c *contract.Contract) (map[pair]*contract.Relation, []pair) {
 	return byPair, order
 }
 
-func compareLinks(old, cur *version) []LinkChange {
-	before, beforeOrder := links(old.contract)
+func compareLinks(old, cur *version, m match) []LinkChange {
+	oldLinks, oldOrder := links(old.contract)
 	after, afterOrder := links(cur.contract)
 
-	inBoth := func(id int64) bool {
-		_, a := old.tasks[id]
-		_, b := cur.tasks[id]
-		return a && b
+	before := make(map[pair]*contract.Relation, len(oldLinks))
+	beforeOrder := make([]pair, 0, len(oldOrder))
+	for _, key := range oldOrder {
+		p, okP := m.toCur[key.predecessor]
+		s, okS := m.toCur[key.successor]
+		if !okP || !okS {
+			continue
+		}
+		translated := pair{p, s}
+		if _, seen := before[translated]; seen {
+			continue
+		}
+		before[translated] = oldLinks[key]
+		beforeOrder = append(beforeOrder, translated)
+	}
+
+	matched := func(id int64) bool {
+		_, ok := m.toOld[id]
+		return ok
 	}
 
 	var out []LinkChange
 	add := func(key pair, was, is *contract.Relation) {
-		if !inBoth(key.predecessor) || !inBoth(key.successor) {
+		if !matched(key.predecessor) || !matched(key.successor) {
 			return
 		}
 		out = append(out, LinkChange{

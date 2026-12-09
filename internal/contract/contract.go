@@ -50,6 +50,7 @@ type Resource struct {
 
 type Task struct {
 	ID              int64        `json:"id"`
+	Code            *string      `json:"code,omitempty"`
 	ParentID        *int64       `json:"parent_id"`
 	Name            *string      `json:"name"`
 	WBS             *string      `json:"wbs"`
@@ -195,6 +196,9 @@ func (c *Contract) validate() error {
 			}
 		}
 		if err := checkString(where+".name", task.Name, MaxTextRunes); err != nil {
+			return err
+		}
+		if err := checkString(where+".code", task.Code, MaxTextRunes); err != nil {
 			return err
 		}
 		if err := checkString(where+".wbs", task.WBS, MaxTextRunes); err != nil {

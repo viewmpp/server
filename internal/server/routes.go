@@ -22,7 +22,7 @@ func (s *Server) top() *http.ServeMux {
 		top.HandleFunc("POST /webhooks/paddle", s.billingHandler.Webhook)
 	}
 
-	top.Handle("/", s.noStore(s.sameOrigin(s.clientIP(s.withSession(s.authenticate(s.mux()))))))
+	top.Handle("/", s.noStore(s.sameOrigin(s.clientIP(s.withSession(s.authenticate(s.visits.Middleware(s.mux())))))))
 
 	return top
 }

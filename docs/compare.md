@@ -9,8 +9,35 @@ measured on, and what it does not claim.
 How tasks are matched
 ---------------------
 
-Tasks are matched by `id`, the unique ID. Microsoft Project's own Compare
-Projects uses the same key.
+Tasks are matched in three steps, and each task is matched at most once.
+
+1. **By Activity ID**, the contract's `code`. The parser fills it from P6's
+   `task_code` for `.xer` (and other Primavera formats); Microsoft Project files
+   have none. A code that repeats inside one version is not used as a key.
+2. **By `id`**, the unique ID. This is the only step for Microsoft Project files,
+   and Project's own Compare Projects uses the same key. When both tasks carry
+   Activity IDs that differ and their names differ too, the shared `id` is taken
+   as a number P6 reused for another activity and the pair is not made.
+3. **By name, only when both versions carry Activity IDs.** What is left on both
+   sides is paired by the same name (case and spacing ignored), the nearest start
+   winning among several. These pairs are reported under `uncertain` and the
+   viewer lists them as matches to check. In Microsoft Project a new unique ID is
+   a new task, so step 3 never runs there.
+
+Links and phases are compared through the same pairing, so new `task_id` values
+do not show up as changed links or as tasks moved to another phase.
+
+Why `id` alone was wrong for P6: `task_id` is a database key. It changes when an
+update goes through another database, an import on the contractor's side or a
+copied project, while the Activity ID stays. A reader on r/primavera (December
+2026) proposed the test that showed it: three linked activities, the second XER
+with every `task_id` and link reference renumbered and one remaining duration
+changed. Matched by `id`, the report read three removals and three additions
+with an overlap low enough to warn that the files were unrelated. Both of the
+reader's cases are fixtures now (`links-before`, `links-renumbered`,
+`links-renamed` in the parser's `testdata/formats` and in `testdata` here):
+the first reads as one duration edit with the links unchanged, the second as
+A1010 renamed to A1015, flagged for review.
 
 The row ID cannot be used. Inserting one task renumbers every row below it.
 Measured on the two pairs below:
@@ -51,8 +78,9 @@ report rather than a description of one.
   returns, and "Open the full report" runs the same pair through the API with
   `example=1`.
 - **Unrelated files are flagged.** The compare response carries `overlap`, the
-  share of tasks matching by ID and name; under a third, the report opens with
-  a warning. This holds in the viewer too.
+  share of tasks matched by Activity ID or `id` that also keep their name (pairs
+  guessed by name do not count); under a third, the report opens with a warning.
+  This holds in the viewer too.
 
 1. **Where the second version comes from.**
    - An anonymous visitor's button opens the file picker straight away.
@@ -80,7 +108,11 @@ report rather than a description of one.
      weighted by duration.
    - The version with more progress is taken as the newer one, and the header
      says the order was guessed.
-   - With equal progress, the plan already open is taken as the newer one.
+   - With equal progress, the later data date (`project.status_date`) wins: a P6
+     update moves it forward even when nothing has progressed, as in a test
+     pair made by hand. The header then says the order came from the data date.
+   - With equal progress and no data date to tell them apart, the plan already
+     open is taken as the newer one.
    - "Swap versions" reverses the order and clears the "guessed" note.
    - The contract carries no save date. A plan whose progress was rolled back
      would be guessed wrong.

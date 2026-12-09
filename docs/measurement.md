@@ -43,6 +43,56 @@ Events
 | `checkout_start:<plan>` | A signed-in buyer opened the Paddle checkout page; `monthly` or `yearly` |
 | `billing:<event>` | A Paddle webhook changed a subscription: `subscription.created`, `subscription.updated`, `subscription.canceled` and the rest. Repeats and late deliveries are not counted. Counts from before the switch carry the old Lemon Squeezy names (`subscription_created`) |
 
+### Visitors
+
+Everything above counts actions. These count people, or as close as the server
+gets without an analytics cookie.
+
+| Name | When |
+|---|---|
+| `visitors` | A different visitor got a page that day: a `GET` outside `/api/` answered `200` with HTML |
+| `visitors_upload` | A different visitor had a file read that day, for any purpose: opening, comparing or a new version |
+| `visitors_export` | A different visitor downloaded an export that day: Excel, lookahead, PDF or the change report, from the viewer or a saved link |
+| `ref:<source>` | Where the visitor came from, counted with their first page of the day only |
+
+**How a visitor is told apart.** `visit.Tracker` hashes the client address and
+the User-Agent with a salt from `crypto/rand`. The salt and the sets of hashes
+live in memory only and are replaced at midnight UTC, so two days cannot be
+linked and nothing about the visitor reaches the database. A restart starts a
+new salt too: a visitor seen before and after a restart on the same day is
+counted twice. Deploys are rare enough for that to stay noise.
+
+**Sources.** `utm_source` wins over the Referer. The host is matched against a
+short list in `visit.go`:
+
+- `google`, `bing`, `duckduckgo`, `yandex`;
+- `chatgpt`, `perplexity`, `copilot`, `gemini`, `claude`;
+- `reddit`, `linkedin`, `x`, `facebook`, `github`.
+
+Anything else is `other`, and no Referer at all is `direct`. A Referer from
+our own host is not a source and is not counted. Many AI assistants send no
+Referer, so `ref:direct` holds some of their visits; ChatGPT adds
+`utm_source=chatgpt.com` to its links, which is why the tag is read first.
+
+**What is left out.**
+
+- Bots: an empty User-Agent, or one with a mark like `bot`, `crawl`, `curl`,
+  `headless` or `preview` (the list is `botMarks`). Headless test browsers fall
+  out here too.
+- Our own visits. Accounts in `INTERNAL_USER_IDS` are skipped, and the first
+  request after one signs in sets `mpp_internal=1` for a year. Every later
+  visit from that browser is skipped, signed in or not. To mark a new browser,
+  sign in there once.
+
+**Reading them.** `visitors_upload / visitors` is the share of visitors who
+tried the product, and `visitors_export / visitors_upload` the share who took
+something away. The older ratios divide by actions, so one person exporting
+five times weighs five times. The `ref:*` counts add up to `visitors`, minus
+visitors whose first page came from our own host.
+
+Counts start on the day this release went live. Before that day there is
+nothing to compare with.
+
 ### Sent by the browser
 
 The viewer sends these to `POST /api/v1/signals?name=...`. The endpoint

@@ -251,6 +251,7 @@ untrusted binary input, so it is the one that gets nothing worth stealing.
 | `PADDLE_WEBHOOK_SECRET` | | The secret key of the notification destination pointed at `https://viewmpp.com/webhooks/paddle` |
 | `PADDLE_PRICE_MONTHLY` / `_YEARLY` | `pri_...` | Events for any other price are acknowledged and ignored |
 | `PADDLE_TEST_USERS` | your test account ids, comma separated | Only these accounts see the trial and the payment buttons in the sandbox; everyone else keeps early access. Ignored once live |
+| `INTERNAL_USER_IDS` | your own account ids, comma separated | Visits from these accounts, and from any browser where one of them has signed in, are left out of the visitor counts. See measurement.md |
 | `TRIAL_PERIOD` | unset | Defaults to `168h`. The length of the free trial once payments are offered |
 | `DIAGNOSTIC_SERVER_ADDRESS` | unset | Defaults to `127.0.0.1:6060`. Must stay on loopback in prod, and off 4000, 5432 and 8080 |
 | `LOG_LEVEL` | unset | Defaults to `info`. `debug` adds a line per request |
