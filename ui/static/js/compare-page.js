@@ -14,7 +14,14 @@
     var input = slot.querySelector('input[type="file"]');
 
     input.addEventListener('change', function () {
-      pick(slot, key, input.files[0]);
+      var file = input.files[0];
+      input.value = '';
+      pick(slot, key, file);
+    });
+
+    slot.addEventListener('click', function (e) {
+      if (e.target === input || (e.target.closest && e.target.closest('label'))) { return; }
+      input.click();
     });
 
     slot.addEventListener('dragover', function (e) {
@@ -22,7 +29,8 @@
       slot.classList.add('is-over');
     });
 
-    slot.addEventListener('dragleave', function () {
+    slot.addEventListener('dragleave', function (e) {
+      if (e.relatedTarget && slot.contains(e.relatedTarget)) { return; }
       slot.classList.remove('is-over');
     });
 

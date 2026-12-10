@@ -1,8 +1,8 @@
 {{define "title"}}Schedule comparison for MS Project and P6 files | View MPP{{end}}
 
 {{define "head"}}
-<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-7">
-<link rel="stylesheet" href="/static/css/diff.css?v={{.Version}}-2">
+<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-11">
+<link rel="stylesheet" href="/static/css/diff.css?v={{.Version}}-9">
 {{end}}
 
 {{define "main"}}
@@ -21,19 +21,43 @@
 
         <div class="pair df-pair" id="pair" data-max-upload="{{.MaxUpload}}" data-rise="4">
           <div class="drop pair__slot df-slot" data-slot="previous">
-            <input type="file" id="pair-previous" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" hidden>
-            <span class="df-slot__badge" aria-hidden="true">v1</span>
-            <p class="pair__label">Earlier version</p>
-            <p class="pair__name" data-name></p>
-            <p class="drop__hint">Drop a file here or <label for="pair-previous" class="link">pick one</label></p>
+            <input type="file" id="pair-previous" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan">
+            <div class="df-slot__top">
+              <span class="df-slot__icon" aria-hidden="true">
+                <svg class="df-slot__svg df-slot__svg--up" viewBox="0 0 20 20"><path d="M10 13V3.5m-3.5 3.5L10 3.5 13.5 7M3.5 12.5v2.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2.5"/></svg>
+                <svg class="df-slot__svg df-slot__svg--ok" viewBox="0 0 20 20"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg>
+              </span>
+              <span class="df-slot__badge" aria-hidden="true">v1</span>
+            </div>
+            <div class="df-slot__copy">
+              <p class="pair__label">Earlier version</p>
+              <p class="pair__name" data-name></p>
+              <p class="drop__hint">Drag &amp; drop a schedule here</p>
+            </div>
+            <label for="pair-previous" class="df-slot__btn">
+              <span class="df-slot__btn-idle">Choose file</span>
+              <span class="df-slot__btn-done">Replace file</span>
+            </label>
           </div>
           <span class="df-pair__arrow" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10h12m-4-4 4 4-4 4"/></svg></span>
           <div class="drop pair__slot df-slot" data-slot="current">
-            <input type="file" id="pair-current" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan" hidden>
-            <span class="df-slot__badge is-new" aria-hidden="true">v2</span>
-            <p class="pair__label">Later version</p>
-            <p class="pair__name" data-name></p>
-            <p class="drop__hint">Drop a file here or <label for="pair-current" class="link">pick one</label></p>
+            <input type="file" id="pair-current" accept=".mpp,.xml,.mpx,.mpd,.xer,.gan">
+            <div class="df-slot__top">
+              <span class="df-slot__icon" aria-hidden="true">
+                <svg class="df-slot__svg df-slot__svg--up" viewBox="0 0 20 20"><path d="M10 13V3.5m-3.5 3.5L10 3.5 13.5 7M3.5 12.5v2.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2.5"/></svg>
+                <svg class="df-slot__svg df-slot__svg--ok" viewBox="0 0 20 20"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg>
+              </span>
+              <span class="df-slot__badge is-new" aria-hidden="true">v2</span>
+            </div>
+            <div class="df-slot__copy">
+              <p class="pair__label">Later version</p>
+              <p class="pair__name" data-name></p>
+              <p class="drop__hint">Drag &amp; drop a schedule here</p>
+            </div>
+            <label for="pair-current" class="df-slot__btn">
+              <span class="df-slot__btn-idle">Choose file</span>
+              <span class="df-slot__btn-done">Replace file</span>
+            </label>
           </div>
         </div>
 
@@ -52,20 +76,40 @@
       </div>
 
       <figure class="df-overlay" data-rise="4" data-rise-visual aria-hidden="true">
+        {{with .Form}}
         <div class="df-overlay__bar">
           <span class="df-dots"><i></i><i></i><i></i></span>
-          <span class="df-overlay__title">Largest shifts in the sample pair</span>
-          <span class="df-legend"><i class="is-old"></i>earlier<i class="is-new"></i>later</span>
+          <span class="df-overlay__title">{{if and .PreviousName .CurrentName}}{{.PreviousName}} → {{.CurrentName}}{{else}}Sample comparison report{{end}}</span>
+        </div>
+        <ul class="df-overlay__stats">
+          <li class="is-add"><b>+{{len .Added}}</b><span>added</span></li>
+          <li class="is-cut"><b>−{{len .Removed}}</b><span>removed</span></li>
+          <li class="is-edit"><b>~{{.Edited}}</b><span>edited</span></li>
+          <li class="is-move"><b>{{.MovedCount}}</b><span>moved</span></li>
+          <li class="is-link"><b>{{.Links}}</b><span>links</span></li>
+        </ul>
+        <div class="df-overlay__sub">
+          <span>Largest shifts in the sample pair</span>
+          <span class="df-overlay__meta">
+            <span class="df-legend"><i class="is-old"></i>earlier<i class="is-new"></i>later</span>
+            {{if .Overlap}}<em>{{.Overlap}}% task match</em>{{end}}
+          </span>
         </div>
         <ol class="df-rows">
-          {{range .Form.Moved}}
+          {{range .Moved}}
           <li style="--days: {{.Days}}">
             <span class="df-rows__name">{{.Name}}</span>
             <span class="df-rows__track"><i class="df-ghost"></i><i class="df-bar"></i><b class="df-rows__shift">{{if gt .Days 0}}+{{end}}{{.Days}}d</b></span>
           </li>
           {{end}}
         </ol>
-        {{with .Form}}{{if .FinishOld}}
+        {{if or .Entered .Left}}
+        <div class="df-overlay__crit">
+          {{if .Entered}}<p class="is-in"><span>Joined critical</span>{{range $i, $n := .Entered}}{{if $i}}, {{end}}{{$n}}{{end}}</p>{{end}}
+          {{if .Left}}<p class="is-out"><span>Left critical</span>{{range $i, $n := .Left}}{{if $i}}, {{end}}{{$n}}{{end}}</p>{{end}}
+        </div>
+        {{end}}
+        {{if .FinishOld}}
         <div class="df-finish">
           <span class="df-finish__label">Project finish</span>
           <span class="df-finish__old">{{.FinishOld}}</span>
@@ -73,7 +117,8 @@
           <span class="df-finish__new">{{.FinishNew}}</span>
           <span class="df-finish__days">+{{.FinishDays}} days</span>
         </div>
-        {{end}}{{end}}
+        {{end}}
+        {{end}}
       </figure>
     </div>
   </header>
@@ -281,5 +326,5 @@
 
 {{define "scripts"}}
 <script src="/static/js/compare.js?v={{.Version}}"></script>
-<script src="/static/js/compare-page.js?v={{.Version}}"></script>
+<script src="/static/js/compare-page.js?v={{.Version}}-1"></script>
 {{end}}

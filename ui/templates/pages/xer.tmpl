@@ -1,8 +1,8 @@
 {{define "title"}}Open an .xer file without Primavera P6 | View MPP{{end}}
 
 {{define "head"}}
-<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-7">
-<link rel="stylesheet" href="/static/css/xer.css?v={{.Version}}-3">
+<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-11">
+<link rel="stylesheet" href="/static/css/xer.css?v={{.Version}}-7">
 {{end}}
 
 {{define "xr-task-rows"}}
@@ -126,12 +126,10 @@
 
 <div class="xr-block xr-trap" role="region" aria-labelledby="trap-title">
   <div class="xr-wide">
-    <div class="xr-trap__head" data-appear>
-      <p class="xr-kicker">Plain text, not a plan</p>
-      <h2 id="trap-title">It opens in a text editor, and that is the trap</h2>
-    </div>
     <div class="xr-trap__grid">
       <div class="xr-trap__text" data-appear>
+        <p class="xr-kicker">Plain text, not a plan</p>
+        <h2 id="trap-title">It opens in a text editor, and that is the trap</h2>
         <p>
           An <code>.xer</code> is plain text. You can open it in Notepad right now and see readable
           content: a block of activities, then a block of relationships, then calendars, resources and

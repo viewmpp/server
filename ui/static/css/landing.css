@@ -67,6 +67,16 @@
   .landing-duo__bytes { font-size: 11.5px; padding: 16px; }
   .landing-related > span { display: none; }
   .landing-related { flex-direction: column; align-items: center; }
+  .landing-topline { gap: 16px; }
+  .landing-topline .crumbs { min-width: 0; }
+  .landing-topline .crumbs ol { flex-wrap: nowrap; justify-content: flex-start; }
+  .landing-topline .crumbs li:last-child { min-width: 0; }
+  .landing-topline .crumbs [aria-current="page"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .landing-topline > a { flex: none; white-space: nowrap; }
+}
+
+@media (max-width: 374px) {
+  .landing-topline .crumbs li:last-child { display: none; }
 }
 
 .landing-duo__url { flex: 1; min-width: 0; overflow: hidden; padding: 5px 12px; border-radius: 8px; background: var(--bg-secondary); color: var(--secondary); font-size: 12px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
@@ -82,4 +92,174 @@
 @media (max-width: 600px) {
   .landing-route { padding: 6px 16px; }
   .home .landing-route li { gap: 10px; font-size: 13px; }
+}
+
+/* Unified compact architectural drop card & privacy line for split-hero landing pages */
+.home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop) {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  place-content: start stretch;
+  justify-items: start;
+  align-items: center;
+  gap: 3px 20px;
+  max-width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 20px 22px 16px;
+  overflow: hidden;
+  border: 1.5px dashed color-mix(in srgb, var(--text) 24%, var(--line));
+  border-radius: 20px;
+  background:
+    radial-gradient(110% 100% at 8% 0%, color-mix(in srgb, var(--main) 9%, transparent), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--home-surface) 98%, transparent), color-mix(in srgb, var(--bg-secondary) 72%, var(--home-surface)));
+  box-shadow: inset 0 1px 0 var(--glass-shine), 0 18px 40px -30px rgba(17, 28, 21, .20);
+  text-align: left;
+  transition: border-color .25s var(--ease-out), background .25s var(--ease-out), box-shadow .25s var(--ease-out), transform .25s var(--ease-out);
+}
+:root[data-theme="dark"] .home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop) {
+  border-color: color-mix(in srgb, var(--text) 22%, var(--line));
+  background:
+    radial-gradient(110% 100% at 8% 0%, color-mix(in srgb, var(--main) 11%, transparent), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--home-surface) 96%, #fff 2%), color-mix(in srgb, var(--bg-secondary) 80%, var(--home-surface)));
+  box-shadow: inset 0 1px 0 var(--glass-shine), 0 22px 44px -32px rgba(0, 0, 0, .72);
+}
+.home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop)::after {
+  content: "";
+  position: absolute;
+  inset: 0 22px auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--main) 55%, transparent), transparent);
+  opacity: .55;
+  transition: opacity .25s var(--ease-out);
+  pointer-events: none;
+}
+.home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop):hover,
+.home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop):focus-within {
+  border-color: color-mix(in srgb, var(--main) 58%, var(--border-hover));
+  box-shadow: inset 0 1px 0 var(--glass-shine), 0 22px 44px -28px color-mix(in srgb, var(--main) 24%, var(--glass-shadow));
+  transform: translateY(-2px);
+}
+.home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop):hover::after { opacity: 1; }
+.home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop).is-over {
+  border-style: solid;
+  border-color: var(--main);
+  background:
+    radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--main) 18%, transparent), transparent 72%),
+    color-mix(in srgb, var(--main) 7%, var(--home-surface));
+  box-shadow: inset 0 1px 0 var(--glass-shine), 0 0 0 4px color-mix(in srgb, var(--main) 28%, transparent);
+  transform: translateY(-2px);
+}
+.home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop) .drop__hint {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  line-height: 1.3;
+  text-align: left;
+}
+.home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop) .home-drop__sub {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+}
+.home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop) .home-open {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  justify-self: end;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+.home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop) .drop__terms {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  font-size: 12px;
+}
+.home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop) .drop__terms li:first-child {
+  padding-left: 0;
+}
+
+/* Keep split-hero privacy note on one clean line without trailing widow */
+.home.landing-page :is(.la-hero, .wp-hero, .xr-hero, .ms-hero, .xl-hero, .mac-stage) .home-privacy {
+  max-width: 100%;
+  margin-top: 16px;
+}
+.home.landing-page :is(.la-hero, .wp-hero, .xr-hero, .ms-hero, .xl-hero, .mac-stage) .drop__error {
+  max-width: 100%;
+}
+
+/* Shared full-viewport architectural hero backdrop for split-hero pages */
+.home.landing-page :is(.la-hero, .wp-hero, .xr-hero, .ms-hero, .xl-hero) {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: var(--header-h) var(--home-gutter) clamp(36px, 4.5vh, 64px);
+  overflow-x: clip;
+}
+.home.landing-page :is(.la-hero, .wp-hero, .xr-hero, .ms-hero, .xl-hero)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -8% 0 0;
+  background:
+    radial-gradient(48% 58% at 76% 46%, color-mix(in srgb, var(--main) 11%, transparent), transparent 72%),
+    radial-gradient(36% 46% at 54% 18%, color-mix(in srgb, #2e9e8c 7%, transparent), transparent 74%),
+    radial-gradient(38% 48% at 18% 76%, color-mix(in srgb, var(--main) 5%, transparent), transparent 76%);
+  pointer-events: none;
+}
+:root[data-theme="dark"] .home.landing-page :is(.la-hero, .wp-hero, .xr-hero, .ms-hero, .xl-hero)::before {
+  background:
+    radial-gradient(48% 58% at 76% 46%, rgba(64, 178, 114, .14), transparent 72%),
+    radial-gradient(36% 46% at 54% 18%, rgba(45, 168, 152, .09), transparent 74%),
+    radial-gradient(38% 48% at 18% 76%, rgba(141, 207, 163, .05), transparent 76%);
+}
+.home.landing-page :is(.la-hero__grid, .wp-hero__grid, .xr-hero__grid, .ms-hero__grid, .xl-hero__grid) {
+  flex: 1 0 auto;
+  align-content: center;
+  padding-block: clamp(20px, 3vh, 44px);
+}
+
+@media (max-width: 1100px) {
+  .home.landing-page :is(.la-hero, .wp-hero, .xr-hero, .ms-hero, .xl-hero) {
+    min-height: auto;
+    padding-bottom: clamp(56px, 7vw, 84px);
+  }
+}
+
+@media (max-width: 600px) {
+  .home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 18px 18px 15px;
+  }
+  .home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop) .home-open {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: stretch;
+    width: 100%;
+    max-width: none;
+    margin-top: 10px;
+  }
+  .home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop) .drop__terms li {
+    padding: 0 7px;
+    font-size: 11.5px;
+  }
+  .home.landing-page .drop.home-drop:is(.la-drop, .wp-drop, .xr-drop, .ms-drop, .xl-drop, .mac-drop) .drop__terms li:first-child {
+    padding-left: 0;
+  }
 }

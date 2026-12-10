@@ -35,10 +35,12 @@ type stubMove struct {
 }
 
 type stubComparison struct {
+	PreviousName, CurrentName     string
 	Pair, FinishOld, FinishNew    string
 	FinishDays                    int64
 	Added, Removed, Entered, Left []string
 	Edited, Links, MovedCount     int
+	Overlap                       int
 	Moved                         []stubMove
 }
 
@@ -100,8 +102,13 @@ func TestEveryPageTemplateRenders(t *testing.T) {
 				case "convert", "projects":
 					page.Form = projects()
 				case "comparison":
-					page.Form = stubComparison{Pair: `{"previous":{}}`, FinishOld: "12 Jun 2026", FinishNew: "19 Jun 2026", FinishDays: 7,
-						Added: []string{"Asbestos re-inspection"}, Moved: []stubMove{{Name: "Snagging", Days: 7}}}
+					page.Form = stubComparison{
+						PreviousName: "v1.mpp", CurrentName: "v2.mpp", Overlap: 96,
+						Pair: `{"previous":{}}`, FinishOld: "12 Jun 2026", FinishNew: "19 Jun 2026", FinishDays: 7,
+						Added: []string{"Asbestos re-inspection"}, Removed: []string{"Temporary hoardings"},
+						Entered: []string{"Mechanical first fix"}, Left: []string{"Measured survey"},
+						Moved: []stubMove{{Name: "Snagging", Days: 7}},
+					}
 				default:
 					page.Form = form
 				}
