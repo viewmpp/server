@@ -752,8 +752,77 @@ body:has(> .main > :is(.app, .loading):not(.is-hidden)):not(:has(> .main > .samp
 .home-samples__note { margin: 24px 0 0; text-align: center; color: var(--secondary); font-size: 13px; line-height: 1.6; }
 
 .home .prose { width: min(calc(100% - 2 * var(--home-gutter)), var(--page-max)); margin-inline: auto; padding: 0; text-align: left; counter-reset: home-chapter; }
+.home:not(.sh) > .prose:has(> .prose__answer) { display: flow-root; }
+.home:not(.sh):not(.ix) > .prose:has(> .prose__answer) { border-top: 1px solid var(--line); }
 .home .prose__answer { max-width: var(--reading-max); margin-inline: auto; padding: clamp(56px, 6.5vw, 84px) 0; color: var(--secondary); font-size: var(--type-answer); line-height: 1.68; letter-spacing: var(--track-card); text-wrap: pretty; }
+.home:not(.sh) .prose > .prose__answer {
+  position: relative;
+  overflow: hidden;
+  max-width: var(--reading-max);
+  margin: clamp(48px, 5.5vw, 72px) auto;
+  padding: 28px 34px 30px 38px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--main) 4.5%, var(--home-surface)),
+    var(--home-surface) 46%,
+    color-mix(in srgb, var(--bg-secondary) 55%, var(--home-surface))
+  );
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 24px 48px -38px rgba(17, 28, 21, .22);
+  color: color-mix(in srgb, var(--text) 88%, var(--secondary));
+  font-size: clamp(17.5px, 1.45vw, 20px);
+  line-height: 1.68;
+  letter-spacing: -.015em;
+  text-wrap: pretty;
+}
+:root[data-theme="dark"] .home:not(.sh) .prose > .prose__answer {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--main) 6%, var(--home-surface)),
+    var(--home-surface) 44%,
+    var(--bg-secondary)
+  );
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 28px 56px -38px rgba(0, 0, 0, .65);
+}
+.home:not(.sh) .prose > .prose__answer::before {
+  content: "In short";
+  display: block;
+  margin: 0 0 12px;
+  color: var(--main);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: .06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.home:not(.sh) .prose > .prose__answer::after {
+  content: "";
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, var(--main), color-mix(in srgb, var(--main) 30%, transparent));
+  pointer-events: none;
+}
+.home .prose__answer strong { color: var(--text); font-weight: 600; }
 .home .prose__answer code { color: var(--text); font-size: .85em; background: var(--bg-secondary); }
+.home:not(.sh) .prose > .prose__answer code {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--main) 7%, var(--bg-secondary));
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: .84em;
+}
 .home-chapter { position: relative; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.6fr); gap: 48px; padding: 72px 0; counter-increment: home-chapter; }
 .home .home-chapter h2 { position: sticky; top: 96px; align-self: start; margin: 0; font-size: clamp(25px, 2.5vw, 34px); font-weight: 600; line-height: 1.15; letter-spacing: var(--track-heading); text-wrap: balance; }
 .home .home-chapter h2::before { content: "0" counter(home-chapter); display: block; margin-bottom: 22px; color: var(--main); font-family: var(--font-mono); font-size: 12px; font-weight: 400; letter-spacing: .04em; }
@@ -993,6 +1062,8 @@ body:has(> .main > :is(.app, .loading):not(.is-hidden)):not(:has(> .main > .samp
   .home-example__note { margin: 8px 0 16px; }
   .home-samples__note { font-size: 13px; line-height: 1.6; }
   .home .prose__answer { padding: 44px 0; font-size: 17.5px; line-height: 1.65; }
+  .home:not(.sh) .prose > .prose__answer { margin-block: 36px; padding: 22px 22px 24px 26px; border-radius: 16px; font-size: 16.5px; line-height: 1.65; }
+  .home:not(.sh) .prose > .prose__answer::after { top: 18px; bottom: 18px; }
   .home-chapter { grid-template-columns: 1fr; padding: 40px 0; gap: 24px; }
   .home .home-chapter h2 { font-size: 26px; }
   .home .home-chapter p, .home .home-chapter li { font-size: 16px; }
@@ -1033,7 +1104,8 @@ body:has(> .main > :is(.app, .loading):not(.is-hidden)):not(:has(> .main > .samp
 }
 
 @media (forced-colors: active) {
-  .side.is-scrolled .side__inner, .side__panel, .home-drop, .side .theme, .side.is-scrolled .side__mark { border: 1px solid CanvasText; }
+  .side.is-scrolled .side__inner, .side__panel, .home-drop, .side .theme, .side.is-scrolled .side__mark, .home:not(.sh) .prose > .prose__answer { border: 1px solid CanvasText; }
+  .home:not(.sh) .prose > .prose__answer::after { background: Highlight; }
   :is(.side, .app) .theme::before { display: none; }
   .side__nav a.is-current, :is(.side, .app) .theme__btn.is-active { outline: 2px solid Highlight; }
   .home-open, .side__cta .side__signup { border-color: ButtonText; }
