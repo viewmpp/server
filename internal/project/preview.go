@@ -1,6 +1,7 @@
 package project
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -9,13 +10,14 @@ import (
 )
 
 const (
-	previewMaxBars     = 10
-	previewMinBarWidth = 24 // 2.4% of timeline so short tasks remain legible
-	previewBackfillCap = 24
-	svgViewWidth       = 360.0
-	svgViewHeight      = 112.0
-	svgPadX            = 16.0
-	svgInnerWidth      = svgViewWidth - 2*svgPadX
+	previewMaxBars          = 10
+	previewMinBarWidth      = 24 // 2.4% of timeline so short tasks remain legible
+	previewBackfillCap      = 12
+	previewBackfillMaxBytes = 8 << 20 // 8 MiB compressed budget per /projects load
+	svgViewWidth            = 360.0
+	svgViewHeight           = 112.0
+	svgPadX                 = 16.0
+	svgInnerWidth           = svgViewWidth - 2*svgPadX
 )
 
 const (
@@ -56,6 +58,26 @@ type SVGBar struct {
 	HasFill bool
 }
 
+// previewContract is a narrow JSON projection that skips notes, assignments,
+// relations, resources, baselines and calendars so preview extraction uses a
+// fraction of the RAM needed to decode a full contract.
+type previewContract struct {
+	Project struct {
+		Start  *string `json:"start"`
+		Finish *string `json:"finish"`
+	} `json:"project"`
+	Tasks []previewTask `json:"tasks"`
+}
+
+type previewTask struct {
+	OutlineLevel    int     `json:"outline_level"`
+	Start           *string `json:"start"`
+	Finish          *string `json:"finish"`
+	PercentComplete float64 `json:"percent_complete"`
+	IsSummary       bool    `json:"is_summary"`
+	IsMilestone     bool    `json:"is_milestone"`
+}
+
 type datedTask struct {
 	start       time.Time
 	finish      time.Time
@@ -67,8 +89,48 @@ type datedTask struct {
 
 // BuildPreview extracts a compact silhouette from a decoded schedule contract.
 func BuildPreview(c *contract.Contract) *Preview {
-	if c == nil || len(c.Tasks) == 0 {
+	if c == nil {
 		return nil
+	}
+	pc := previewContract{
+		Tasks: make([]previewTask, len(c.Tasks)),
+	}
+	pc.Project.Start = c.Project.Start
+	pc.Project.Finish = c.Project.Finish
+	for i, t := range c.Tasks {
+		pc.Tasks[i] = previewTask{
+			OutlineLevel:    t.OutlineLevel,
+			Start:           t.Start,
+			Finish:          t.Finish,
+			PercentComplete: t.PercentComplete,
+			IsSummary:       t.IsSummary,
+			IsMilestone:     t.IsMilestone,
+		}
+	}
+	return buildPreview(&pc)
+}
+
+// BuildPreviewFromJSON decodes only the schedule fields needed for a miniature
+// preview. Valid contracts with zero tasks yield &Preview{Tasks: 0} so callers
+// can store a 7-byte sentinel instead of leaving the DB column NULL and
+// triggering repeated backfills.
+func BuildPreviewFromJSON(raw []byte) *Preview {
+	if len(raw) == 0 {
+		return nil
+	}
+	var pc previewContract
+	if err := json.Unmarshal(raw, &pc); err != nil {
+		return nil
+	}
+	return buildPreview(&pc)
+}
+
+func buildPreview(c *previewContract) *Preview {
+	if c == nil {
+		return nil
+	}
+	if len(c.Tasks) == 0 {
+		return &Preview{Tasks: 0}
 	}
 
 	var dated []datedTask
@@ -195,33 +257,19 @@ func BuildPreview(c *contract.Contract) *Preview {
 	return out
 }
 
-// BuildPreviewFromJSON decodes raw contract JSON and extracts its Preview.
-// Returns nil if the JSON is incomplete or has no tasks.
-func BuildPreviewFromJSON(raw []byte) *Preview {
-	if len(raw) == 0 {
-		return nil
-	}
-	var c contract.Contract
-	if err := json.Unmarshal(raw, &c); err != nil {
-		return nil
-	}
-	return BuildPreview(&c)
-}
-
-func encodePreview(rawContract []byte) *string {
+func encodePreview(rawContract []byte) sql.NullString {
 	return marshalPreview(BuildPreviewFromJSON(rawContract))
 }
 
-func marshalPreview(p *Preview) *string {
+func marshalPreview(p *Preview) sql.NullString {
 	if p == nil {
-		return nil
+		return sql.NullString{}
 	}
 	b, err := json.Marshal(p)
 	if err != nil {
-		return nil
+		return sql.NullString{}
 	}
-	s := string(b)
-	return &s
+	return sql.NullString{String: string(b), Valid: true}
 }
 
 func decodePreview(raw []byte) *Preview {
@@ -230,9 +278,6 @@ func decodePreview(raw []byte) *Preview {
 	}
 	var p Preview
 	if err := json.Unmarshal(raw, &p); err != nil {
-		return nil
-	}
-	if p.Tasks == 0 && len(p.Bars) == 0 && p.Span == "" {
 		return nil
 	}
 	return &p

@@ -162,7 +162,7 @@ func (s *Store) Save(ctx context.Context, userID int64, fileName string, contrac
 
 	if _, err = tx.ExecContext(ctx, `
 		INSERT INTO projects (public_id, user_id, file_name, contract, preview)
-		VALUES ($1, $2, $3, $4, $5)`, publicID, userID, fileName, packed, preview); err != nil {
+		VALUES ($1, $2, $3, $4, $5::jsonb)`, publicID, userID, fileName, packed, preview); err != nil {
 		return "", err
 	}
 	if err = tx.Commit(); err != nil {
@@ -216,9 +216,22 @@ func (s *Store) GetByPublicID(ctx context.Context, publicID string, withContract
 }
 
 func (s *Store) ListByUserID(ctx context.Context, userID int64, limit int) ([]*Project, error) {
+	return s.listByUserID(ctx, userID, limit, false)
+}
+
+func (s *Store) ListWithPreviewByUserID(ctx context.Context, userID int64, limit int) ([]*Project, error) {
+	return s.listByUserID(ctx, userID, limit, true)
+}
+
+func (s *Store) listByUserID(ctx context.Context, userID int64, limit int, withPreview bool) ([]*Project, error) {
 	query := `
+		SELECT id, public_id, user_id, file_name, access, created_at
+		FROM projects WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2`
+	if withPreview {
+		query = `
 		SELECT id, public_id, user_id, file_name, access, created_at, preview
 		FROM projects WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2`
+	}
 
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
@@ -232,14 +245,16 @@ func (s *Store) ListByUserID(ctx context.Context, userID int64, limit int) ([]*P
 	var out []*Project
 
 	for rows.Next() {
-		var (
-			p          Project
-			previewRaw []byte
-		)
-		if err = rows.Scan(&p.ID, &p.PublicID, &p.UserID, &p.FileName, &p.Access, &p.CreatedAt, &previewRaw); err != nil {
+		var p Project
+		if withPreview {
+			var previewRaw []byte
+			if err = rows.Scan(&p.ID, &p.PublicID, &p.UserID, &p.FileName, &p.Access, &p.CreatedAt, &previewRaw); err != nil {
+				return nil, err
+			}
+			p.Preview = decodePreview(previewRaw)
+		} else if err = rows.Scan(&p.ID, &p.PublicID, &p.UserID, &p.FileName, &p.Access, &p.CreatedAt); err != nil {
 			return nil, err
 		}
-		p.Preview = decodePreview(previewRaw)
 		out = append(out, &p)
 	}
 
@@ -247,45 +262,49 @@ func (s *Store) ListByUserID(ctx context.Context, userID int64, limit int) ([]*P
 }
 
 // BackfillPreviews populates stored previews for legacy projects that were
-// saved before the preview column existed, capped per request so large lists
-// never stall page loads.
+// saved before the preview column existed, bounded by both row count and
+// compressed byte budget so large schedules never spike memory on /projects.
 func (s *Store) BackfillPreviews(ctx context.Context, projects []*Project, capCount int) error {
 	if s.db == nil || capCount <= 0 {
 		return nil
 	}
 
 	byID := make(map[int64]*Project)
-	ids := make([]int64, 0, capCount)
+	args := make([]any, 0, capCount)
 	for _, p := range projects {
 		if p.Preview != nil || p.ID == 0 {
 			continue
 		}
 		byID[p.ID] = p
-		ids = append(ids, p.ID)
-		if len(ids) >= capCount {
+		args = append(args, p.ID)
+		if len(args) >= capCount {
 			break
 		}
 	}
-	if len(ids) == 0 {
+	if len(args) == 0 {
 		return nil
 	}
 
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
-	rows, err := s.db.QueryContext(ctx,
-		`SELECT id, contract FROM projects WHERE id = ANY($1) AND preview IS NULL`, ids)
+	query := fmt.Sprintf(
+		`SELECT id, contract FROM projects WHERE id IN (%s) AND preview IS NULL ORDER BY id`,
+		inPlaceholders(len(args)),
+	)
+
+	rows, err := s.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return err
 	}
-	defer func() { _ = rows.Close() }()
 
 	type update struct {
 		id      int64
-		preview *string
+		preview sql.NullString
 		parsed  *Preview
 	}
 	var updates []update
+	packedTotal := 0
 
 	for rows.Next() {
 		var (
@@ -293,26 +312,34 @@ func (s *Store) BackfillPreviews(ctx context.Context, projects []*Project, capCo
 			packed []byte
 		)
 		if err = rows.Scan(&id, &packed); err != nil {
+			_ = rows.Close()
 			return err
 		}
+		packedTotal += len(packed)
+		if len(updates) > 0 && packedTotal > previewBackfillMaxBytes {
+			break
+		}
+
 		raw, err := decompress(packed)
 		if err != nil {
 			continue
 		}
 		parsed := BuildPreviewFromJSON(raw)
 		encoded := marshalPreview(parsed)
-		if encoded == nil {
+		if !encoded.Valid {
 			continue
 		}
 		updates = append(updates, update{id: id, preview: encoded, parsed: parsed})
 	}
 	if err = rows.Err(); err != nil {
+		_ = rows.Close()
 		return err
 	}
+	_ = rows.Close()
 
 	for _, u := range updates {
 		if _, err = s.db.ExecContext(ctx,
-			`UPDATE projects SET preview = $2 WHERE id = $1 AND preview IS NULL`, u.id, u.preview); err != nil {
+			`UPDATE projects SET preview = $2::jsonb WHERE id = $1 AND preview IS NULL`, u.id, u.preview); err != nil {
 			return err
 		}
 		if p, ok := byID[u.id]; ok {
@@ -321,6 +348,17 @@ func (s *Store) BackfillPreviews(ctx context.Context, projects []*Project, capCo
 	}
 
 	return nil
+}
+
+func inPlaceholders(n int) string {
+	var b strings.Builder
+	for i := 1; i <= n; i++ {
+		if i > 1 {
+			b.WriteByte(',')
+		}
+		fmt.Fprintf(&b, "$%d", i)
+	}
+	return b.String()
 }
 
 func (s *Store) GetAccess(ctx context.Context, publicID string, userID int64) (string, error) {

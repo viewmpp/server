@@ -2,6 +2,9 @@ package project
 
 import (
 	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
 	"server/internal/examples"
 	"strings"
 	"testing"
@@ -56,13 +59,78 @@ func TestBuildPreviewProducesCompactSilhouetteForRealSchedules(t *testing.T) {
 			}
 		})
 	}
+
+	for _, fixture := range []string{"hospital-v1.json", "hospital-v2.json"} {
+		t.Run(fixture, func(t *testing.T) {
+			raw, err := os.ReadFile(filepath.Join("..", "diff", "testdata", fixture))
+			if err != nil {
+				t.Fatalf("read %s: %v", fixture, err)
+			}
+			p := BuildPreviewFromJSON(raw)
+			if p == nil || p.Tasks == 0 || len(p.Bars) == 0 {
+				t.Fatalf("preview for %s = %+v, want populated preview", fixture, p)
+			}
+			encoded, err := json.Marshal(p)
+			if err != nil {
+				t.Fatalf("marshal: %v", err)
+			}
+			if len(encoded) > 512 {
+				t.Errorf("%s preview = %d bytes, want <= 512", fixture, len(encoded))
+			}
+		})
+	}
 }
 
-func TestBuildPreviewHandlesEmptyAndMinimalContracts(t *testing.T) {
-	if got := BuildPreviewFromJSON([]byte(`{"contract_version":1}`)); got != nil {
-		t.Errorf("minimal contract without tasks produced %+v, want nil", got)
+func TestBuildPreviewHandlesLargeEmptyAndInvalidContracts(t *testing.T) {
+	// Empty valid contract produces a 7-byte sentinel so backfill never retries it.
+	empty := BuildPreviewFromJSON([]byte(`{"contract_version":1,"tasks":[]}`))
+	if empty == nil || empty.Tasks != 0 || empty.Summary() != "" || len(empty.SVGBars()) != 0 {
+		t.Fatalf("empty contract preview = %+v, want zero-task sentinel", empty)
 	}
+	ns := marshalPreview(empty)
+	if !ns.Valid || ns.String != `{"t":0}` {
+		t.Fatalf("sentinel = %+v, want valid {\"t\":0}", ns)
+	}
+	if decoded := decodePreview([]byte(ns.String)); decoded == nil || decoded.Tasks != 0 {
+		t.Fatalf("decode sentinel = %+v, want non-nil zero-task preview", decoded)
+	}
+
 	if got := BuildPreviewFromJSON([]byte(`not json`)); got != nil {
 		t.Errorf("invalid json produced %+v, want nil", got)
+	}
+
+	// 10,000-task schedule stays bounded to <= 10 bars and <= 512 bytes.
+	var sb strings.Builder
+	sb.WriteString(`{"contract_version":1,"tasks":[`)
+	base := time.Date(2026, time.January, 1, 8, 0, 0, 0, time.UTC)
+	for i := 0; i < 10000; i++ {
+		if i > 0 {
+			sb.WriteByte(',')
+		}
+		s := base.AddDate(0, 0, i/10).Format("2006-01-02T15:04:05")
+		f := base.AddDate(0, 0, i/10+14).Format("2006-01-02T15:04:05")
+		fmt.Fprintf(&sb, `{"outline_level":1,"start":%q,"finish":%q,"percent_complete":50}`, s, f)
+	}
+	sb.WriteString(`]}`)
+
+	huge := BuildPreviewFromJSON([]byte(sb.String()))
+	if huge == nil || huge.Tasks != 10000 || len(huge.Bars) != previewMaxBars {
+		t.Fatalf("10k preview = %+v", huge)
+	}
+	encoded, err := json.Marshal(huge)
+	if err != nil {
+		t.Fatalf("marshal 10k: %v", err)
+	}
+	if len(encoded) > 512 {
+		t.Errorf("10k preview = %d bytes, want <= 512", len(encoded))
+	}
+}
+
+func TestInPlaceholders(t *testing.T) {
+	if got := inPlaceholders(1); got != "$1" {
+		t.Errorf("inPlaceholders(1) = %q, want $1", got)
+	}
+	if got := inPlaceholders(4); got != "$1,$2,$3,$4" {
+		t.Errorf("inPlaceholders(4) = %q, want $1,$2,$3,$4", got)
 	}
 }

@@ -352,7 +352,7 @@ func (h *Handler) ConvertPage(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	u := user.GetUserContext(r)
 
-	projects, err := h.store.ListByUserID(r.Context(), u.ID, h.listLimit)
+	projects, err := h.store.ListWithPreviewByUserID(r.Context(), u.ID, h.listLimit)
 	if err != nil {
 		htmlutil.ServerErrorResponse(w, r, err, h.logger)
 		return

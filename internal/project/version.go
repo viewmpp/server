@@ -36,7 +36,7 @@ func (s *Store) ReplaceContract(ctx context.Context, publicID string, userID int
 		    previous_file_name = file_name,
 		    contract           = $3,
 		    file_name          = $4,
-		    preview            = $5,
+		    preview            = $5::jsonb,
 		    updated_at         = now()
 		WHERE public_id = $1 AND user_id = $2`,
 		publicID, userID, packed, sanitizeFileName(fileName), preview)
