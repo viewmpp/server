@@ -90,7 +90,7 @@
 .home .pf-parts p { margin: 0; color: var(--secondary); font-size: 15px; line-height: 1.7; text-wrap: pretty; }
 
 .pf-papers { padding: clamp(80px, 9vw, 128px) var(--home-gutter); background: var(--bg-secondary); border-block: 1px solid var(--line); }
-.pf-papers__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 64px); align-items: start; }
+.pf-papers__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 64px); align-items: center; }
 .pf-table { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--home-surface); box-shadow: inset 0 1px 0 var(--glass-shine); }
 .pf-table table { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums proportional-nums; }
 .pf-table th, .pf-table td { padding: 16px 18px; border-bottom: 1px solid var(--line); text-align: left; font-size: 15px; }

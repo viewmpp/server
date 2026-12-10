@@ -1,8 +1,8 @@
 {{define "title"}}Open a Microsoft Project .xml file | View MPP{{end}}
 
 {{define "head"}}
-<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-11">
-<link rel="stylesheet" href="/static/css/mspdi.css?v={{.Version}}-7">
+<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-12">
+<link rel="stylesheet" href="/static/css/mspdi.css?v={{.Version}}-8">
 {{end}}
 
 {{define "main"}}
@@ -235,28 +235,36 @@
     </div>
     <div class="ms-trip__grid">
       <div class="ms-trip__card ms-trip__card--in" data-appear="card">
-        <p class="ms-trip__title">Written out as explicit values</p>
-        <p class="ms-trip__chips" aria-hidden="true"><code>&lt;Start&gt;</code><code>&lt;Finish&gt;</code><code>&lt;Duration&gt;</code><code>&lt;PercentComplete&gt;</code></p>
-        <p>
-          Worth saying plainly, because it is not true of every format. A Project XML writes its dates,
-          durations and progress out as explicit values rather than leaving them to be worked out again
-          by whatever opens it. So what the chart shows is what the file says - task by task, date by
-          date, and percentage by percentage, with nothing recalculated on the way in.
-        </p>
+        <div class="ms-trip__headcol">
+          <p class="ms-trip__title"><span class="ms-dot is-in"></span>Written out as explicit values</p>
+        </div>
+        <div class="ms-trip__bodycol">
+          <p class="ms-trip__chips" aria-hidden="true"><code>&lt;Start&gt;</code><code>&lt;Finish&gt;</code><code>&lt;Duration&gt;</code><code>&lt;PercentComplete&gt;</code></p>
+          <p>
+            Worth saying plainly, because it is not true of every format. A Project XML writes its dates,
+            durations and progress out as explicit values rather than leaving them to be worked out again
+            by whatever opens it. So what the chart shows is what the file says - task by task, date by
+            date, and percentage by percentage, with nothing recalculated on the way in.
+          </p>
+        </div>
       </div>
       <div class="ms-trip__card ms-trip__card--out" data-appear="card">
-        <p class="ms-trip__title">Kept for Project's own use</p>
-        <p>
-          What still stays behind is what the format keeps for Microsoft Project's own use rather than
-          for a reader:
-        </p>
-        <ul class="ms-trip__list">
-          <li><strong>Slack and float figures.</strong> You see which tasks are critical, not how many days of float the others have.</li>
-          <li><strong>Costs, rates and resource levelling.</strong> Resource names and assignments come across; money does not.</li>
-          <li><strong>Custom fields, flags and outline codes</strong> that a planner defined for their own reporting.</li>
-          <li><strong>More than one baseline</strong>, and any comparison between them.</li>
-          <li><strong>Views, tables, filters and groupings</strong> saved inside the plan.</li>
-        </ul>
+        <div class="ms-trip__headcol">
+          <p class="ms-trip__title"><span class="ms-dot is-out"></span>Kept for Project's own use</p>
+          <p class="ms-trip__intro">
+            What still stays behind is what the format keeps for Microsoft Project's own use rather than
+            for a reader:
+          </p>
+        </div>
+        <div class="ms-trip__bodycol">
+          <ul class="ms-trip__list">
+            <li><strong>Slack and float figures.</strong> You see which tasks are critical, not how many days of float the others have.</li>
+            <li><strong>Costs, rates and resource levelling.</strong> Resource names and assignments come across; money does not.</li>
+            <li><strong>Custom fields, flags and outline codes</strong> that a planner defined for their own reporting.</li>
+            <li><strong>More than one baseline</strong>, and any comparison between them.</li>
+            <li><strong>Views, tables, filters and groupings</strong> saved inside the plan.</li>
+          </ul>
+        </div>
       </div>
     </div>
     <p class="ms-oneway" data-appear>

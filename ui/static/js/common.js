@@ -561,6 +561,11 @@
     if (scroller) { scroller.addEventListener('scroll', onScroll, { passive: true }); }
     window.addEventListener('scroll', onScroll, { passive: true });
     update();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        header.classList.add('is-ready');
+      });
+    });
 
     var burger = header.querySelector('[data-nav-toggle]');
     if (burger) {

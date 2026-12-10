@@ -1,7 +1,7 @@
 {{define "title"}}Sign in - View MPP{{end}}
 
 {{define "head"}}
-<link rel="stylesheet" href="/static/css/auth.css?v={{.Version}}-17">
+<link rel="stylesheet" href="/static/css/auth.css?v={{.Version}}-18">
 {{end}}
 
 {{define "main"}}
@@ -12,6 +12,7 @@
       {{template "authbadge" .}}
       <header class="auth-page__header">
         <h1 data-rise="1">Sign in to View MPP</h1>
+        <p class="auth-page__intro" data-rise="1">Access your saved schedules and links.</p>
       </header>
 
       {{$formError := index .Form.FieldErrors "email"}}
@@ -25,6 +26,7 @@
         <div class="field" data-rise="2">
           <label for="email">Email</label>
           <input id="email" type="email" name="email" value="{{.Form.Email}}"
+                 placeholder="name@company.com"
                  autocomplete="email" autocapitalize="none" spellcheck="false" required
                  {{if $formError}}aria-invalid="true" aria-describedby="signin-error"{{else}}autofocus{{end}}>
         </div>
@@ -35,7 +37,7 @@
             <a href="/reset">Forgot password?</a>
           </div>
           <div class="auth-page__secret">
-            <input id="password" type="password" name="password" autocomplete="current-password" required
+            <input id="password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required
                    {{if $formError}}aria-invalid="true" aria-describedby="signin-error" autofocus{{end}}>
             {{template "authreveal" .}}
           </div>

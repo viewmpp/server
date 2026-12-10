@@ -1,8 +1,8 @@
 {{define "title"}}Open an .mpp file without Microsoft Project | View MPP{{end}}
 
 {{define "head"}}
-<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-11">
-<link rel="stylesheet" href="/static/css/decode.css?v={{.Version}}-7">
+<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-12">
+<link rel="stylesheet" href="/static/css/decode.css?v={{.Version}}-8">
 {{end}}
 
 {{define "main"}}
@@ -31,7 +31,10 @@
 
         <p class="drop__error is-hidden" id="error" role="alert"></p>
         <p class="home-privacy" data-rise="5"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6 3v5c0 4-6 7-6 7s-6-3-6-7V5l6-3Z"/><path d="m7 9 2 2 4-4"/></svg>Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
-        <p class="landing-related wp-related" data-rise="6">Two versions of the plan? <a href="/schedule-comparison">See what changed</a><span aria-hidden="true">·</span>Only the next three weeks? <a href="/lookahead-schedule">Cut a lookahead</a></p>
+        <ul class="wp-next" data-rise="6">
+          <li>Two versions of the plan? <a href="/schedule-comparison">See what changed</a></li>
+          <li>Only the next three weeks? <a href="/lookahead-schedule">Cut a lookahead</a></li>
+        </ul>
       </div>
 
       <figure class="wp-compare" data-wp-compare data-rise="4" data-rise-visual>
@@ -247,12 +250,10 @@
 
 <div class="wp-block wp-picture" role="region" aria-labelledby="picture-title">
   <div class="wp-wide">
-    <div class="wp-picture__head" data-appear>
-      <p class="wp-kicker">0x04 · Pages versus a plan</p>
-      <h2 id="picture-title">A picture of the plan is not the plan</h2>
-    </div>
     <div class="wp-picture__grid">
       <div class="wp-picture__text" data-appear>
+        <p class="wp-kicker">0x04 · Pages versus a plan</p>
+        <h2 id="picture-title">A picture of the plan is not the plan</h2>
         <p>
           Worth separating out, because the online viewers in this category mostly land in the same
           place: they render the schedule as pages you scroll through and offer a PDF at the end. That

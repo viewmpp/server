@@ -92,7 +92,16 @@ var r=document.documentElement;r.setAttribute('data-theme',m);
 r.setAttribute('data-theme-mode',mode);
 r.setAttribute('data-gantt-theme',m==='dark'?'dark':'terrace');
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('motion');
-setTimeout(function(){if(!window.__motion){r.classList.remove('motion');}},2500);}}catch(e){}})();
+setTimeout(function(){if(!window.__motion){r.classList.remove('motion');}},2500);}
+function pin(e){if(!e||!e.viewTransition||r.classList.contains('theme-transition'))return;
+var h=document.querySelector('[data-header]');
+if(!h||getComputedStyle(h).display==='none')return;
+h.style.viewTransitionName='site-header';
+var done=function(){h.style.viewTransitionName='';};
+if(e.viewTransition.finished){e.viewTransition.finished.then(done,done);}}
+window.addEventListener('pageswap',pin);
+window.addEventListener('pagereveal',pin);
+window.addEventListener('pageshow',function(){var h=document.querySelector('[data-header]');if(h&&h.style.viewTransitionName){h.style.viewTransitionName='';}});}catch(e){}})();
 </script>
 <link rel="icon" href="/static/icons/favicon.ico?v={{.Version}}-brand-inline-1" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
 <link rel="icon" type="image/png" href="/static/icons/icon-192.png?v={{.Version}}-brand-inline-1" sizes="192x192">
@@ -102,7 +111,7 @@ setTimeout(function(){if(!window.__motion){r.classList.remove('motion');}},2500)
 <link rel="preload" href="/static/fonts/mona-sans-medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/mona-sans-semibold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/css/app.css?v={{.Version}}-6">
-<link rel="stylesheet" href="/static/css/home.css?v={{.Version}}-31">
+<link rel="stylesheet" href="/static/css/home.css?v={{.Version}}-32">
 <link rel="stylesheet" href="/static/css/viewer.css?v={{.Version}}-18">
 {{block "head" .}}{{end}}
 </head>
@@ -189,7 +198,7 @@ setTimeout(function(){if(!window.__motion){r.classList.remove('motion');}},2500)
   {{end}}
 </div>
 <script src="/static/js/theme.js?v={{.Version}}-2"></script>
-<script src="/static/js/common.js?v={{.Version}}-2"></script>
+<script src="/static/js/common.js?v={{.Version}}-3"></script>
 <script src="/static/js/flash.js?v={{.Version}}"></script>
 <script src="/static/js/motion.js?v={{.Version}}"></script>
 {{block "scripts" .}}{{end}}

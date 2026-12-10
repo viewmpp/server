@@ -1,7 +1,9 @@
 .ex {
+  --task-red: #b34850;
   --ex-tint: color-mix(in srgb, var(--main) 10%, transparent);
   --ex-ring: color-mix(in srgb, var(--main) 30%, transparent);
 }
+:root[data-theme="dark"] .ex { --task-red: #df888e; }
 
 .examples-topline .crumbs { margin: 0; font-size: 12px; }
 .examples-topline .crumbs a, .examples-topline > a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -81,7 +83,7 @@
 .home.ex .ex-why h2 { margin: 0; }
 
 .ex-limits { background: var(--bg-secondary); }
-.ex-limits__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 4vw, 56px); align-items: start; }
+.ex-limits__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
 .ex-verdict { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--home-surface); box-shadow: inset 0 1px 0 var(--glass-shine); }
 .ex-verdict__col { padding: 22px; }
 .ex-verdict__col--yes { border-right: 1px solid var(--line); }

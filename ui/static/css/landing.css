@@ -75,7 +75,7 @@
   .landing-topline > a { flex: none; white-space: nowrap; }
 }
 
-@media (max-width: 374px) {
+@media (max-width: 359.98px) {
   .landing-topline .crumbs li:last-child { display: none; }
 }
 

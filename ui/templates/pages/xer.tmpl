@@ -1,8 +1,8 @@
 {{define "title"}}Open an .xer file without Primavera P6 | View MPP{{end}}
 
 {{define "head"}}
-<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-11">
-<link rel="stylesheet" href="/static/css/xer.css?v={{.Version}}-7">
+<link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-12">
+<link rel="stylesheet" href="/static/css/xer.css?v={{.Version}}-8">
 {{end}}
 
 {{define "xr-task-rows"}}
@@ -234,7 +234,9 @@
     </div>
     <div class="xr-survive__grid">
       <div class="xr-keep" data-appear="card">
-        <p class="xr-keep__title"><span class="xr-dot is-keep"></span>Comes across</p>
+        <div class="xr-keep__head">
+          <p class="xr-keep__title"><span class="xr-dot is-keep"></span>Comes across</p>
+        </div>
         <p>
           What comes across: activity names and identifiers, the work breakdown structure they sit in,
           start and finish dates, durations, progress, milestones, summary levels, the critical
@@ -243,29 +245,33 @@
         </p>
       </div>
       <div class="xr-left" data-appear="card">
-        <p class="xr-keep__title"><span class="xr-dot is-left"></span>Stays in P6</p>
-        <p class="xr-left__intro">What stays behind, and why you should know before you rely on it:</p>
-        <details class="xr-why">
-          <summary><strong>Float.</strong></summary>
-          <p>You can see which activities are marked critical. You cannot see how many days of total float the others have, which is the number a planner would reach for next.</p>
-        </details>
-        <details class="xr-why">
-          <summary><strong>Percent complete as P6 records it.</strong></summary>
-          <p>P6 lets every activity keep its progress in a different way - physically, by duration, or by units - and the chart does not follow that per-activity setting. Work marked finished is drawn as finished and work not yet started as untouched, which is right far more often than not. But an activity that is under way can show as untouched where P6 would put a figure against it. Read the bars as the schedule and the progress as an indication.</p>
-        </details>
-        <details class="xr-why">
-          <summary><strong>Calendars per activity.</strong></summary>
-          <p>P6 assigns a calendar to each activity; the chart keeps one project calendar and its non-working days. On a schedule that mixes six-day and seven-day working, the bars are the file's own dates, but the shading behind them is a simplification.</p>
-        </details>
-        <details class="xr-why">
-          <summary><strong>Cost and resource loading.</strong></summary>
-          <p>Resource names and assignments come across. Money, quantities and hour-by-hour spreading do not.</p>
-        </details>
-        <ul class="xr-left__more">
-          <li><strong>Activity codes and user-defined fields.</strong></li>
-          <li><strong>More than one baseline</strong>, and any comparison between them.</li>
-          <li><strong>Layouts, filters and grouping</strong> saved inside P6, which live in the database rather than in the file.</li>
-        </ul>
+        <div class="xr-left__head">
+          <p class="xr-keep__title"><span class="xr-dot is-left"></span>Stays in P6</p>
+          <p class="xr-left__intro">What stays behind, and why you should know before you rely on it:</p>
+        </div>
+        <div class="xr-left__body">
+          <details class="xr-why">
+            <summary><strong>Float.</strong></summary>
+            <p>You can see which activities are marked critical. You cannot see how many days of total float the others have, which is the number a planner would reach for next.</p>
+          </details>
+          <details class="xr-why">
+            <summary><strong>Percent complete as P6 records it.</strong></summary>
+            <p>P6 lets every activity keep its progress in a different way - physically, by duration, or by units - and the chart does not follow that per-activity setting. Work marked finished is drawn as finished and work not yet started as untouched, which is right far more often than not. But an activity that is under way can show as untouched where P6 would put a figure against it. Read the bars as the schedule and the progress as an indication.</p>
+          </details>
+          <details class="xr-why">
+            <summary><strong>Calendars per activity.</strong></summary>
+            <p>P6 assigns a calendar to each activity; the chart keeps one project calendar and its non-working days. On a schedule that mixes six-day and seven-day working, the bars are the file's own dates, but the shading behind them is a simplification.</p>
+          </details>
+          <details class="xr-why">
+            <summary><strong>Cost and resource loading.</strong></summary>
+            <p>Resource names and assignments come across. Money, quantities and hour-by-hour spreading do not.</p>
+          </details>
+          <ul class="xr-left__more">
+            <li><strong>Activity codes and user-defined fields.</strong></li>
+            <li><strong>More than one baseline</strong>, and any comparison between them.</li>
+            <li><strong>Layouts, filters and grouping</strong> saved inside P6, which live in the database rather than in the file.</li>
+          </ul>
+        </div>
       </div>
     </div>
     <p class="xr-oneway" data-appear>

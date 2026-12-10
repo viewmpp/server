@@ -62,7 +62,10 @@
 .wp-block a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .wp-block code { color: var(--text); font-size: .88em; }
 
-.wp-anatomy__grid, .wp-garbage__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 4vw, 64px); align-items: start; }
+.wp-anatomy__grid, .wp-garbage__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 4vw, 64px); align-items: center; }
+.wp-next { display: grid; gap: 3px; margin: 14px 0 0; padding: 0; list-style: none; }
+.home .wp-next li { margin: 0; padding: 2px 0; color: var(--secondary); font-size: 13px; line-height: 1.55; }
+.wp-next a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .wp-anatomy__art { display: grid; gap: 20px; padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: var(--home-surface); box-shadow: inset 0 1px 0 var(--glass-shine), 0 40px 80px -56px #1a3a2666; }
 .home.wp .wp-block .wp-sig__label, .home.wp .wp-block .wp-rename__title { margin: 0 0 10px; color: var(--text); font-size: 13px; font-weight: 600; }
 .home.wp .wp-block .wp-sig__bytes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
@@ -121,8 +124,7 @@
 .wp-here__grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 24px 56px; align-items: start; }
 .home.wp .wp-here h2 { margin: 0; }
 
-.wp-picture__head { margin-bottom: 8px; }
-.wp-picture__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 4vw, 64px); align-items: start; }
+.wp-picture__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 4vw, 64px); align-items: center; }
 .wp-qa { display: grid; gap: 16px; }
 .wp-qa__page { position: relative; aspect-ratio: 2148 / 900; overflow: hidden; border: 1px dashed var(--border-hover); border-radius: 14px; background: var(--home-surface); }
 .wp-qa__page img { filter: grayscale(1) contrast(.85); opacity: .55; }

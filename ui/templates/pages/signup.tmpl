@@ -1,7 +1,7 @@
 {{define "title"}}Sign up - View MPP{{end}}
 
 {{define "head"}}
-<link rel="stylesheet" href="/static/css/auth.css?v={{.Version}}-17">
+<link rel="stylesheet" href="/static/css/auth.css?v={{.Version}}-18">
 {{end}}
 
 {{define "main"}}
@@ -23,6 +23,7 @@
         <div class="field" data-rise="3">
           <label for="email">Email</label>
           <input id="email" type="email" name="email" value="{{.Form.Email}}"
+                 placeholder="name@company.com"
                  autocomplete="email" autocapitalize="none" spellcheck="false" autofocus required data-mailcheck
                  aria-describedby="email-suggest{{if $emailError}} email-error{{end}}{{if .Form.EmailTaken}} email-taken{{end}}"
                  {{if $emailError}}aria-invalid="true"{{end}}>
@@ -36,7 +37,7 @@
         <div class="field" data-rise="4">
           <label for="password">Password</label>
           <div class="auth-page__secret">
-            <input id="password" type="password" name="password" autocomplete="new-password" required
+            <input id="password" type="password" name="password" placeholder="Create a password" autocomplete="new-password" required
                    aria-describedby="{{if $passwordError}}password-error {{end}}password-hint"
                    {{if $passwordError}}aria-invalid="true"{{end}}>
             {{template "authreveal" .}}
