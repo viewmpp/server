@@ -1,7 +1,7 @@
 {{define "title"}}Share a project plan with people who have no MS Project{{end}}
 
 {{define "head"}}
-<link rel="stylesheet" href="/static/css/share-page.css?v={{.Version}}-11">
+<link rel="stylesheet" href="/static/css/share-page.css?v={{.Version}}-12">
 {{end}}
 
 {{define "main"}}
@@ -183,31 +183,32 @@
   </section>
 
   <section class="sh-faq" aria-labelledby="sharing-questions-title">
-    <div class="sh-wide">
-      <div class="sh-head sh-head--row" data-appear>
-        <h2 id="sharing-questions-title">Before you send it.</h2>
+    <div class="sh-wide sh-faq__grid">
+      <div class="sh-faq__aside" data-appear>
+        <p class="home-eyebrow">Sharing FAQ</p>
+        <h2 id="sharing-questions-title">Before you<br> send it.</h2>
         <a class="sh-text-link arrow-link" href="/examples"><span class="arrow-link__label">Explore more examples</span> <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="sh-chat" data-appear="card">
-        <details class="sh-q">
-          <summary><span class="sh-q__bubble">Does the recipient need an account?</span></summary>
-          <div class="sh-a"><span class="sh-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>No. They open the link and read the plan. They need an account only if they want to save plans of their own.</p></div>
+      <div class="sh-faq__list" data-appear="card">
+        <details class="sh-q" open>
+          <summary><span class="sh-q__n">01</span><span class="sh-q__text">Does the recipient need an account?</span><i class="sh-q__icon" aria-hidden="true"></i></summary>
+          <p>No. They open the link and read the plan. They need an account only if they want to save plans of their own.</p>
         </details>
         <details class="sh-q">
-          <summary><span class="sh-q__bubble">Can they change my schedule?</span></summary>
-          <div class="sh-a"><span class="sh-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>No. There is no editing anywhere in the product, for anyone. The file you uploaded is never modified and cannot be written back to.</p></div>
+          <summary><span class="sh-q__n">02</span><span class="sh-q__text">Can they change my schedule?</span><i class="sh-q__icon" aria-hidden="true"></i></summary>
+          <p>No. There is no editing anywhere in the product, for anyone. The file you uploaded is never modified and cannot be written back to.</p>
         </details>
         <details class="sh-q">
-          <summary><span class="sh-q__bubble">What if I send the wrong plan?</span></summary>
-          <div class="sh-a"><span class="sh-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>Make it private again and the link dies immediately, including for people who already have it. Access is checked on every request, not baked into the link.</p></div>
+          <summary><span class="sh-q__n">03</span><span class="sh-q__text">What if I send the wrong plan?</span><i class="sh-q__icon" aria-hidden="true"></i></summary>
+          <p>Make it private again and the link dies immediately, including for people who already have it. Access is checked on every request, not baked into the link.</p>
         </details>
         <details class="sh-q">
-          <summary><span class="sh-q__bubble">Can I stop the link spreading?</span></summary>
-          <div class="sh-a"><span class="sh-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>Make it private again - that kills it for everyone at once, on any plan. On Pro you can instead put a password on the link, so it asks before showing anything and forwarding it alone is not enough. That password holds while Pro is active; if it lapses the link turns private.</p></div>
+          <summary><span class="sh-q__n">04</span><span class="sh-q__text">Can I stop the link spreading?</span><i class="sh-q__icon" aria-hidden="true"></i></summary>
+          <p>Make it private again - that kills it for everyone at once, on any plan. On Pro you can instead put a password on the link, so it asks before showing anything and forwarding it alone is not enough. That password holds while Pro is active; if it lapses the link turns private.</p>
         </details>
         <details class="sh-q">
-          <summary><span class="sh-q__bubble">Will they see the same dates I see?</span></summary>
-          <div class="sh-a"><span class="sh-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>Yes. Everything is read out of your file rather than recalculated - the same hierarchy, dates, durations, dependencies, critical tasks and calendar. Only the styling is ours.</p></div>
+          <summary><span class="sh-q__n">05</span><span class="sh-q__text">Will they see the same dates I see?</span><i class="sh-q__icon" aria-hidden="true"></i></summary>
+          <p>Yes. Everything is read out of your file rather than recalculated - the same hierarchy, dates, durations, dependencies, critical tasks and calendar. Only the styling is ours.</p>
         </details>
       </div>
     </div>

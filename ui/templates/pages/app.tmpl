@@ -7,7 +7,7 @@
 {{end}}
 
 {{define "head"}}
-<link rel="stylesheet" href="/static/css/index.css?v={{.Version}}-33">
+<link rel="stylesheet" href="/static/css/index.css?v={{.Version}}-34">
 {{end}}
 
 {{define "main"}}
@@ -253,34 +253,41 @@
 
   <div role="region" class="ix-faq" aria-labelledby="faq-title">
     <div class="ix-wide">
-      <div class="ix-head" data-appear>
-        <p class="home-eyebrow">Before you drop a file</p>
-        <h2 id="faq-title">Questions<br> about the viewer.</h2>
+      <div class="ix-head ix-faq__head" data-appear>
+        <div>
+          <p class="home-eyebrow">Before you drop a file</p>
+          <h2 id="faq-title">Questions<br> about the viewer.</h2>
+        </div>
+        <a class="ix-faq__more arrow-link" href="/examples"><span class="arrow-link__label">Explore sample plans</span> <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="ix-faq__grid">
-        <details class="ix-q" data-appear="card">
-          <summary><span class="ix-q__n">Q1</span><span class="ix-q__text">Do I need Microsoft Project installed?</span><i aria-hidden="true"></i></summary>
-          <p>No. The file is read on the server and drawn as a chart in your browser. Nothing is installed on your machine, and no licence is involved.</p>
+      <div class="ix-chat" data-appear="card">
+        <div class="ix-chat__bar" aria-hidden="true">
+          <span class="ix-chat__who"><i></i>ViewMPP</span>
+          <span class="ix-chat__hint">Select a question</span>
+        </div>
+        <details class="ix-q" open>
+          <summary><span class="ix-q__bubble">Do I need Microsoft Project installed?<i class="ix-q__cue" aria-hidden="true"></i></span></summary>
+          <div class="ix-a"><span class="ix-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>No. The file is read on the server and drawn as a chart in your browser. Nothing is installed on your machine, and no licence is involved.</p></div>
         </details>
-        <details class="ix-q" data-appear="card">
-          <summary><span class="ix-q__n">Q2</span><span class="ix-q__text">Is my file stored anywhere?</span><i aria-hidden="true"></i></summary>
-          <p>No. The file is read in memory and never written to disk or to a database. If you are not signed in, nothing about the plan survives the request - reloading the page loses it, which is why there is nothing to delete later.</p>
+        <details class="ix-q">
+          <summary><span class="ix-q__bubble">Is my file stored anywhere?<i class="ix-q__cue" aria-hidden="true"></i></span></summary>
+          <div class="ix-a"><span class="ix-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>No. The file is read in memory and never written to disk or to a database. If you are not signed in, nothing about the plan survives the request - reloading the page loses it, which is why there is nothing to delete later.</p></div>
         </details>
-        <details class="ix-q" data-appear="card">
-          <summary><span class="ix-q__n">Q3</span><span class="ix-q__text">Which versions of .mpp open?</span><i aria-hidden="true"></i></summary>
-          <p>Files saved by Microsoft Project 2003, 2010, 2016 and 2021 all open through the same reader, along with Project XML (MSPDI) files. The format generation is detected automatically.</p>
+        <details class="ix-q">
+          <summary><span class="ix-q__bubble">Which versions of .mpp open?<i class="ix-q__cue" aria-hidden="true"></i></span></summary>
+          <div class="ix-a"><span class="ix-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>Files saved by Microsoft Project 2003, 2010, 2016 and 2021 all open through the same reader, along with Project XML (MSPDI) files. The format generation is detected automatically.</p></div>
         </details>
-        <details class="ix-q" data-appear="card">
-          <summary><span class="ix-q__n">Q4</span><span class="ix-q__text">Can I edit the schedule here?</span><i aria-hidden="true"></i></summary>
-          <p>No. This is a viewer: it shows what the file already contains and never changes dates, durations or dependencies. Nothing you do here can alter the plan the sender holds.</p>
+        <details class="ix-q">
+          <summary><span class="ix-q__bubble">Can I edit the schedule here?<i class="ix-q__cue" aria-hidden="true"></i></span></summary>
+          <div class="ix-a"><span class="ix-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>No. This is a viewer: it shows what the file already contains and never changes dates, durations or dependencies. Nothing you do here can alter the plan the sender holds.</p></div>
         </details>
-        <details class="ix-q" data-appear="card">
-          <summary><span class="ix-q__n">Q5</span><span class="ix-q__text">How large a file can I open?</span><i aria-hidden="true"></i></summary>
-          <p>Up to 10 MB, with or without an account. A plan with well over a thousand tasks fits comfortably inside that. Pro raises the limit to 50 MB.</p>
+        <details class="ix-q">
+          <summary><span class="ix-q__bubble">How large a file can I open?<i class="ix-q__cue" aria-hidden="true"></i></span></summary>
+          <div class="ix-a"><span class="ix-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>Up to 10 MB, with or without an account. A plan with well over a thousand tasks fits comfortably inside that. Pro raises the limit to 50 MB.</p></div>
         </details>
-        <details class="ix-q" data-appear="card">
-          <summary><span class="ix-q__n">Q6</span><span class="ix-q__text">Does it work on a Mac or on Linux?</span><i aria-hidden="true"></i></summary>
-          <p>Yes. Everything happens in the browser, so the operating system does not matter. This is the usual reason people arrive: Microsoft Project has no macOS version at all.</p>
+        <details class="ix-q">
+          <summary><span class="ix-q__bubble">Does it work on a Mac or on Linux?<i class="ix-q__cue" aria-hidden="true"></i></span></summary>
+          <div class="ix-a"><span class="ix-typing" aria-hidden="true"><i></i><i></i><i></i></span><p>Yes. Everything happens in the browser, so the operating system does not matter. This is the usual reason people arrive: Microsoft Project has no macOS version at all.</p></div>
         </details>
       </div>
     </div>
