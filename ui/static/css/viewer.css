@@ -433,11 +433,15 @@
 .app .bar__account .menu__sep { margin: 5px 6px; }
 
 .app .bar__account > .theme {
+  --theme-pad: 2px;
+  --theme-gap: 1px;
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  gap: 1px;
+  gap: var(--theme-gap);
   margin: 0;
-  padding: 2px;
+  padding: var(--theme-pad);
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--bg-secondary);
@@ -449,7 +453,7 @@
   height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 999px;
   background: transparent;
   color: var(--secondary);
   cursor: pointer;
@@ -460,6 +464,11 @@
   background: var(--home-surface);
   color: var(--main);
   box-shadow: 0 1px 3px var(--glass-shadow), inset 0 0 0 1px color-mix(in srgb, var(--line) 90%, transparent);
+}
+:root[data-theme-mode] .app .bar__account > .theme .theme__btn.is-active {
+  background: transparent;
+  box-shadow: none;
+  color: var(--main);
 }
 .app .bar__signin { border-radius: 999px; padding-inline: 16px; }
 

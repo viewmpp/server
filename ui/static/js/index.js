@@ -133,13 +133,22 @@ void main(){
     let lit = '';
     const lightCard = (L) => {
       if (!card || !dropEl) return;
-      const hits = L.map((l, i) => {
+      const project = (l, i) => {
         const dx = l[0] - card.c[0];
         const dy = l[1] - card.c[1];
-        const k = Math.min(1, 1 / Math.max(Math.abs(dx) / card.hx, Math.abs(dy) / card.hy, 1e-6));
-        return { x: 50 + (dx * k / card.hx) * 50, y: 50 - (dy * k / card.hy) * 50, s: Math.min(1, POWER[i] * Math.exp(-(dx * dx + dy * dy) / 0.35) * 1.6) };
-      }).sort((m, n) => n.s - m.s);
-      const next = `${hits[0].x.toFixed(1)}|${hits[0].y.toFixed(1)}|${hits[0].s.toFixed(2)}|${hits[1].x.toFixed(1)}|${hits[1].y.toFixed(1)}|${hits[1].s.toFixed(2)}`;
+        const ax = dx / card.hx;
+        const ay = dy / card.hy;
+        const norm = Math.pow(Math.pow(Math.abs(ax), 4) + Math.pow(Math.abs(ay), 4), 0.25);
+        const k = Math.min(1, 1 / Math.max(norm, 1e-6));
+        return {
+          x: 50 + ax * k * 50,
+          y: 50 - ay * k * 50,
+          s: Math.min(1, POWER[i] * Math.exp(-(dx * dx + dy * dy) / 0.35) * 1.6),
+        };
+      };
+      const h0 = project(L[0], 0);
+      const h1 = project(L[1], 1);
+      const next = `${h0.x.toFixed(1)}|${h0.y.toFixed(1)}|${h0.s.toFixed(2)}|${h1.x.toFixed(1)}|${h1.y.toFixed(1)}|${h1.s.toFixed(2)}`;
       if (next === lit) return;
       lit = next;
       const v = next.split('|');
@@ -166,7 +175,7 @@ void main(){
     let raf = 0, visible = true, shown = false;
     const still = reduce || !matchMedia('(pointer: fine)').matches;
 
-    const frame = (now) => {
+    const render = (now) => {
       sx += (tx - sx) * 0.03;
       const t = still ? 0 : (now - start) / 1000;
       const L = base.map((b, i) => [b[0] + Math.sin(t * (0.11 + i * 0.04) + i * 2.1) * 0.035 + sx * (1 - i * 0.3), b[1] + Math.cos(t * (0.09 + i * 0.03) + i * 1.3) * 0.025]);
@@ -177,6 +186,9 @@ void main(){
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       lightCard(L);
       if (!shown) { shown = true; canvas.classList.add('is-on'); }
+    };
+    const frame = (now) => {
+      render(now);
       raf = !still && visible && !document.hidden ? requestAnimationFrame(frame) : 0;
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -186,7 +198,12 @@ void main(){
     kick();
     setTimeout(() => { size(); kick(); }, 1600);
 
-    new MutationObserver(() => { applyTheme(); kick(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    document.addEventListener('mpp:theme', () => {
+      applyTheme();
+      render(performance.now());
+      kick();
+    });
+    new MutationObserver(() => { applyTheme(); render(performance.now()); kick(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     let timer = 0;
     addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { size(); kick(); }, 120); });
     document.addEventListener('visibilitychange', kick);
@@ -199,6 +216,7 @@ void main(){
         if (e.clientY > r.bottom) return;
         tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2))) * 0.05;
       }, { passive: true });
+      document.documentElement.addEventListener('pointerleave', () => { tx = 0; }, { passive: true });
     }
   };
   const live = () => {
