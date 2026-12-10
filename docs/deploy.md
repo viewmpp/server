@@ -22,8 +22,13 @@ docker-compose.dev.yaml     override: loopback ports for host development
 docker-compose.prod.yaml    override: caddy
 remote/production/Caddyfile mounted read-only into the caddy container
 remote/setup/init.sh        one-time provisioning of a fresh server
-remote/production/mpp-backup.service   nightly database backup
-remote/production/mpp-backup.timer     schedule for it
+remote/production/viewmpp-backup.service   nightly database backup
+remote/production/viewmpp-backup.timer     schedule for it
+remote/production/sshd-viewmpp.conf        ssh accepts keys only
+remote/production/fail2ban-viewmpp.local   bans addresses that keep failing at ssh
+remote/production/journald-viewmpp.conf    caps the journal at 500 MB
+remote/workstation/pull-backups.sh         off-site copy, run on the workstation
+remote/workstation/viewmpp-pull.*          daily schedule for it
 .env.example                template for the .env that lives on the host
 ```
 
@@ -144,6 +149,14 @@ docker compose -f docker-compose.yaml -f docker-compose.prod.yaml up -d --build
 `server:local`, so a plain `up -d` reuses the existing layers and quietly keeps
 running the old binary.
 
+Every build leaves its layers in the build cache, and nothing else clears it. By
+December 2026 it held 20 GB of the 38 GB disk, and the nightly backup refuses to
+run below 1 GB free. Clear what is older than a week after each deploy:
+
+```bash
+docker builder prune -f --filter until=168h
+```
+
 **When the contract gains a field, the server goes first.** The server decodes
 contracts with unknown fields refused, so a parser that already sends a new field
 to an old server breaks every upload until the server catches up. Release the
@@ -164,11 +177,17 @@ Since the diagnostics server was added, the surest proof that the new binary is
 live is asking it - see below.
 
 Caddy has no build stage, so a `Caddyfile` change on its own only needs the
-container recreated:
+container restarted:
 
 ```bash
-docker compose -f docker-compose.yaml -f docker-compose.prod.yaml up -d caddy
+docker compose -f docker-compose.yaml -f docker-compose.prod.yaml restart caddy
 ```
+
+`up -d caddy` is not enough here. Compose sees no change in the service
+definition and leaves the container running, and the running container keeps
+reading the old file: `git pull` replaces the `Caddyfile` with a new one, while a
+single-file bind mount stays attached to the file that was there at start.
+`caddy-data` survives the restart, so the certificates are not issued again.
 
 Diagnostics
 -----------
@@ -403,25 +422,64 @@ gigabyte free: a backup must not be the thing that fills the disk and stops
 Postgres accepting writes. Output goes to the journal - `journalctl -u
 viewmpp-backup`.
 
-**The off-site copy is manual.** From the workstation:
+**The workstation pulls the off-site copy every day.** It used to be a manual
+habit, and in December 2026 the newest copy on the workstation was three months
+old. Now `remote/workstation/pull-backups.sh` copies new dumps into
+`~/dev/backups/viewmpp`, checks that the newest one is a `pg_dump` archive and
+no more than two days old, then keeps the newest 30. A user timer runs it at
+04:30 UTC, after the server's own run, and `Persistent=true` catches up on a day
+the machine was off.
 
-```bash
-rsync -av dzenthai@viewmpp.com:/var/backups/viewmpp/ ~/dev/backups/viewmpp/
-find ~/dev/backups/viewmpp -maxdepth 1 -type f -name 'viewmpp-*.dump' | sort | head -n -30 | xargs -r rm --
+It connects with a key of its own that has no passphrase, so the timer needs
+nobody at the keyboard. The server lets that key do one thing - read the backup
+directory - through its line in `~dzenthai/.ssh/authorized_keys`:
+
+```
+restrict,command="/usr/bin/rrsync -ro /var/backups/viewmpp" ssh-ed25519 AAAA... viewmpp-backup-pull
 ```
 
-The second line is not housekeeping. The privacy page promises that a deleted
+No shell, no forwarding, no writes, no other path. A stolen key gives away the
+dumps and nothing else, though the dumps are the whole database, so the
+workstation disk is where they need protecting.
+
+Setup on the workstation, once:
+
+```bash
+ssh-keygen -t ed25519 -N '' -C viewmpp-backup-pull -f ~/.ssh/id_ed25519_viewmpp_backup
+cat >> ~/.ssh/config <<'EOF'
+
+Host viewmpp-backup
+    HostName viewmpp.com
+    User dzenthai
+    IdentityFile ~/.ssh/id_ed25519_viewmpp_backup
+    IdentitiesOnly yes
+EOF
+mkdir -p ~/.config/systemd/user
+ln -sf ~/dev/projects/viewmpp/server/remote/workstation/viewmpp-pull.service ~/.config/systemd/user/
+ln -sf ~/dev/projects/viewmpp/server/remote/workstation/viewmpp-pull.timer ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now viewmpp-pull.timer
+```
+
+then put the public key on the server behind the `restrict,command=...` prefix
+above, and run `remote/workstation/pull-backups.sh` once by hand: the first
+connection asks about the host key, and the timer has no terminal to ask in.
+After that `systemctl --user start viewmpp-pull` runs it on demand - before
+anything risky, for one - and `journalctl --user -u viewmpp-pull` shows what it
+did.
+
+The pruning is not housekeeping. The privacy page promises that a deleted
 account leaves the backups within 30 days, and a plain `rsync` never removes
 anything: without the pruning, every dump ever pulled stays on the workstation
 and the promise is false. The pruning keeps the same 30 copies the server keeps,
-counted locally rather than mirrored with `--delete`, so a compromised server
-still cannot reach the off-site copies and empty them.
+counted locally rather than mirrored with `--delete`, and a copy already pulled
+is never overwritten (`--ignore-existing`), so a compromised server cannot empty
+or spoil the off-site copies.
 
 Pulled rather than pushed on purpose: the server holds no credentials for
-anywhere else, so a compromised server cannot reach or destroy the copies. It is
-a habit, not a schedule - weekly, and before anything risky. Hetzner's own image
-backups cover a dead machine but not a deleted row, and they live in the same
-account, so they are not the off-site copy.
+anywhere else, so a compromised server cannot reach or destroy the copies.
+Hetzner's own image backups cover a dead machine but not a deleted row, and they
+live in the same account, so they are not the off-site copy.
 
 Restoring has been rehearsed end to end, including dropping the production
 database: stop `server` so nothing writes, drop and recreate the database,
@@ -430,9 +488,52 @@ the stack up. `migrate` finds the version already recorded in the dump and does
 nothing. The last step is not "the data is back" but "the site opens" - the
 rehearsal ended with a restored database behind a stack that was still down.
 
-Not done: the dumps are not encrypted, and nothing checks that the nightly run
-actually happened. Both matter more once the database holds somebody else's
-plans.
+The pull doubles as the check that the nightly run happened: when the newest
+dump is more than two days old the unit fails, and `systemctl --user status
+viewmpp-pull` says so. Not done: the dumps are not encrypted, and a failed pull
+is only noticed when someone looks. Both matter more once the database holds
+somebody else's plans.
+
+Hardening
+---------
+
+SSH accepts keys only. Password logins were on until December 2026, and the
+journal showed about 22,000 failed attempts a day, nearly all against `root` and
+made-up user names. Three files in `remote/production` deal with it:
+
+- `sshd-viewmpp.conf` goes to `/etc/ssh/sshd_config.d/10-viewmpp.conf`. The
+  `10-` matters: sshd keeps the first value it reads for each option, and
+  Ubuntu's cloud image ships `50-cloud-init.conf` with `PasswordAuthentication
+  yes`.
+- `fail2ban-viewmpp.local` goes to `/etc/fail2ban/jail.d/viewmpp.local`. An
+  address is banned for an hour after five failures in ten minutes, and for
+  longer each time it comes back, up to a week.
+- `journald-viewmpp.conf` goes to `/etc/systemd/journald.conf.d/viewmpp.conf`
+  and caps the journal at 500 MB. It had grown to 2.3 GB, mostly sshd noise.
+
+As root, after `git pull`:
+
+```bash
+cd /viewmpp/server/remote/production
+install -m 644 sshd-viewmpp.conf /etc/ssh/sshd_config.d/10-viewmpp.conf
+sshd -t && systemctl reload ssh
+apt-get install -y fail2ban
+install -m 644 fail2ban-viewmpp.local /etc/fail2ban/jail.d/viewmpp.local
+fail2ban-client -t && systemctl restart fail2ban
+mkdir -p /etc/systemd/journald.conf.d
+install -m 644 journald-viewmpp.conf /etc/systemd/journald.conf.d/viewmpp.conf
+systemctl restart systemd-journald
+journalctl --vacuum-size=500M
+```
+
+Keep the session open and log in from a second terminal before closing it.
+`sshd -T | grep -E '^(passwordauthentication|permitrootlogin) '` should print
+`no` and `without-password`, and `fail2ban-client status sshd` lists the banned
+addresses.
+
+`ufw` stays off. Docker writes its own iptables rules for published ports and
+they bypass `ufw` anyway (see the traps below); sshd, the only other thing
+listening, is covered by keys and fail2ban.
 
 Logs
 ----

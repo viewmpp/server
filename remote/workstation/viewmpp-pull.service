@@ -1,0 +1,8 @@
+[Unit]
+Description=Pull View MPP database backups
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/dev/projects/viewmpp/server/remote/workstation/pull-backups.sh
