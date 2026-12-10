@@ -823,16 +823,262 @@ dialog.viewer-surface::backdrop { background: #10111380; backdrop-filter: blur(6
 .side .menu__item:hover .ico { color: var(--text); }
 .side .menu__sep { margin: 5px 6px; }
 
-.notifications .toast { border: 1px solid var(--glass-edge, var(--line)); border-radius: 16px; background: color-mix(in srgb, var(--home-surface) 88%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: inset 0 1px 0 var(--glass-shine), 0 1px 2px #0000000f, 0 22px 48px -22px #0000004d; }
-.notifications .toast.toast--flash { max-width: min(26rem, 100%); background: color-mix(in srgb, var(--home-surface) 88%, transparent); border-color: var(--glass-edge, var(--line)); }
-.notifications .toast__surface { gap: 12px; padding: 14px 12px 14px 16px; }
-.notifications .toast--flash .toast__surface::before { content: ""; flex: none; align-self: flex-start; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--main); box-shadow: 0 0 0 4px color-mix(in srgb, var(--main) 16%, transparent); }
-.notifications .toast__text { color: var(--text); font-size: 14px; line-height: 1.5; font-variant-numeric: lining-nums proportional-nums; }
-.notifications .toast__close { width: 30px; height: 30px; border-radius: 9px; color: var(--secondary); font-size: 18px; }
-.notifications .toast__close:hover { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); }
-.notifications .toast__close:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--main) 30%, transparent); }
-.notifications .toast__timer { height: 3px; background: color-mix(in srgb, var(--text) 6%, transparent); }
-.notifications .toast__progress { background: linear-gradient(90deg, color-mix(in srgb, var(--main) 55%, transparent), var(--main)); border-radius: 0 2px 2px 0; }
+/* Liquid Glass notifications & toasts */
+.notifications {
+  --toast-bg-top: rgba(255, 255, 255, .90);
+  --toast-bg-bottom: rgba(246, 250, 247, .82);
+  --toast-caustic: rgba(31, 107, 58, .09);
+  --toast-rim-hot: rgba(255, 255, 255, 1);
+  --toast-rim-accent: rgba(34, 148, 82, .34);
+  --toast-rim-side: rgba(255, 255, 255, .82);
+  --toast-rim-low: rgba(17, 38, 26, .08);
+  --toast-outline: rgba(17, 36, 24, .085);
+  --toast-inset: rgba(255, 255, 255, .95);
+  --toast-shadow: 0 1px 2px rgba(17, 28, 21, .05), 0 10px 28px -12px rgba(17, 34, 23, .16), 0 24px 56px -22px rgba(17, 34, 23, .22);
+  --toast-dot-core: radial-gradient(circle at 34% 30%, #48b870, #1f6b3a 74%);
+  --toast-dot-ring: rgba(31, 107, 58, .15);
+  --toast-dot-glow: rgba(31, 107, 58, .28);
+  --toast-track: rgba(17, 38, 26, .08);
+  --toast-bar: linear-gradient(90deg, rgba(31, 107, 58, .30), #1f6b3a 74%, #35995a);
+  --solid-fill: var(--action-bg);
+  --solid-fill-hover: var(--action-hover);
+  --on-solid-fill: var(--action-ink);
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  gap: 10px;
+}
+
+:root[data-theme="dark"] .notifications {
+  --toast-bg-top: rgba(30, 35, 33, .84);
+  --toast-bg-bottom: rgba(15, 18, 17, .92);
+  --toast-caustic: rgba(98, 230, 152, .16);
+  --toast-rim-hot: rgba(255, 255, 255, .92);
+  --toast-rim-accent: rgba(102, 232, 156, .66);
+  --toast-rim-side: rgba(255, 255, 255, .24);
+  --toast-rim-low: rgba(255, 255, 255, .04);
+  --toast-outline: rgba(0, 0, 0, .58);
+  --toast-inset: rgba(255, 255, 255, .10);
+  --toast-shadow: 0 1px 2px rgba(0, 0, 0, .48), 0 14px 36px -12px rgba(0, 0, 0, .72), 0 32px 72px -24px rgba(0, 0, 0, .86), 0 0 28px -12px rgba(84, 214, 140, .18);
+  --toast-dot-core: radial-gradient(circle at 34% 30%, #dcffea, #7cd89c 68%, #4ab874 100%);
+  --toast-dot-ring: rgba(124, 216, 156, .18);
+  --toast-dot-glow: rgba(102, 230, 154, .42);
+  --toast-track: rgba(255, 255, 255, .07);
+  --toast-bar: linear-gradient(90deg, rgba(124, 216, 156, .28), #85dca4 74%, #c6ffe0);
+}
+
+.notifications .toast {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background:
+    radial-gradient(46% 150% at 8% 50%, var(--toast-caustic), transparent 70%),
+    linear-gradient(180deg, var(--toast-bg-top), var(--toast-bg-bottom));
+  -webkit-backdrop-filter: blur(28px) saturate(1.85);
+  backdrop-filter: blur(28px) saturate(1.85);
+  box-shadow:
+    0 0 0 1px var(--toast-outline),
+    inset 0 1px 0 var(--toast-inset),
+    var(--toast-shadow);
+  animation: toast-liquid-in .38s var(--ease-out) both;
+}
+
+.notifications .toast::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  background:
+    radial-gradient(38% 120% at 6% 0%, var(--toast-rim-hot) 0%, var(--toast-rim-accent) 42%, transparent 78%),
+    radial-gradient(32% 100% at 94% 0%, var(--toast-rim-side) 0%, transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--toast-rim-side) 70%, transparent) 0%, var(--toast-rim-low) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.notifications .toast.toast--flash {
+  max-width: min(26.5rem, 100%);
+  background:
+    radial-gradient(46% 150% at 8% 50%, var(--toast-caustic), transparent 70%),
+    linear-gradient(180deg, var(--toast-bg-top), var(--toast-bg-bottom));
+  border-color: transparent;
+}
+
+.notifications .toast__surface {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 11px 10px 11px 16px;
+}
+
+.notifications .toast--flash .toast__surface::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--toast-dot-core);
+  box-shadow:
+    0 0 0 4px var(--toast-dot-ring),
+    0 0 12px 0 var(--toast-dot-glow);
+}
+
+.notifications .toast__text {
+  color: var(--text);
+  font-size: 13.75px;
+  font-weight: 500;
+  line-height: 1.42;
+  letter-spacing: -.012em;
+  font-variant-numeric: lining-nums proportional-nums;
+}
+
+.notifications .offer__text {
+  color: color-mix(in srgb, var(--text) 86%, var(--secondary));
+  font-size: 13.5px;
+  font-weight: 450;
+  line-height: 1.42;
+  letter-spacing: -.01em;
+}
+
+.notifications .toast .btn--sm {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+
+.notifications .toast .btn--primary {
+  border: 1px solid color-mix(in srgb, var(--action-bg) 78%, #000);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--action-bg) 82%, #fff), var(--action-bg));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), 0 6px 16px -8px color-mix(in srgb, var(--action-bg) 68%, transparent);
+}
+
+.notifications .toast__close {
+  flex: none;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 2px;
+  border-radius: 50%;
+  color: var(--secondary);
+  font-size: 16px;
+  line-height: 1;
+  transition: background-color .18s var(--ease-out), color .18s var(--ease-out), transform .14s var(--ease-out);
+}
+
+.notifications .toast__close-ico {
+  display: block;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.notifications .toast__close:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+}
+
+.notifications .toast__close:active {
+  transform: scale(.92);
+}
+
+.notifications .toast__close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--main) 32%, transparent);
+}
+
+.notifications .toast__timer {
+  position: absolute;
+  inset: auto 18px 0;
+  z-index: 3;
+  height: 2px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--toast-track);
+  transition: opacity .2s var(--ease-out);
+}
+
+.notifications .toast:hover .toast__timer {
+  opacity: .55;
+}
+
+.notifications .toast__progress {
+  border-radius: 999px;
+  background: var(--toast-bar);
+  box-shadow: 0 0 8px var(--toast-dot-glow);
+}
+
+@keyframes toast-liquid-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(.96);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .notifications {
+    left: 14px;
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    max-width: none;
+    align-items: center;
+  }
+
+  .notifications .toast,
+  .notifications .toast.toast--flash {
+    width: min(100%, 420px);
+    max-width: 100%;
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .notifications .toast,
+  .notifications .toast.toast--flash {
+    background: var(--home-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 0 0 1px var(--border-hover), var(--shadow-md);
+  }
+
+  .notifications .toast::before {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .notifications .toast {
+    border: 1px solid CanvasText;
+  }
+
+  .notifications .toast::before {
+    display: none;
+  }
+}
 
 @media (min-width: 601px) {
   .app .details { position: absolute; inset: 0 0 0 auto; z-index: 25; width: min(364px, 100%); border-left: 1px solid var(--line); box-shadow: -18px 0 48px -24px var(--glass-shadow), -1px 0 0 var(--line); }
@@ -842,7 +1088,6 @@ dialog.viewer-surface::backdrop { background: #10111380; backdrop-filter: blur(6
 .app .gantt_scale_cell { font-size: max(10px, calc(12px * var(--gantt-size, 1))); }
 .gantt_container .gantt_task_scale { font-size: max(10px, calc(14px * var(--gantt-size, 1))); }
 .notifications:not(.is-viewer) > [data-viewer-notice] { display: none !important; }
-.notifications { --solid-fill: var(--action-bg); --solid-fill-hover: var(--action-hover); --on-solid-fill: var(--action-ink); }
 .compare .compare__tools .btn--icon { width: 36px; height: 36px; padding: 0; border-radius: 10px; font-size: 20px; line-height: 1; color: var(--secondary); }
 .compare .compare__tools .btn--icon:hover { color: var(--text); }
 

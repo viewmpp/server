@@ -1,7 +1,7 @@
 {{define "title"}}Your projects - View MPP{{end}}
 
 {{define "head"}}
-<link rel="stylesheet" href="/static/css/projects.css?v={{.Version}}-3">
+<link rel="stylesheet" href="/static/css/projects.css?v={{.Version}}-7">
 {{end}}
 
 {{define "main"}}
@@ -30,27 +30,39 @@
     <ul class="pj-grid" data-pj-grid>
       {{range .Form}}
         <li class="pj-card" data-name="{{.FileName}}">
-          <div class="pj-cover" data-pj-cover="{{.FileName}}" aria-hidden="true">
-            <span class="pj-cover__bars"></span>
-            <span class="pj-cover__ext" data-pj-ext></span>
+          <div class="pj-preview" aria-hidden="true">
+            <svg class="pj-gantt{{if and .Preview .Preview.HasProgress}} pj-gantt--progress{{end}}" viewBox="0 0 360 112" preserveAspectRatio="xMidYMid meet">
+              <g class="pj-gantt__grid">
+                <line x1="102" y1="0" x2="102" y2="112"/>
+                <line x1="180" y1="0" x2="180" y2="112"/>
+                <line x1="258" y1="0" x2="258" y2="112"/>
+              </g>
+              {{with .Preview}}{{range .SVGBars}}
+                {{if eq .Kind 2}}
+                  <rect class="pj-gantt__ms" x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" rx="{{.R}}" transform="rotate(45 {{.MidX}} {{.MidY}})"/>
+                {{else}}
+                  <rect class="pj-gantt__bar{{if eq .Kind 1}} pj-gantt__bar--sum{{end}}" x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" rx="{{.R}}"/>
+                  {{if .HasFill}}<rect class="pj-gantt__fill{{if eq .Kind 1}} pj-gantt__fill--sum{{end}}" x="{{.X}}" y="{{.Y}}" width="{{.FillW}}" height="{{.H}}" rx="{{.R}}"/>{{end}}
+                {{end}}
+              {{end}}{{end}}
+            </svg>
           </div>
           <div class="pj-card__body">
             <h2 class="pj-card__name"><a href="/p/{{.PublicID}}">{{.FileName}}</a></h2>
+            {{with .Preview}}{{with .Summary}}<p class="pj-card__summary">{{.}}</p>{{end}}{{end}}
             <div class="pj-card__meta">
               <time datetime="{{.CreatedAt.Format "2006-01-02"}}">{{.CreatedAt.Format "2 Jan 2006"}}</time>
               <span class="pj-access pj-access--{{.Access}}">
-                {{if eq .Access "private"}}<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="9" width="10" height="7.5" rx="1.8"/><path d="M7.5 9V7a2.5 2.5 0 0 1 5 0v2"/></svg>
-                {{else if eq .Access "protected"}}<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="12" r="3"/><path d="m9.2 9.8 6-6m-2 2 1.8 1.8"/></svg>
-                {{else}}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.7.7M11.5 8.5a3 3 0 0 0-4.2 0l-2.4 2.4a3 3 0 0 0 4.2 4.2l.7-.7"/></svg>{{end}}
-                {{.Access}}
+                {{if eq .Access "private"}}<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7.2" width="9" height="6.3" rx="1.6"/><path d="M5.75 7.2V5.4a2.25 2.25 0 0 1 4.5 0v1.8"/></svg>
+                {{else}}<i class="pj-access__dot" aria-hidden="true"></i>{{end}}
+                <span>{{.Access}}</span>
               </span>
             </div>
           </div>
           <form class="pj-del" action="/p/{{.PublicID}}/delete" method="POST" data-confirm="Delete {{.FileName}}?">
             <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
-            <button class="pj-del__btn" type="submit">
+            <button class="pj-del__btn" type="submit" aria-label="Delete {{.FileName}}" title="Delete">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6h11M8 6V4.5h4V6m-6 0 .6 9.6a1.5 1.5 0 0 0 1.5 1.4h3.8a1.5 1.5 0 0 0 1.5-1.4L14 6"/></svg>
-              <span>Delete</span>
             </button>
           </form>
         </li>
@@ -96,5 +108,5 @@
     }
   });
 </script>
-<script src="/static/js/projects.js?v={{.Version}}-1"></script>
+<script src="/static/js/projects.js?v={{.Version}}-3"></script>
 {{end}}

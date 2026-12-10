@@ -358,6 +358,10 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if err = h.store.BackfillPreviews(r.Context(), projects, previewBackfillCap); err != nil {
+		h.logger.Warn("project preview backfill failed", "err", err)
+	}
+
 	saved, err := h.store.CountByUserID(r.Context(), u.ID)
 	if err != nil {
 		htmlutil.ServerErrorResponse(w, r, err, h.logger)

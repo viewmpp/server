@@ -111,8 +111,8 @@ window.addEventListener('pageshow',function(){var h=document.querySelector('[dat
 <link rel="preload" href="/static/fonts/mona-sans-medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/mona-sans-semibold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/css/app.css?v={{.Version}}-6">
-<link rel="stylesheet" href="/static/css/home.css?v={{.Version}}-32">
-<link rel="stylesheet" href="/static/css/viewer.css?v={{.Version}}-18">
+<link rel="stylesheet" href="/static/css/home.css?v={{.Version}}-33">
+<link rel="stylesheet" href="/static/css/viewer.css?v={{.Version}}-19">
 {{block "head" .}}{{end}}
 </head>
 <body>
@@ -191,7 +191,7 @@ window.addEventListener('pageshow',function(){var h=document.querySelector('[dat
   <div class="toast toast--flash" id="flash-message">
     <div class="toast__surface">
       <span class="toast__text" role="status">{{.}}</span>
-      <button class="toast__close" type="button" data-toast-close aria-label="Dismiss notification">&times;</button>
+      <button class="toast__close" type="button" data-toast-close aria-label="Dismiss notification"><svg class="toast__close-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.25 4.25l7.5 7.5M11.75 4.25l-7.5 7.5"/></svg></button>
     </div>
     <div class="toast__timer"><span class="toast__progress" data-flash-progress></span></div>
   </div>

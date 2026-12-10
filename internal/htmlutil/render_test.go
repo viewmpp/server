@@ -17,6 +17,7 @@ type stubProject struct {
 	FileName  string
 	Access    string
 	CreatedAt time.Time
+	Preview   any
 }
 
 type stubForm struct {

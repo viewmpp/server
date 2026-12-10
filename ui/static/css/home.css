@@ -75,6 +75,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+::selection {
+  background: rgba(31, 107, 58, .18);
+  color: #102b19;
+}
+
+:root[data-theme="dark"] ::selection {
+  background: rgba(98, 214, 142, .26);
+  color: #f4fbf7;
+}
+
 .home, .side, .foot, .viewer-surface, .main:has(> .page--account), .main:has(> .page--projects), .main:has(> .lg), .notifications {
   --text: #202b25;
   --secondary: #657068;
