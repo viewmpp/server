@@ -390,17 +390,6 @@
       <div id="details-body"></div>
     </aside>
 
-    {{if and .ProjectID (not .IsOwner)}}
-      <div class="toast is-hidden" id="send-cta" data-viewer-notice>
-        <div class="toast__surface">
-          <span class="offer__text">Send plans yourself? Colleagues can read them without MS Project.</span>
-          <a class="btn btn--sm btn--primary btn--inline" href="/share-a-project-plan">How sharing works</a>
-          <button class="toast__close" type="button" id="send-cta-close" aria-label="Dismiss"><svg class="toast__close-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.25 4.25l7.5 7.5M11.75 4.25l-7.5 7.5"/></svg></button>
-        </div>
-        <div class="toast__timer"><span class="toast__progress" data-flash-progress></span></div>
-      </div>
-    {{end}}
-
     {{if and (not .ProjectID) (not .ExampleName)}}
       <div class="toast is-hidden" id="save-cta" data-viewer-notice data-signed-in="{{if .UserEmail}}1{{else}}0{{end}}">
         <div class="toast__surface">
@@ -423,6 +412,14 @@
       <span class="legend__item is-hidden" id="legend-overdue"><i class="sw sw--overdue"></i> overdue</span>
       <span class="legend__item"><i class="sw sw--off"></i> non-working day</span>
     </span>
+    {{if and .ProjectID (not .IsOwner)}}
+      <a class="shared-badge" id="shared-open-own" href="/?from=shared">
+        <span class="shared-badge__dot" aria-hidden="true"></span>
+        <span>Shared with ViewMPP</span>
+        <span class="shared-badge__sep" aria-hidden="true">·</span>
+        <span class="shared-badge__cta">Open your own .mpp or .xer ↗</span>
+      </a>
+    {{end}}
     <div class="sizer" id="sizer">
       <input class="sizer__range" type="range" id="size-range"
              min="60" max="100" step="1" value="100" aria-label="Diagram zoom" aria-valuetext="100%">
@@ -482,6 +479,13 @@
     <div class="compare__tabs" id="compare-tabs" role="tablist"></div>
     <div class="compare__body" id="compare-body"></div>
     <p class="compare__note" id="compare-note">Shifts are counted in calendar days. The report lists what differs between the two files, not why it changed.</p>
+    <form class="compare__feedback" id="compare-feedback" novalidate>
+      <label class="sr-only" for="compare-feedback-input">Missing something from this comparison report?</label>
+      <input class="compare__feedback-input" id="compare-feedback-input" type="text" maxlength="500"
+             placeholder="Missing something for your schedule review? Tell us in one line…">
+      <button class="btn btn--sm btn--inline" type="submit" id="compare-feedback-send">Send</button>
+      <span class="compare__feedback-status" id="compare-feedback-status" role="status"></span>
+    </form>
   </dialog>
 
 

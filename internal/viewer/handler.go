@@ -1,6 +1,7 @@
 package viewer
 
 import (
+	"context"
 	"fmt"
 	"html/template"
 	"log/slog"
@@ -19,11 +20,20 @@ type counter interface {
 	Count(name events.Name)
 }
 
+type feedbackStore interface {
+	SaveFeedback(ctx context.Context, source, message string) error
+}
+
 type Handler struct {
 	templates *htmlutil.Templates
 	baseURL   string
 	counts    counter
+	feedback  feedbackStore
 	logger    *slog.Logger
+}
+
+func (h *Handler) SetFeedbackStore(store feedbackStore) {
+	h.feedback = store
 }
 
 func NewHandler(

@@ -49,6 +49,7 @@ func (s *Server) mux() *http.ServeMux {
 	mux.HandleFunc("GET /api/v1/examples/{name}/report", s.exportHandler.ExampleReport)
 	mux.HandleFunc("GET /api/v1/me", s.throttle(s.readLimits, "me-ip:", s.userHandler.Me))
 	mux.HandleFunc("POST /api/v1/signals", s.fromApp(s.throttle(s.readLimits, "signal-ip:", s.viewerHandler.Signal)))
+	mux.HandleFunc("POST /api/v1/feedback", s.fromApp(s.throttle(s.readLimits, "feedback-ip:", s.viewerHandler.Feedback)))
 
 	mux.HandleFunc("GET /mpp-to-excel", s.projectHandler.ConvertPage)
 	mux.HandleFunc("GET /examples", s.viewerHandler.ExamplesPage)

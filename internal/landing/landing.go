@@ -52,7 +52,7 @@ var pages = []Page{
 		Slug:        "/pricing",
 		Group:       GroupProduct,
 		Label:       "Pricing",
-		Description: "What stays free and what Pro adds: A3 and Tabloid PDFs, lookahead and change-report workbooks, unlimited saved plans and share links, 50 MB uploads.",
+		Description: "Free to read, export to Excel and print A4/Letter PDF. Pro ($19/mo, $149/yr or $12 7-day pass) adds A3/Tabloid PDF, Excel report, lookahead and diff.",
 	},
 	{
 		Slug:        "/share-a-project-plan",

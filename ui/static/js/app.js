@@ -58,6 +58,7 @@
   var filter = 'all';
   var visibleSet = null;
   var detailsOpen = false;
+  var hasCodes = false;
   var syncColumns = function () {};
   var placeGridToggle = function () {};
   var nonWorkingSeen = {};
@@ -102,6 +103,7 @@
     calendar:     'calendar',
     defaultCal:   'default',
     name:         'Name',
+    code:         'Activity ID',
     wbs:          'WBS',
     start:        'Start',
     finish:       'Finish',
@@ -750,9 +752,13 @@
     ui.loading.classList.add('is-hidden');
     ui.app.classList.remove('is-hidden');
 
+    hasCodes = (contract.tasks || []).some(function (t) { return Boolean(t && t.code); });
+
     if (!started) {
       start();
       started = true;
+    } else {
+      syncColumns();
     }
 
     loaded = contract;
@@ -786,6 +792,7 @@
     gantt.config.open_tree_initially = true;
     gantt.config.scroll_size = 16;
 
+    var codeCell = function (t) { return escapeHtml(t.$contract.code || ''); };
     var wbsCell = function (t) { return escapeHtml(t.$contract.outline_number || t.$contract.wbs || ''); };
     var nameCell = function (t) { return escapeHtml(t.$contract.name || ''); };
     var wideColumns = [
@@ -798,15 +805,30 @@
       { name: 'duration', label: 'Dur.', align: 'center', width: 78,
         template: function (t) { return duration(t.$contract.duration); } }
     ];
+    var wideCodeColumns = [
+      { name: 'code', label: 'ID', width: 88, resize: true, template: codeCell }
+    ].concat(wideColumns);
     var narrowColumns = [
       { name: 'wbs', label: 'WBS', width: 44, template: wbsCell },
       { name: 'text', label: 'Task', tree: true, width: 176, template: nameCell }
     ];
+    var narrowCodeColumns = [
+      { name: 'code', label: 'ID', width: 64, template: codeCell },
+      { name: 'text', label: 'Task', tree: true, width: 164, template: nameCell }
+    ];
     var compactColumns = wideColumns.slice(0, 2);
+    var compactCodeColumns = [wideCodeColumns[0], wideColumns[1]];
     var narrowScreen = window.matchMedia('(max-width: 640px)');
 
     function applyColumns() {
-      var columns = narrowScreen.matches ? narrowColumns : (detailsOpen ? compactColumns : wideColumns);
+      var columns;
+      if (narrowScreen.matches) {
+        columns = hasCodes ? narrowCodeColumns : narrowColumns;
+      } else if (detailsOpen) {
+        columns = hasCodes ? compactCodeColumns : compactColumns;
+      } else {
+        columns = hasCodes ? wideCodeColumns : wideColumns;
+      }
       if (gantt.config.columns === columns) { return false; }
       gantt.config.columns = columns;
       gantt.config.grid_width = columns.reduce(function (sum, c) { return sum + c.width; }, 0);
@@ -814,7 +836,7 @@
     }
 
     syncColumns = function () {
-      if (!gantt.config.show_grid || !applyColumns()) { return; }
+      if (!applyColumns() || !gantt.config.show_grid) { return; }
       var scroll = gantt.getScrollState();
       gantt.render();
       gantt.scrollTo(scroll.x, scroll.y);
@@ -1013,13 +1035,16 @@
 
   function showDetails(task) {
     var rows = [
-      [TEXT.name, escapeHtml(task.name)],
+      [TEXT.name, escapeHtml(task.name)]
+    ];
+    if (task.code) { rows.push([TEXT.code, escapeHtml(task.code)]); }
+    rows.push(
       [TEXT.wbs, escapeHtml(task.outline_number || task.wbs || '-')],
       [TEXT.start, shortDateTime(task.start)],
       [TEXT.finish, shortDateTime(task.finish)],
       [TEXT.duration, duration(task.duration)],
       [TEXT.complete, Math.round(task.percent_complete) + '%']
-    ];
+    );
 
     if (isOverdue(task)) { rows.push([TEXT.overdue, overdueLabel(task)]); }
     if (task.is_critical) { rows.push([TEXT.critical, TEXT.yes]); }
@@ -1298,7 +1323,7 @@
 
   function matchesTask(task) {
     if ((task.name || '').toLowerCase().indexOf(needle) >= 0) { return true; }
-    var codes = ((task.outline_number || '') + ' ' + (task.wbs || '')).toLowerCase();
+    var codes = ((task.code || '') + ' ' + (task.outline_number || '') + ' ' + (task.wbs || '')).toLowerCase();
 
     return codes.indexOf(needle) >= 0;
   }

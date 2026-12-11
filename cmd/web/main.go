@@ -148,6 +148,7 @@ func run() error {
 	}
 
 	viewerHandler := viewer.NewHandler(templates, cfg.AppBaseURL, counts, logger)
+	viewerHandler.SetFeedbackStore(eventStore)
 	uploadHandler := upload.NewHandler(client, str.Projects, uploadLimiter, counts, logger)
 	exportHandler := export.NewHandler(exportLimiter, counts, logger)
 	projectHandler := project.NewHandler(str.Projects, cfg.AppBaseURL, projectLimiter, cfg.ProjLenListLimit, templates, counts, logger)

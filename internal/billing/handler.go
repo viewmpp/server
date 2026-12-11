@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"server/internal/events"
 	"server/internal/htmlutil"
 	"server/internal/session"
@@ -203,18 +204,32 @@ func (h *Handler) Pay(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if form.Transaction == "" {
+		plan := r.URL.Query().Get("plan")
+		price, ok := h.prices[plan]
+
 		u := user.GetUserContext(r)
 		if u.IsAnonymous() {
-			http.Redirect(w, r, "/signin", http.StatusSeeOther)
+			if !ok {
+				htmlutil.BadRequestPage(w, r, h.logger)
+				return
+			}
+			next := "/billing/pay?plan=" + plan
+			sess := session.FromContext(r)
+			sess.Put("auth_next", next)
+			if err := sess.Save(r.Context()); err != nil {
+				h.logger.Error("session not saved before checkout redirect", "err", err)
+			}
+			dest := "/signup"
+			if h.settings.Sandbox {
+				dest = "/signin"
+			}
+			http.Redirect(w, r, dest+"?next="+url.QueryEscape(next), http.StatusSeeOther)
 			return
 		}
 		if !h.Offered(u.ID) {
 			htmlutil.NotFoundPage(w, r, h.logger)
 			return
 		}
-
-		plan := r.URL.Query().Get("plan")
-		price, ok := h.prices[plan]
 		if !ok {
 			htmlutil.BadRequestPage(w, r, h.logger)
 			return
@@ -231,7 +246,11 @@ func (h *Handler) Pay(w http.ResponseWriter, r *http.Request) {
 		}
 
 		if !u.CanBuy(h.now()) {
-			session.FromContext(r).Put("flash", user.MsgBuyLater)
+			sess := session.FromContext(r)
+			sess.Put("flash", user.MsgBuyLater)
+			if err := sess.Save(r.Context()); err != nil {
+				h.logger.Error("session not saved before account redirect", "err", err)
+			}
 			http.Redirect(w, r, "/account", http.StatusSeeOther)
 			return
 		}
@@ -307,7 +326,11 @@ func (h *Handler) Portal(w http.ResponseWriter, r *http.Request) {
 	to, err := h.api.PortalURL(r.Context(), sub.CustomerID, sub.SubscriptionID)
 	if err != nil {
 		h.logger.Error("customer portal link not fetched", "err", err)
-		session.FromContext(r).Put("flash", MsgPortalDown)
+		sess := session.FromContext(r)
+		sess.Put("flash", MsgPortalDown)
+		if saveErr := sess.Save(r.Context()); saveErr != nil {
+			h.logger.Error("session not saved before portal error redirect", "err", saveErr)
+		}
 		http.Redirect(w, r, "/account", http.StatusSeeOther)
 		return
 	}

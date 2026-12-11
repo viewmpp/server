@@ -1,7 +1,7 @@
 {{define "title"}}Pricing - View MPP{{end}}
 
 {{define "head"}}
-<link rel="stylesheet" href="/static/css/pricing.css?v={{.Version}}-10">
+<link rel="stylesheet" href="/static/css/pricing.css?v={{.Version}}-11">
 {{end}}
 
 {{define "main"}}
@@ -47,6 +47,7 @@
         <p class="plans__have">You have Pro. Your plan and billing are on the <a href="/account">account page</a>.</p>
       {{else}}
         {{template "buy" .}}
+        <p class="pricing-trust">Handled by Paddle · 14-day full refund · Files are not stored without an account</p>
       {{end}}
     </div>
   {{end}}

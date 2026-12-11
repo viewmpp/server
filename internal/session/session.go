@@ -73,6 +73,13 @@ func (s *Session) Pop(key string) string {
 	return value
 }
 
+func (s *Session) Save(ctx context.Context) error {
+	if s.store == nil || s.store.db == nil {
+		return nil
+	}
+	return s.store.Save(ctx, s)
+}
+
 type Store struct {
 	db       *sql.DB
 	lifetime time.Duration

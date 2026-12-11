@@ -6,12 +6,14 @@ import (
 	"server/internal/clientip"
 	"server/internal/htmlutil"
 	"server/internal/safelog"
+	"server/internal/session"
 
 	"golang.org/x/crypto/bcrypt"
 )
 
 type SigninForm struct {
 	Email       string
+	Next        string
 	FieldErrors map[string]string
 }
 
@@ -21,7 +23,10 @@ var dummyHash = func() []byte {
 }()
 
 func (h *Handler) SigninPage(w http.ResponseWriter, r *http.Request) {
-	htmlutil.WriteHTML(w, r, http.StatusOK, h.templates.Signin, NewPage(r, SigninForm{}), h.logger)
+	sess := session.FromContext(r)
+	htmlutil.WriteHTML(w, r, http.StatusOK, h.templates.Signin, NewPage(r, SigninForm{
+		Next: nextTarget(r, sess, false),
+	}), h.logger)
 }
 
 func (h *Handler) Signin(w http.ResponseWriter, r *http.Request) {
@@ -30,7 +35,10 @@ func (h *Handler) Signin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	form := SigninForm{Email: NormalizeEmail(r.PostFormValue("email"))}
+	form := SigninForm{
+		Email: NormalizeEmail(r.PostFormValue("email")),
+		Next:  nextTarget(r, sess, false),
+	}
 	pass := r.PostFormValue("password")
 
 	keys := []string{"signin:" + form.Email, "signin-ip:" + clientip.From(r)}
@@ -74,12 +82,27 @@ func (h *Handler) Signin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	next := form.Next
+	if next == "" {
+		next = htmlutil.SafeNext(sess.Pop("auth_next"))
+	} else {
+		sess.Pop("auth_next")
+	}
+
 	if !u.Verified {
 		sess.Put("pending_email", u.Email)
 		sess.Put("flash", MsgVerifyLater)
 	}
 
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	if err = h.sessions.Save(r.Context(), sess); err != nil {
+		htmlutil.ServerErrorResponse(w, r, err, h.logger)
+		return
+	}
+
+	if next == "" {
+		next = "/"
+	}
+	http.Redirect(w, r, next, http.StatusSeeOther)
 }
 
 func (h *Handler) Signout(w http.ResponseWriter, r *http.Request) {

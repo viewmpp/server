@@ -11,6 +11,7 @@ import (
 	"server/internal/session"
 	"server/internal/token"
 	"server/internal/validator"
+	"strings"
 	"time"
 )
 
@@ -22,12 +23,35 @@ type signupStore interface {
 
 type SignupForm struct {
 	Email       string
+	Next        string
 	FieldErrors map[string]string
 	EmailTaken  bool
 }
 
+func nextTarget(r *http.Request, sess *session.Session, pop bool) string {
+	if next := htmlutil.SafeNext(r.PostFormValue("next")); next != "" {
+		if pop {
+			sess.Pop("auth_next")
+		}
+		return next
+	}
+	if next := htmlutil.SafeNext(r.URL.Query().Get("next")); next != "" {
+		if pop {
+			sess.Pop("auth_next")
+		}
+		return next
+	}
+	if pop {
+		return htmlutil.SafeNext(sess.Pop("auth_next"))
+	}
+	return htmlutil.SafeNext(sess.Get("auth_next"))
+}
+
 func (h *Handler) SignupPage(w http.ResponseWriter, r *http.Request) {
-	htmlutil.WriteHTML(w, r, http.StatusOK, h.templates.Signup, NewPage(r, SignupForm{}), h.logger)
+	sess := session.FromContext(r)
+	htmlutil.WriteHTML(w, r, http.StatusOK, h.templates.Signup, NewPage(r, SignupForm{
+		Next: nextTarget(r, sess, false),
+	}), h.logger)
 }
 
 func (h *Handler) Signup(w http.ResponseWriter, r *http.Request) {
@@ -36,7 +60,10 @@ func (h *Handler) Signup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	form := SignupForm{Email: NormalizeEmail(r.PostFormValue("email"))}
+	form := SignupForm{
+		Email: NormalizeEmail(r.PostFormValue("email")),
+		Next:  nextTarget(r, sess, false),
+	}
 	pass := r.PostFormValue("password")
 
 	keys := []string{"signup:" + form.Email, "signup-ip:" + clientip.From(r)}
@@ -92,7 +119,7 @@ func (h *Handler) Signup(w http.ResponseWriter, r *http.Request) {
 
 	h.sendVerificationCode(u.Email, vry.Plaintext)
 
-	h.startVerification(w, r, sess, &u)
+	h.startVerification(w, r, sess, &u, form.Next)
 }
 
 func createSignup(ctx context.Context, store signupStore, u *User) error {
@@ -103,7 +130,7 @@ func createSignup(ctx context.Context, store signupStore, u *User) error {
 	return err
 }
 
-func (h *Handler) startVerification(w http.ResponseWriter, r *http.Request, sess *session.Session, u *User) {
+func (h *Handler) startVerification(w http.ResponseWriter, r *http.Request, sess *session.Session, u *User, next string) {
 	if err := h.sessions.Renew(r.Context(), w, sess, &u.ID); err != nil {
 		htmlutil.ServerErrorResponse(w, r, err, h.logger)
 		return
@@ -111,12 +138,25 @@ func (h *Handler) startVerification(w http.ResponseWriter, r *http.Request, sess
 	sess.Put("pending_email", u.Email)
 	markCooldown(sess, time.Now().Add(h.verificationRC))
 
+	if next == "" {
+		next = htmlutil.SafeNext(sess.Pop("auth_next"))
+	} else {
+		sess.Pop("auth_next")
+	}
+
+	target := "/verify"
+	if strings.HasPrefix(next, "/billing/pay") {
+		target = next
+	} else if next != "" {
+		sess.Put("auth_next", next)
+	}
+
 	if err := h.sessions.Save(r.Context(), sess); err != nil {
 		htmlutil.ServerErrorResponse(w, r, err, h.logger)
 		return
 	}
 
-	http.Redirect(w, r, "/verify", http.StatusSeeOther)
+	http.Redirect(w, r, target, http.StatusSeeOther)
 }
 
 func (h *Handler) sendVerificationCode(email, code string) {

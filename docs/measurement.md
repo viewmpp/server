@@ -17,6 +17,7 @@ Events
 |---|---|
 | `upload_ok` | A file was read and the plan sent to the browser |
 | `upload_from:<page>` | The same upload, by the page it started on: `/`, a landing slug, `/projects`, or `other` |
+| `upload_format:<ext>` | The same upload, by normalised file extension: `mpp`, `xer`, `xml`, `mpx`, `mpd`, `gan`, `pp`, or `other` |
 | `upload_rejected` | The parser could not read the file |
 | `upload_too_large` | The file was over the upload limit |
 | `upload_interrupted` | The browser stopped sending before the whole file arrived |
@@ -29,6 +30,7 @@ Events
 | `share_open` | A shared plan was opened by someone other than its owner |
 | `share_limit` | A free account tried to share past its limit |
 | `share_page_from_link` | `/share-a-project-plan` was reached from a shared plan |
+| `feedback_sent` | A one-line note was submitted via `POST /api/v1/feedback` (stored in the `feedback` table) |
 | `example_open` | An example plan was opened |
 | `compare_run` | Two versions were compared and the report was sent. A re-run after "Swap versions" is sent with `repeat=1` and not counted. Reports opened from the "What changed" banner of an updated link are counted |
 | `compare_example` | The sample pair on `/schedule-comparison` was opened. Kept out of `compare_run`, which counts only schedules someone brought |
@@ -115,6 +117,7 @@ and is not counted. It sits behind `fromApp` and the read limiter.
 | `compare_export_locked:<viewer>` | Someone without Pro pressed "Export to Excel" in the report and was shown the Pro dialog |
 | `paywall_shown:<feature>` | The offer was shown for a paid export: `pdf_large` (A3 or Tabloid picked in the PDF dialog, once per opening), `lookahead`, `compare` or `report` |
 | `paywall_click:<feature>` | The offer's button was pressed and the account or payment page opened in a new tab |
+| `shared_open_own` | A recipient on a shared plan clicked the permanent "Shared with ViewMPP · Open your own .mpp or .xer" badge |
 
 The compare funnel reads, in order:
 
@@ -239,3 +242,11 @@ docker compose exec server-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" 
 ```
 
 Set the date to the day the release that added the counts went live.
+
+To read one-line feedback notes submitted from the comparison dialog:
+
+```bash
+docker compose exec server-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "
+  SELECT created_at, source, message FROM feedback
+  ORDER BY id DESC LIMIT 50"'
+```

@@ -23,6 +23,7 @@ type stubProject struct {
 type stubForm struct {
 	Token       string
 	Email       string
+	Next        string
 	SentTo      string
 	LinkLife    string
 	EmailTaken  bool
@@ -244,14 +245,21 @@ func TestThePricingPageSellsOnlyOncePaymentsAreOffered(t *testing.T) {
 	}
 
 	anonymous := renderState(t, pages.Pricing, Page{Billing: true, PassOffered: true})
-	if !strings.Contains(anonymous, `href="/signup">Create an account to buy`) {
-		t.Error("a visitor is not shown how to buy")
+	for _, want := range []string{
+		`href="/billing/pay?plan=monthly"`,
+		`href="/billing/pay?plan=yearly"`,
+		`href="/billing/pay?plan=pass"`,
+		"You'll create an account on the next step",
+		"$12 for 7 days",
+		"Can I pay for just one week?",
+		"Handled by Paddle",
+	} {
+		if !strings.Contains(anonymous, want) {
+			t.Errorf("pricing page missing %q for anonymous visitor", want)
+		}
 	}
 	if strings.Contains(anonymous, "free trial") {
 		t.Error("the pricing page still promises a free trial")
-	}
-	if !strings.Contains(anonymous, "$12 for 7 days") || !strings.Contains(anonymous, "Can I pay for just one week?") {
-		t.Error("the pass is not on the pricing page")
 	}
 
 	pro := renderState(t, pages.Pricing, Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true})
@@ -332,11 +340,14 @@ func TestTheProOfferLeadsEachVisitorToTheirNextStep(t *testing.T) {
 		without []string
 	}{
 		{"visitor", Page{Billing: true, PassOffered: true},
-			[]string{`href="/signup" target="_blank"`, "Create a free account", "Pro belongs to an account", "data-pro-tag", `id="export-report"`},
+			[]string{`href="/billing/pay?plan=pass" target="_blank"`, "Get a 7-day pass", "create an account on the next step", "data-pro-tag", `id="export-report"`},
 			[]string{`data-pro="1"`, "data-offer-form", "wish-xlsx-report"}},
+		{"visitor before launch", Page{},
+			[]string{`href="/signup" target="_blank"`, "Create a free account", "Pro is free during early access"},
+			[]string{"/billing/pay"}},
 		{"free account, pass on sale", Page{UserEmail: "a@b.c", Billing: true, PassOffered: true},
 			[]string{`href="/billing/pay?plan=pass" target="_blank"`, "Get a 7-day pass", "A 7-day pass is $12", "data-pro-tag"},
-			[]string{"Pro belongs to an account", "data-offer-form"}},
+			[]string{"create an account on the next step", "data-offer-form"}},
 		{"free account, no pass", Page{UserEmail: "a@b.c", Verified: true, Billing: true},
 			[]string{`href="/billing/pay?plan=monthly" target="_blank"`, "Choose a plan", "$149 a year"},
 			[]string{"plan=pass", "data-offer-form"}},
@@ -384,5 +395,21 @@ func TestTheReportIsMarkedProEverywhereButOnASamplePlan(t *testing.T) {
 	own := renderState(t, pages.Comparison, Page{Form: stubComparison{Pair: "{}"}, Billing: true, PassOffered: true})
 	if !strings.Contains(own, tagged) {
 		t.Error("the report on a visitor's own plan is not marked Pro")
+	}
+}
+
+func TestSafeNextAcceptsOnlyRelativePaths(t *testing.T) {
+	valid := []string{"/", "/projects", "/billing/pay?plan=pass", "/billing/pay?plan=monthly"}
+	for _, raw := range valid {
+		if got := SafeNext(raw); got != raw {
+			t.Errorf("SafeNext(%q) = %q, want %q", raw, got, raw)
+		}
+	}
+
+	invalid := []string{"", "https://evil.com", "//evil.com", `/\evil.com`, `\evil`, "/foo\nbar", "billing/pay"}
+	for _, raw := range invalid {
+		if got := SafeNext(raw); got != "" {
+			t.Errorf("SafeNext(%q) = %q, want empty", raw, got)
+		}
 	}
 }

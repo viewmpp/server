@@ -15,9 +15,14 @@ func SetContext(r *http.Request, sess *Session) *http.Request {
 }
 
 func FromContext(r *http.Request) *Session {
-	sess, ok := r.Context().Value(sessionContextKey).(*Session)
+	sess, ok := TryFromContext(r)
 	if !ok {
 		panic("missing session value in request context")
 	}
 	return sess
+}
+
+func TryFromContext(r *http.Request) (*Session, bool) {
+	sess, ok := r.Context().Value(sessionContextKey).(*Session)
+	return sess, ok && sess != nil
 }

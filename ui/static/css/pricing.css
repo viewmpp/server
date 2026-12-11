@@ -121,6 +121,7 @@
 .pricing-page .buy .btn--primary:hover { background: var(--action-hover); border-color: transparent; }
 .pricing-page .buy .btn:active { transform: translateY(1px); }
 .pricing-page .buy__note { text-align: left; font-size: 12px; line-height: 1.6; }
+.pricing-trust { margin: 12px 0 0; color: var(--secondary); font-size: 12px; line-height: 1.6; }
 .pricing-page .plans__have { padding-top: 20px; border-top: 1px solid var(--line); color: var(--secondary); font-size: 14px; line-height: 1.7; }
 .pricing-page a:not(.btn):not(.pricing-open):not(.pricing-details-link) { text-underline-offset: 4px; }
 .pricing-page .plans__have a { color: var(--link); text-decoration: underline; }

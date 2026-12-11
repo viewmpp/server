@@ -29,6 +29,8 @@ const (
 	ShareOpen         Name = "share_open"
 	ShareLimit        Name = "share_limit"
 	SharePageFromLink Name = "share_page_from_link"
+	SharedOpenOwn     Name = "shared_open_own"
+	FeedbackSent      Name = "feedback_sent"
 
 	ExampleOpen Name = "example_open"
 
@@ -68,6 +70,10 @@ func UploadFrom(page string) Name {
 	return Name("upload_from:" + page)
 }
 
+func UploadFormat(format string) Name {
+	return Name("upload_format:" + format)
+}
+
 func CheckoutStart(plan string) Name {
 	return Name("checkout_start:" + plan)
 }
@@ -97,7 +103,10 @@ var paidFeatures = []string{"pdf_large", "lookahead", "compare", "report"}
 var fromViewer = allowedFromViewer()
 
 func allowedFromViewer() map[string]Name {
-	allowed := map[string]Name{string(ExportAsked): ExportAsked}
+	allowed := map[string]Name{
+		string(ExportAsked):   ExportAsked,
+		string(SharedOpenOwn): SharedOpenOwn,
+	}
 
 	for _, event := range perViewer {
 		for _, viewer := range viewers {

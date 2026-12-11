@@ -50,34 +50,77 @@
     var pending = null;
     var checking = false;
     var checkedAt = 0;
+    var pollTimer = null;
+    var pollTries = 0;
 
-    function check() {
-      if (!pending || checking || window.MppPlan.pro || Date.now() - checkedAt < 1500) { return; }
+    function stopPoll() {
+      if (pollTimer) {
+        clearTimeout(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    function schedulePoll() {
+      stopPoll();
+      if (!pending || window.MppPlan.pro || document.visibilityState !== 'visible' || pollTries >= 8) { return; }
+      pollTimer = setTimeout(function () {
+        pollTimer = null;
+        check(true);
+      }, 2000);
+    }
+
+    function check(fromPoll) {
+      if (!pending || checking || window.MppPlan.pro) { return; }
+      if (!fromPoll && Date.now() - checkedAt < 1500) { return; }
       checking = true;
       checkedAt = Date.now();
+      pollTries++;
 
       fetch('/api/v1/me', { headers: { 'X-Requested-With': 'viewmpp' }, cache: 'no-store' })
         .then(function (response) { return response.ok ? response.json() : null; })
         .then(function (me) {
-          if (!me || !me.pro || window.MppPlan.pro) { return; }
-          window.MppPlan.pro = true;
-          var done = pending;
-          pending = null;
-          if (dialog && dialog.open) { dialog.close(); }
-          document.dispatchEvent(new CustomEvent('mpp:pro'));
-          if (done && done.retry) { done.retry(); }
+          if (!me || window.MppPlan.pro) { return; }
+          if (me.pro) {
+            stopPoll();
+            window.MppPlan.pro = true;
+            var done = pending;
+            pending = null;
+            if (dialog && dialog.open) { dialog.close(); }
+            document.dispatchEvent(new CustomEvent('mpp:pro'));
+            if (done && done.retry) { done.retry(); }
+            return;
+          }
+          if (me.signed_in && dialog && dialog.dataset.offerHref === '/signup') {
+            dialog.dataset.offerHref = '/account';
+            dialog.dataset.offerLabel = 'Turn on Pro';
+            var ctaLink = dialog.querySelector('a[data-offer-cta]');
+            if (ctaLink) {
+              ctaLink.href = '/account';
+              ctaLink.textContent = 'Turn on Pro';
+            }
+          }
+          schedulePoll();
         })
         .catch(function () {})
         .then(function () { checking = false; });
     }
 
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') { check(); }
+      if (document.visibilityState === 'visible') {
+        pollTries = 0;
+        check(false);
+      } else {
+        stopPoll();
+      }
     });
-    window.addEventListener('focus', check);
+    window.addEventListener('focus', function () {
+      pollTries = 0;
+      check(false);
+    });
 
     function begin(what, retry) {
       pending = { what: what, retry: retry || null };
+      pollTries = 0;
       window.MppSignal('paywall_click:' + what);
     }
 

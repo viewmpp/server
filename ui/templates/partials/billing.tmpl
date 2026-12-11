@@ -1,21 +1,18 @@
 {{define "buy"}}
 <div class="buy">
-  {{if not .UserEmail}}
-    <a class="btn btn--sm btn--primary btn--inline" href="/signup">Create an account to buy</a>
-    <span class="buy__note">Pro is tied to your account. Reading plans needs no account.</span>
-  {{else}}
-    {{if .PassOffered}}
-      <a class="btn btn--sm btn--primary btn--inline" href="/billing/pay?plan=pass">$12 for 7 days</a>
-    {{end}}
-    <a class="btn btn--sm btn--inline{{if not .PassOffered}} btn--primary{{end}}" href="/billing/pay?plan=monthly">$19 / month</a>
-    <a class="btn btn--sm btn--inline" href="/billing/pay?plan=yearly">$149 / year</a>
-    {{if .PassOffered}}<span class="buy__note">The 7-day pass is charged once and does not renew.</span>{{end}}
+  <a class="btn btn--sm btn--primary btn--inline" href="/billing/pay?plan=monthly">$19 / month</a>
+  <a class="btn btn--sm btn--inline" href="/billing/pay?plan=yearly">$149 / year</a>
+  {{if .PassOffered}}
+    <a class="btn btn--sm btn--inline" href="/billing/pay?plan=pass">$12 for 7 days</a>
+  {{end}}
+  {{if or (not .UserEmail) .PassOffered}}
+    <span class="buy__note">{{if not .UserEmail}}You'll create an account on the next step.{{if .PassOffered}} {{end}}{{end}}{{if .PassOffered}}The 7-day pass is charged once and does not renew.{{end}}</span>
   {{end}}
 </div>
 {{end}}
 
-{{define "offer-href"}}{{if not .UserEmail}}/signup{{else if .Billing}}/billing/pay?plan={{if .PassOffered}}pass{{else}}monthly{{end}}{{else if not .Verified}}/verify{{else}}/account{{end}}{{end}}
+{{define "offer-href"}}{{if .Billing}}/billing/pay?plan={{if .PassOffered}}pass{{else}}monthly{{end}}{{else if not .UserEmail}}/signup{{else if not .Verified}}/verify{{else}}/account{{end}}{{end}}
 
-{{define "offer-label"}}{{if not .UserEmail}}Create a free account{{else if .Billing}}{{if .PassOffered}}Get a 7-day pass{{else}}Choose a plan{{end}}{{else if not .Verified}}Confirm your email{{else}}Turn on Pro{{end}}{{end}}
+{{define "offer-label"}}{{if .Billing}}{{if .PassOffered}}Get a 7-day pass{{else}}Choose a plan{{end}}{{else if not .UserEmail}}Create a free account{{else if not .Verified}}Confirm your email{{else}}Turn on Pro{{end}}{{end}}
 
-{{define "offer-price"}}{{if .Billing}}{{if .PassOffered}}A 7-day pass is $12, paid once. Pro is $19 a month.{{else}}Pro is $19 a month or $149 a year.{{end}}{{if not .UserEmail}} Pro belongs to an account, so make one first; the plan you have open stays in this tab.{{end}}{{else}}Pro is free during early access{{if and .UserEmail (not .Verified)}} - confirm your email address first, then turn it on from your account{{end}}.{{end}}{{end}}
+{{define "offer-price"}}{{if .Billing}}{{if .PassOffered}}A 7-day pass is $12, paid once. Pro is $19 a month.{{else}}Pro is $19 a month or $149 a year.{{end}}{{if not .UserEmail}} You'll create an account on the next step; the plan you have open stays in this tab.{{end}}{{else}}Pro is free during early access{{if and .UserEmail (not .Verified)}} - confirm your email address first, then turn it on from your account{{end}}.{{end}}{{end}}

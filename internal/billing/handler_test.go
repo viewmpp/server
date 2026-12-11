@@ -288,11 +288,33 @@ func TestThePayPageOpensPaddleForTheBuyersAccount(t *testing.T) {
 }
 
 func TestThePayPageRefusesWhatItShouldNotSell(t *testing.T) {
-	t.Run("signed out", func(t *testing.T) {
+	t.Run("signed out in sandbox", func(t *testing.T) {
 		h := testHandler(t, &fakeStore{}, &fakeAPI{}, &fakeCounts{})
-		w, _ := pay(t, h, "/billing/pay?plan=monthly", user.AnonymousUser)
-		if w.Header().Get("Location") != "/signin" {
+		w, sess := pay(t, h, "/billing/pay?plan=monthly", user.AnonymousUser)
+		if w.Header().Get("Location") != "/signin?next=%2Fbilling%2Fpay%3Fplan%3Dmonthly" {
 			t.Errorf("location = %q", w.Header().Get("Location"))
+		}
+		if sess.Get("auth_next") != "/billing/pay?plan=monthly" {
+			t.Errorf("auth_next = %q", sess.Get("auth_next"))
+		}
+	})
+
+	t.Run("signed out in live mode", func(t *testing.T) {
+		h := testHandler(t, &fakeStore{}, &fakeAPI{}, &fakeCounts{})
+		h.settings.Sandbox = false
+		w, sess := pay(t, h, "/billing/pay?plan=pass", user.AnonymousUser)
+		if w.Header().Get("Location") != "/signup?next=%2Fbilling%2Fpay%3Fplan%3Dpass" {
+			t.Errorf("location = %q", w.Header().Get("Location"))
+		}
+		if sess.Get("auth_next") != "/billing/pay?plan=pass" {
+			t.Errorf("auth_next = %q", sess.Get("auth_next"))
+		}
+	})
+
+	t.Run("signed out with unknown plan", func(t *testing.T) {
+		h := testHandler(t, &fakeStore{}, &fakeAPI{}, &fakeCounts{})
+		if w, _ := pay(t, h, "/billing/pay?plan=lifetime", user.AnonymousUser); w.Code != http.StatusBadRequest {
+			t.Errorf("status = %d, want 400", w.Code)
 		}
 	})
 

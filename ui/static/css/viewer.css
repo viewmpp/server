@@ -679,6 +679,62 @@
 .app .legend { flex-wrap: wrap; gap: 8px 16px; }
 .app .sw { width: 16px; height: 5px; border-radius: 2px; }
 .app .sw--off { height: 9px; background: repeating-linear-gradient(45deg, var(--bg-secondary) 0 3px, var(--line) 3px 4px); }
+.app .shared-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--secondary);
+  font-size: 11px;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: border-color .16s, background .16s, color .16s;
+}
+.app .shared-badge:hover {
+  border-color: var(--border-hover);
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.app .shared-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--main);
+  flex: 0 0 auto;
+}
+.app .shared-badge__sep { opacity: .45; }
+.app .shared-badge__cta { color: var(--main); font-weight: 500; }
+.compare__feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18.24px 14px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+}
+.compare__feedback-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+}
+.compare__feedback-input:focus {
+  outline: none;
+  border-color: var(--main);
+}
+.compare__feedback-status {
+  color: var(--main);
+  font-size: 12px;
+  white-space: nowrap;
+}
 dialog.viewer-surface { border-color: var(--border-hover); border-radius: 20px; background: var(--home-surface); box-shadow: 0 24px 80px #00000040; }
 dialog.viewer-surface::backdrop { background: #10111380; backdrop-filter: blur(6px); }
 .viewer-surface .wish__body { padding: 28px; gap: 16px; }
@@ -762,7 +818,8 @@ dialog.viewer-surface::backdrop { background: #10111380; backdrop-filter: blur(6
 @media (max-width: 600px) {
   .app .details { position: fixed; inset: 8px; z-index: 35; width: auto; border: 1px solid var(--border-hover); border-radius: 18px; box-shadow: 0 16px 64px #00000040; }
   .app .statusbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
-  .app #stats { grid-column: 1 / -1; }
+  .app #stats, .app .shared-badge { grid-column: 1 / -1; justify-self: start; }
+  .compare__feedback { flex-wrap: wrap; }
   .app .legend { gap: 6px 10px; }
   .app .sizer { padding-inline: 10px; gap: 8px; }
   .app .sizer__range { width: 80px; }

@@ -356,7 +356,21 @@ func (s *Server) requireAnonymousUser(next http.HandlerFunc) http.HandlerFunc {
 		u := user.GetUserContext(r)
 
 		if u != user.AnonymousUser {
-			http.Redirect(w, r, "/", http.StatusSeeOther)
+			to := htmlutil.SafeNext(r.URL.Query().Get("next"))
+			if sess, ok := session.TryFromContext(r); ok {
+				if to == "" {
+					to = htmlutil.SafeNext(sess.Pop("auth_next"))
+				} else {
+					sess.Pop("auth_next")
+				}
+				if err := sess.Save(r.Context()); err != nil {
+					s.logger.Error("session not saved before redirect", "err", err)
+				}
+			}
+			if to == "" {
+				to = "/"
+			}
+			http.Redirect(w, r, to, http.StatusSeeOther)
 			return
 		}
 

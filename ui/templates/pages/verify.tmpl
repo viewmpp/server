@@ -44,7 +44,7 @@
             <button class="linkish" type="submit">send it again</button>
           </form>
         </div>
-        <p class="auth-page__note"><a href="/">Skip for now</a><span>You are signed in. Confirm at any time.</span></p>
+        <p class="auth-page__note"><a href="{{if .Form.Next}}{{.Form.Next}}{{else}}/{{end}}">Skip for now</a><span>You are signed in. Confirm at any time.</span></p>
       </div>
     </div>
   </div>

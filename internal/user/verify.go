@@ -14,12 +14,16 @@ import (
 
 type VerifyForm struct {
 	Email       string
+	Next        string
 	FieldErrors map[string]string
 }
 
 func (h *Handler) VerifyPage(w http.ResponseWriter, r *http.Request) {
 	sess := session.FromContext(r)
-	h.writeVerify(w, r, http.StatusOK, VerifyForm{Email: sess.Get("pending_email")})
+	h.writeVerify(w, r, http.StatusOK, VerifyForm{
+		Email: sess.Get("pending_email"),
+		Next:  htmlutil.SafeNext(sess.Get("auth_next")),
+	})
 }
 
 func (h *Handler) writeVerify(w http.ResponseWriter, r *http.Request, status int, form VerifyForm) {
@@ -57,7 +61,10 @@ func (h *Handler) Verify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	form := VerifyForm{Email: sess.Get("pending_email")}
+	form := VerifyForm{
+		Email: sess.Get("pending_email"),
+		Next:  htmlutil.SafeNext(sess.Get("auth_next")),
+	}
 	code := NormalizeCode(r.PostFormValue("code"))
 
 	ipKey := VisitorKey(r, "verify:")
@@ -110,6 +117,7 @@ func (h *Handler) Verify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	sess.Pop("pending_email")
+	next := htmlutil.SafeNext(sess.Pop("auth_next"))
 	sess.Put("flash", MsgEmailConfirmed)
 
 	if err = h.sessions.Save(r.Context(), sess); err != nil {
@@ -117,7 +125,10 @@ func (h *Handler) Verify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	if next == "" {
+		next = "/"
+	}
+	http.Redirect(w, r, next, http.StatusSeeOther)
 }
 
 func (h *Handler) ResendCode(w http.ResponseWriter, r *http.Request) {

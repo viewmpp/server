@@ -95,3 +95,67 @@ func TestVerificationThrottleDoesNotConfirmAccount(t *testing.T) {
 		t.Fatal("throttled POST confirmed the account or redirected")
 	}
 }
+
+func TestAuthPagesPreserveSafeNextAndRejectExternalRedirects(t *testing.T) {
+	templates, err := htmlutil.NewTemplates()
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := &Handler{
+		templates: templates,
+		logger:    slog.New(slog.NewTextHandler(io.Discard, nil)),
+	}
+	store := session.NewStore(nil, time.Hour, false, "next-test-secret", h.logger)
+
+	t.Run("signup forwards safe next to form and signin link", func(t *testing.T) {
+		r := httptest.NewRequest(http.MethodGet, "/signup?next=%2Fbilling%2Fpay%3Fplan%3Dpass", nil)
+		sess, err := store.New(httptest.NewRecorder(), r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r = SetUserContext(session.SetContext(r, sess), AnonymousUser)
+		w := httptest.NewRecorder()
+		h.SignupPage(w, r)
+
+		body := w.Body.String()
+		if !strings.Contains(body, `name="next" value="/billing/pay?plan=pass"`) {
+			t.Error("signup form missing hidden next field")
+		}
+		if !strings.Contains(body, `href="/signin?next=%2Fbilling%2Fpay%3Fplan%3Dpass"`) {
+			t.Error("signup footer signin link dropped next")
+		}
+	})
+
+	t.Run("signin forwards safe next and rejects external next", func(t *testing.T) {
+		r := httptest.NewRequest(http.MethodGet, "/signin?next=%2Fbilling%2Fpay%3Fplan%3Dmonthly", nil)
+		sess, err := store.New(httptest.NewRecorder(), r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r = SetUserContext(session.SetContext(r, sess), AnonymousUser)
+		w := httptest.NewRecorder()
+		h.SigninPage(w, r)
+		if !strings.Contains(w.Body.String(), `href="/signup?next=%2Fbilling%2Fpay%3Fplan%3Dmonthly"`) {
+			t.Error("signin footer signup link dropped next")
+		}
+
+		bad := httptest.NewRequest(http.MethodGet, "/signin?next=https://evil.com", nil)
+		badSess, _ := store.New(httptest.NewRecorder(), bad)
+		bad = SetUserContext(session.SetContext(bad, badSess), AnonymousUser)
+		bw := httptest.NewRecorder()
+		h.SigninPage(bw, bad)
+		if strings.Contains(bw.Body.String(), "evil.com") {
+			t.Error("external next URL leaked into signin page")
+		}
+	})
+
+	t.Run("verify skip link follows auth_next", func(t *testing.T) {
+		h, r, _, sess := verificationRequest(t, http.MethodGet, "/verify", "")
+		sess.Data["auth_next"] = "/projects"
+		w := httptest.NewRecorder()
+		h.VerifyPage(w, r)
+		if !strings.Contains(w.Body.String(), `href="/projects">Skip for now</a>`) {
+			t.Errorf("verify skip link did not follow auth_next")
+		}
+	})
+}

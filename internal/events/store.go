@@ -57,3 +57,15 @@ func (s *Store) Totals(ctx context.Context, since time.Time) ([]Total, error) {
 
 	return totals, rows.Err()
 }
+
+func (s *Store) SaveFeedback(ctx context.Context, source, message string) error {
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+
+	_, err := s.db.ExecContext(ctx,
+		`INSERT INTO feedback (source, message) VALUES ($1, $2)`,
+		source, message,
+	)
+
+	return err
+}

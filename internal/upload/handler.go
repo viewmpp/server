@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"path"
 	"server/internal/clientip"
 	"server/internal/contract"
 	"server/internal/events"
@@ -19,6 +20,7 @@ import (
 	"server/internal/user"
 	"server/internal/visit"
 	"strconv"
+	"strings"
 )
 
 const MsgInterrupted = "the upload was interrupted, try again"
@@ -127,6 +129,7 @@ func (h *Handler) Upload(w http.ResponseWriter, r *http.Request) {
 	case !forCompare:
 		h.counts.Count(events.UploadOK)
 		h.counts.Count(events.UploadFrom(sourcePage(r)))
+		h.counts.Count(events.UploadFormat(uploadFormat(r.URL.Query().Get("name"))))
 	case r.URL.Query().Get("for") == "version":
 		h.counts.Count(events.UploadForVersion)
 	default:
@@ -148,6 +151,16 @@ func sourcePage(r *http.Request) string {
 	}
 
 	return events.OtherPage
+}
+
+func uploadFormat(fileName string) string {
+	ext := strings.ToLower(strings.TrimPrefix(path.Ext(strings.TrimSpace(fileName)), "."))
+	switch ext {
+	case "mpp", "xer", "xml", "mpx", "mpd", "gan", "pp":
+		return ext
+	default:
+		return events.OtherPage
+	}
 }
 
 func (h *Handler) allow(r *http.Request, u *user.User) bool {

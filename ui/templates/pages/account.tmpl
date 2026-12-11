@@ -81,9 +81,9 @@
     </div>
 
     {{if .CheckoutDone}}
-      <p class="acc-pass__done" role="status">
+      <p class="acc-pass__done" role="status"{{if not .PaidStatus}} data-checkout-pending{{end}}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10.5 3.2 3L15 7"/></svg>
-        {{if .PaidStatus}}Thank you - Pro is on.{{else}}Payment received. Pro turns on as soon as the payment is confirmed, usually within a minute - refresh this page.{{end}}
+        {{if .PaidStatus}}Thank you - Pro is on.{{else}}Payment received. Checking confirmation — this page will update automatically as soon as Pro turns on.{{end}}
       </p>
     {{end}}
   </section>
@@ -227,5 +227,5 @@
 {{end}}
 
 {{define "scripts"}}
-<script src="/static/js/account.js?v={{.Version}}-1"></script>
+<script src="/static/js/account.js?v={{.Version}}-2"></script>
 {{end}}

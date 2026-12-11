@@ -37,16 +37,17 @@
       <button class="menu__item menu__item--warn" type="submit">Confirm your email</button>
     </form>
     <hr class="menu__sep">
-  {{else if not .Pro}}
+  {{end}}
+  {{if not .Pro}}
     {{if .Billing}}
       <a class="menu__item menu__item--pro" href="/pricing">Upgrade to Pro</a>
-    {{else}}
+    {{else if .Verified}}
       <form action="/subscribe" method="POST">
         <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
         <button class="menu__item menu__item--pro" type="submit">Upgrade to Pro</button>
       </form>
     {{end}}
-    <hr class="menu__sep">
+    {{if or .Billing .Verified}}<hr class="menu__sep">{{end}}
   {{end}}
 
   <a class="menu__item" href="/account"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 16.5c0-2.5 2.7-4 6-4s6 1.5 6 4"/></svg>Account</a>
@@ -112,7 +113,7 @@ window.addEventListener('pageshow',function(){var h=document.querySelector('[dat
 <link rel="preload" href="/static/fonts/mona-sans-semibold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/css/app.css?v={{.Version}}-6">
 <link rel="stylesheet" href="/static/css/home.css?v={{.Version}}-33">
-<link rel="stylesheet" href="/static/css/viewer.css?v={{.Version}}-19">
+<link rel="stylesheet" href="/static/css/viewer.css?v={{.Version}}-20">
 {{block "head" .}}{{end}}
 </head>
 <body>
@@ -132,7 +133,8 @@ window.addEventListener('pageshow',function(){var h=document.querySelector('[dat
         <a href="/examples"{{if eq .Slug "/examples"}} class="is-current" aria-current="page"{{end}}>Examples</a>
         {{if .UserEmail}}
           <a href="/projects"{{if eq .Slug "/projects"}} class="is-current" aria-current="page"{{end}}>Projects</a>
-        {{else if .Billing}}
+        {{end}}
+        {{if and .Billing (not .Pro)}}
           <a href="/pricing"{{if eq .Slug "/pricing"}} class="is-current" aria-current="page"{{end}}>Pricing</a>
         {{end}}
       </nav>
@@ -198,7 +200,7 @@ window.addEventListener('pageshow',function(){var h=document.querySelector('[dat
   {{end}}
 </div>
 <script src="/static/js/theme.js?v={{.Version}}-2"></script>
-<script src="/static/js/common.js?v={{.Version}}-3"></script>
+<script src="/static/js/common.js?v={{.Version}}-4"></script>
 <script src="/static/js/flash.js?v={{.Version}}"></script>
 <script src="/static/js/motion.js?v={{.Version}}"></script>
 {{block "scripts" .}}{{end}}

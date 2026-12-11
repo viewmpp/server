@@ -285,3 +285,41 @@ func TestAnInterruptedUploadIsNotAServerError(t *testing.T) {
 		t.Errorf("upload_interrupted counted %d times, want 1", got)
 	}
 }
+
+func TestAnUploadIsCountedByFileFormat(t *testing.T) {
+	tests := map[string]string{
+		"plan.mpp":        "mpp",
+		"schedule.XER":    "xer",
+		"export.xml":      "xml",
+		"legacy.mpx":      "mpx",
+		"old.mpd":         "mpd",
+		"gantt.gan":       "gan",
+		"asta.pp":         "pp",
+		"mystery.txt":     events.OtherPage,
+		"":                events.OtherPage,
+		"no-extension":    events.OtherPage,
+	}
+
+	for name, want := range tests {
+		t.Run(name, func(t *testing.T) {
+			_, client := newSidecar(t)
+			counts := &tally{counts: map[events.Name]int{}}
+
+			const size = 10
+			r := httptest.NewRequest(http.MethodPost, "/api/v1/upload?name="+name, &trickle{left: size, chunk: size})
+			r.ContentLength = size
+			r = clientip.SetContext(r, "203.0.113.5")
+			r = user.SetUserContext(r, user.AnonymousUser)
+
+			rec := httptest.NewRecorder()
+			newHandler(t, client, counts).Upload(rec, r)
+
+			if rec.Code != http.StatusOK {
+				t.Fatalf("got %d, want 200", rec.Code)
+			}
+			if got := counts.get(events.UploadFormat(want)); got != 1 {
+				t.Errorf("upload_format:%s counted %d times, want 1 (counts %v)", want, got, counts.counts)
+			}
+		})
+	}
+}

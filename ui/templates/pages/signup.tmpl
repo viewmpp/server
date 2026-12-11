@@ -19,6 +19,7 @@
       {{$passwordError := index .Form.FieldErrors "password"}}
       <form action="/signup" method="POST" novalidate data-busy>
         <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+        {{with .Form.Next}}<input type="hidden" name="next" value="{{.}}">{{end}}
 
         <div class="field" data-rise="3">
           <label for="email">Email</label>
@@ -29,7 +30,7 @@
                  {{if $emailError}}aria-invalid="true"{{end}}>
           {{with $emailError}}<span class="field__error" id="email-error" role="alert">{{.}}</span>{{end}}
           {{if .Form.EmailTaken}}
-            <p class="field__hint" id="email-taken"><a href="/signin">Sign in</a> or <a href="/reset">reset your password</a></p>
+            <p class="field__hint" id="email-taken"><a href="/signin{{with .Form.Next}}?next={{urlquery .}}{{end}}">Sign in</a> or <a href="/reset">reset your password</a></p>
           {{end}}
           <p class="field__hint auth-page__suggest" id="email-suggest" aria-live="polite" data-note hidden></p>
         </div>
@@ -50,7 +51,7 @@
       </form>
 
       <div class="auth-page__foot" data-rise="6">
-        <p>Already have an account? <a href="/signin">Sign in</a></p>
+        <p>Already have an account? <a href="/signin{{with .Form.Next}}?next={{urlquery .}}{{end}}">Sign in</a></p>
       </div>
     </div>
   </div>

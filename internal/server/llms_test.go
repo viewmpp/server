@@ -101,3 +101,18 @@ func TestLLMsStartsWithATitleAndASummary(t *testing.T) {
 		t.Errorf("third line = %q, want the one-line summary as a blockquote", lines[2])
 	}
 }
+
+func TestLLMsStatesCurrentPricing(t *testing.T) {
+	body := llmsBody(t)
+
+	for _, want := range []string{"$19/month", "$149/year", "$12 7-day pass", "Paddle"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("llms.txt missing %q", want)
+		}
+	}
+	for _, stale := range []string{"$6.99", "$59", "free trial"} {
+		if strings.Contains(strings.ToLower(body), stale) {
+			t.Errorf("llms.txt still mentions stale %q", stale)
+		}
+	}
+}

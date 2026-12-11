@@ -10,7 +10,12 @@ import (
 
 const llmsSummary = "Open an .mpp, Microsoft Project .xml, .mpx, .mpd or Primavera .xer schedule in the browser and read the Gantt chart at once - tasks, dates, dependencies, critical path. Nothing to install, no signup."
 
-const llmsBoundary = `View MPP is a reader, not an editor. Nothing here changes a schedule and no date is recalculated: the critical path, the summary dates and the calendars are read out of the file exactly as Microsoft Project or Primavera P6 wrote them. An uploaded file is parsed in memory and never written to disk, and without an account nothing about it survives the request. Reading a plan, exporting it to a spreadsheet, printing it to PDF on A4 or Letter and opening a link somebody shared are free and need no account. An account keeps plans and shares them; Pro, bought on an account, adds A3 and Tabloid PDFs, an Excel report with the timeline drawn in cells, and the lookahead and the change report as workbooks.`
+const llmsBoundary = `View MPP (viewmpp.com) is a browser-based schedule reader and comparator, not an editor. Nothing here changes a schedule and no date is recalculated: the critical path, the summary dates and the calendars are read out of the file exactly as Microsoft Project or Primavera P6 wrote them. An uploaded file is parsed in memory and never written to disk, and without an account nothing about it survives the request.
+
+Pricing:
+- Free (no account): Open .mpp, .xml, .mpx, .mpd and Primavera .xer files up to 10 MB, read the Gantt chart, export to Excel (.xlsx), print A4 or Letter PDF, compare two versions on screen, and filter 2/3/6-week lookaheads on screen.
+- Free account: Keep up to 20 saved plans and share 2 living read-only links at a time.
+- Pro ($19/month, $149/year, or a one-time $12 7-day pass with no renewal): A3 and Tabloid PDFs without the viewmpp.com footer mark, Excel report with the timeline drawn in cells (plus late tasks and milestones), lookahead and change-report Excel workbooks, unlimited saved plans and share links, password-protected links, and 50 MB uploads. Handled by Paddle with a 14-day full refund policy.`
 
 var llmsSections = []struct {
 	title string

@@ -1,10 +1,12 @@
 package viewer
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"server/internal/events"
+	"strings"
 	"testing"
 )
 
@@ -47,6 +49,7 @@ func TestTheViewerCanSendTheSignalsItKnows(t *testing.T) {
 		"compare_export_locked:example",
 		"version_changes_open:owner",
 		"version_changes_open:shared",
+		"shared_open_own",
 	}
 
 	for _, name := range known {
@@ -89,6 +92,63 @@ func TestASignalOutsideTheListIsNotCounted(t *testing.T) {
 			}
 			if len(counts) != 0 {
 				t.Errorf("%q was counted: %v", name, counts)
+			}
+		})
+	}
+}
+
+type fakeFeedbackStore struct {
+	saved [][2]string
+}
+
+func (f *fakeFeedbackStore) SaveFeedback(_ context.Context, source, message string) error {
+	f.saved = append(f.saved, [2]string{source, message})
+	return nil
+}
+
+func TestFeedbackEndpointValidatesAndStoresNotes(t *testing.T) {
+	t.Run("valid compare note", func(t *testing.T) {
+		counts := tally{}
+		store := &fakeFeedbackStore{}
+		h := newCountingHandler(t, counts)
+		h.SetFeedbackStore(store)
+
+		r := httptest.NewRequest(http.MethodPost, "/api/v1/feedback", strings.NewReader(`{"source":"compare","message":"  Need float delta column  "}`))
+		w := httptest.NewRecorder()
+		h.Feedback(w, r)
+
+		if w.Code != http.StatusNoContent {
+			t.Fatalf("status = %d, want 204", w.Code)
+		}
+		if len(store.saved) != 1 || store.saved[0] != [2]string{"compare", "Need float delta column"} {
+			t.Errorf("saved = %v", store.saved)
+		}
+		if counts[events.FeedbackSent] != 1 {
+			t.Errorf("feedback_sent = %d, want 1", counts[events.FeedbackSent])
+		}
+	})
+
+	for name, body := range map[string]string{
+		"unknown source": `{"source":"other","message":"hello"}`,
+		"empty message":  `{"source":"compare","message":"   "}`,
+		"too long":       `{"source":"compare","message":"` + strings.Repeat("a", 501) + `"}`,
+		"bad json":       `{not json`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			counts := tally{}
+			store := &fakeFeedbackStore{}
+			h := newCountingHandler(t, counts)
+			h.SetFeedbackStore(store)
+
+			r := httptest.NewRequest(http.MethodPost, "/api/v1/feedback", strings.NewReader(body))
+			w := httptest.NewRecorder()
+			h.Feedback(w, r)
+
+			if w.Code != http.StatusBadRequest {
+				t.Fatalf("status = %d, want 400", w.Code)
+			}
+			if len(store.saved) != 0 || counts[events.FeedbackSent] != 0 {
+				t.Errorf("invalid note was saved or counted")
 			}
 		})
 	}

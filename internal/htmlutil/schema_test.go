@@ -127,8 +127,12 @@ func TestToolPagesDeclareTheApplicationAndPlainPagesDoNot(t *testing.T) {
 				t.Errorf("no breadcrumbs, got %v", types)
 			}
 
-			if got := has(types, "SoftwareApplication"); got != page.Tool {
-				t.Errorf("SoftwareApplication present = %v, want %v: the claim belongs on pages that actually open a file", got, page.Tool)
+			wantApp := page.Tool || page.Slug == "/pricing"
+			if got := has(types, "SoftwareApplication"); got != wantApp {
+				t.Errorf("SoftwareApplication present = %v, want %v", got, wantApp)
+			}
+			if page.Slug == "/pricing" && !has(types, "FAQPage") {
+				t.Errorf("/pricing missing FAQPage, got %v", types)
 			}
 		})
 	}
@@ -163,23 +167,46 @@ func TestTheApplicationIsOneEntityAcrossPages(t *testing.T) {
 func TestTheApplicationIsFreeToUse(t *testing.T) {
 	withBaseURL(t)
 
-	for _, node := range graphOf(t, schemaOf("/")) {
-		if node["@type"] != "SoftwareApplication" {
-			continue
+	pricesIn := func(passOffered bool) map[string]bool {
+		body := string(Page{Slug: "/", PassOffered: passOffered}.Schema())
+		for _, node := range graphOf(t, body) {
+			if node["@type"] != "SoftwareApplication" {
+				continue
+			}
+
+			offers, ok := node["offers"].([]any)
+			if !ok || len(offers) == 0 {
+				t.Fatal("no offers: prices are what tell an assistant what is free and what Pro costs")
+			}
+
+			prices := map[string]bool{}
+			for _, item := range offers {
+				offer := item.(map[string]any)
+				prices[offer["price"].(string)] = true
+			}
+			assert.Equal(t, node["isAccessibleForFree"].(bool), true)
+			return prices
 		}
-
-		offer, ok := node["offers"].(map[string]any)
-		if !ok {
-			t.Fatal("no offer: a price is what tells an assistant the tool costs nothing")
-		}
-
-		assert.Equal(t, offer["price"].(string), "0")
-		assert.Equal(t, node["isAccessibleForFree"].(bool), true)
-
-		return
+		t.Fatal("no SoftwareApplication on the home page")
+		return nil
 	}
 
-	t.Fatal("no SoftwareApplication on the home page")
+	withPass := pricesIn(true)
+	for _, want := range []string{"0", "12", "19", "149"} {
+		if !withPass[want] {
+			t.Errorf("offers with pass missing price %q, got %v", want, withPass)
+		}
+	}
+
+	withoutPass := pricesIn(false)
+	for _, want := range []string{"0", "19", "149"} {
+		if !withoutPass[want] {
+			t.Errorf("offers without pass missing price %q, got %v", want, withoutPass)
+		}
+	}
+	if withoutPass["12"] {
+		t.Error("offers advertised the $12 pass while PassOffered is false")
+	}
 }
 
 func TestBreadcrumbsEndOnThePageItself(t *testing.T) {

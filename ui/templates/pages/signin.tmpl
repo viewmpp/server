@@ -18,6 +18,7 @@
       {{$formError := index .Form.FieldErrors "email"}}
       <form action="/signin" method="POST" novalidate data-busy>
         <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+        {{with .Form.Next}}<input type="hidden" name="next" value="{{.}}">{{end}}
 
         {{with $formError}}
           <p class="field__error auth-page__error" id="signin-error" role="alert">{{.}}</p>
@@ -47,7 +48,7 @@
       </form>
 
       <div class="auth-page__foot" data-rise="5">
-        <p>No account yet? <a href="/signup">Create one</a></p>
+        <p>No account yet? <a href="/signup{{with .Form.Next}}?next={{urlquery .}}{{end}}">Create one</a></p>
       </div>
     </div>
   </div>

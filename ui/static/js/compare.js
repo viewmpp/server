@@ -598,4 +598,40 @@
     if (minutes < 0) { return 'compare__early'; }
     return '';
   }
+
+  var fbForm = document.getElementById('compare-feedback');
+  var fbInput = document.getElementById('compare-feedback-input');
+  var fbSend = document.getElementById('compare-feedback-send');
+  var fbStatus = document.getElementById('compare-feedback-status');
+
+  if (fbForm && fbInput && fbSend && fbStatus) {
+    fbForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var message = fbInput.value.trim();
+      if (!message) {
+        fbInput.focus();
+        return;
+      }
+      fbSend.disabled = true;
+      fbStatus.textContent = '';
+
+      fetch('/api/v1/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'viewmpp' },
+        body: JSON.stringify({ source: 'compare', message: message })
+      }).then(function (response) {
+        if (!response.ok) { throw new Error('failed'); }
+        fbInput.value = '';
+        fbStatus.textContent = 'Thanks — noted.';
+      }).catch(function () {
+        fbStatus.textContent = 'Could not send right now.';
+      }).then(function () {
+        fbSend.disabled = false;
+      });
+    });
+
+    dialog.addEventListener('close', function () {
+      fbStatus.textContent = '';
+    });
+  }
 })();
