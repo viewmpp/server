@@ -288,16 +288,16 @@ func TestAnInterruptedUploadIsNotAServerError(t *testing.T) {
 
 func TestAnUploadIsCountedByFileFormat(t *testing.T) {
 	tests := map[string]string{
-		"plan.mpp":        "mpp",
-		"schedule.XER":    "xer",
-		"export.xml":      "xml",
-		"legacy.mpx":      "mpx",
-		"old.mpd":         "mpd",
-		"gantt.gan":       "gan",
-		"asta.pp":         "pp",
-		"mystery.txt":     events.OtherPage,
-		"":                events.OtherPage,
-		"no-extension":    events.OtherPage,
+		"plan.mpp":     "mpp",
+		"schedule.XER": "xer",
+		"export.xml":   "xml",
+		"legacy.mpx":   "mpx",
+		"old.mpd":      "mpd",
+		"gantt.gan":    "gan",
+		"asta.pp":      "pp",
+		"mystery.txt":  events.OtherPage,
+		"":             events.OtherPage,
+		"no-extension": events.OtherPage,
 	}
 
 	for name, want := range tests {
