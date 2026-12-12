@@ -461,10 +461,15 @@ func TestReportPreviewAndWorkbookSample(t *testing.T) {
 		}
 	}
 
-	body := renderState(t, pages.Convert, Page{Form: []stubProject{}})
-	for _, part := range []string{`id="convert-sample"`, `href="/api/v1/examples/office-fit-out/report?source=after_excel" download`, `id="convert-preview"`} {
-		if !strings.Contains(body, part) {
-			t.Errorf("missing converter action %s", part)
+	for _, email := range []string{"", "viewer@example.com"} {
+		body := renderState(t, pages.Convert, Page{Form: []stubProject{}, UserEmail: email})
+		_, sample, found := strings.Cut(body, `id="convert-sample"`)
+		content, actions, closed := strings.Cut(sample, "</div>")
+		if !found || !closed || !strings.Contains(content, `href="/api/v1/examples/office-fit-out/report?source=after_excel" download`) {
+			t.Fatal("missing sample download in the converter")
+		}
+		if strings.Count(body, `id="convert-preview"`) != 1 || !strings.Contains(actions, `id="convert-preview"`) {
+			t.Error("the report preview must remain available when the sample is hidden after sign-in")
 		}
 	}
 }

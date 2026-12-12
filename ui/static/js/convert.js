@@ -8,6 +8,7 @@
   var offer = document.getElementById('convert-offer');
   var sample = document.getElementById('convert-sample');
   var message = document.getElementById('convert-message');
+  var preview = document.getElementById('convert-preview');
   var loaded = null;
   var loadedName = '';
 
@@ -20,6 +21,7 @@
   function reset() {
     offer.classList.add('is-hidden');
     sample.classList.add('is-hidden');
+    preview.classList.add('is-hidden');
     message.replaceChildren();
   }
 
@@ -40,6 +42,10 @@
   document.addEventListener('mpp:signed-in', function () {
     panel.dataset.signedIn = '1';
     if (!sample.classList.contains('is-hidden')) { showOffer(); }
+  });
+
+  document.addEventListener('mpp:pro', function () {
+    preview.classList.add('is-hidden');
   });
 
   button.addEventListener('click', function () {
@@ -66,6 +72,7 @@
     var plan = loaded;
     offer.classList.remove('is-hidden');
     sample.classList.toggle('is-hidden', panel.dataset.signedIn === '1');
+    preview.classList.toggle('is-hidden', window.MppPlan.pro);
     if (panel.dataset.signedIn !== '1') {
       window.MppSignal('report_card');
       return;
@@ -74,7 +81,7 @@
     var ask = document.createElement('button');
     ask.className = 'linkish';
     ask.type = 'button';
-    ask.textContent = 'Save this plan to your projects';
+    ask.textContent = 'Save to projects';
 
     ask.addEventListener('click', function () {
       ask.disabled = true;
@@ -93,6 +100,6 @@
         });
     });
 
-    message.replaceChildren('Keep it for later? ', ask);
+    message.replaceChildren(ask);
   }
 })();

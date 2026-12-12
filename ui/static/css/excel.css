@@ -300,7 +300,7 @@
   color: var(--text);
   padding: 11px 20px;
 }
-.convert .convert__done, .convert .convert__sample {
+.convert .convert__done, .convert .convert__offer {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -309,6 +309,8 @@
 }
 .convert .convert__title { font-size: 14px; font-weight: 500; letter-spacing: -.015em; }
 .convert .convert__offer { padding-left: 18px; border-left: 1px solid var(--line); font-size: 13px; line-height: 1.65; }
+.convert .convert__sample { display: contents; }
+.convert #convert-message:empty { display: none; }
 .convert .convert__offer :is(a, .linkish) {
   color: var(--main);
   font: inherit;
@@ -319,12 +321,22 @@
   padding: 0;
   cursor: pointer;
 }
+.convert #convert-message .linkish { color: var(--text); }
 .convert .convert__offer :is(a, .linkish):hover { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 910px) {
   .convert.viewer-surface { padding: 10px 12px; }
-  .convert .convert__offer { width: 100%; padding: 0; border: none; text-align: center; }
-  .convert .convert__sample { gap: 4px 18px; }
+  .convert .convert__offer { width: 100%; padding: 0; border: none; text-align: center; gap: 4px 18px; }
 }
 @media (max-width: 600px) {
+  .convert .convert__done { row-gap: 4px; }
+  .convert #convert-download { min-height: 44px; }
+  .convert .convert__offer { column-gap: 8px; }
   .convert .convert__sample span { width: 100%; }
+  .convert .convert__offer :is(a, .linkish) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 8px;
+    outline-offset: -3px;
+  }
 }

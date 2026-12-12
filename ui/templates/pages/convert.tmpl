@@ -2,7 +2,7 @@
 
 {{define "head"}}
 <link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-12">
-<link rel="stylesheet" href="/static/css/excel.css?v={{.Version}}-6">
+<link rel="stylesheet" href="/static/css/excel.css?v={{.Version}}-7">
 {{end}}
 
 {{define "xl-head"}}
@@ -442,9 +442,9 @@
       <div class="convert__sample is-hidden" id="convert-sample">
         <span>Pro report · Office fit-out sample</span>
         <a href="/api/v1/examples/office-fit-out/report?source=after_excel" download>Download sample</a>
-        <button class="linkish" type="button" id="convert-preview">Preview my report</button>
       </div>
       <div id="convert-message"></div>
+      <button class="linkish is-hidden" type="button" id="convert-preview">Preview my report</button>
     </div>
   </div>
 </div>
@@ -454,6 +454,6 @@
 
 {{define "scripts"}}
 {{template "viewer-scripts" .}}
-<script src="/static/js/convert.js?v={{.Version}}-2"></script>
+<script src="/static/js/convert.js?v={{.Version}}-3"></script>
 <script src="/static/js/excel.js?v={{.Version}}-1"></script>
 {{end}}

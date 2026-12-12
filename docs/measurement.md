@@ -63,7 +63,7 @@ filtered count is already included in its corresponding raw count when one exist
 | --- | --- |
 | `external:upload_ok` | Successful working upload. Comparison, version uploads and built-in examples are separate. |
 | `external:export_xlsx:converter` | Free workbook sent through the converter. |
-| `external:report_card` | The converter displayed the sample and preview controls after a free workbook. Signed-in users see the existing save prompt instead. |
+| `external:report_card` | A guest saw the sample and preview controls after a free workbook. Signing in replaces the sample with Save to projects. Free accounts keep Preview my report without another card impression. |
 | `external:report_sample_open` | Click on “View sample” in the offer. The new tab can still fail to open. |
 | `external:report_sample` | Sample workbook sent through the examples endpoint. The `:after_excel` subset came from the converter link. |
 | `external:paywall_shown:report`, `external:paywall_click:report` | Report dialog displayed or its main action clicked. Access checks do not count as clicks. |
@@ -75,8 +75,9 @@ filtered count is already included in its corresponding raw count when one exist
 | `external:export_report:lookup_failed` | Reading plan status after a successful response failed or took over 500 ms. The report still counts in the overall sent total. |
 
 For report shows and clicks, `:viewer` means the toolbar and `:after_excel`
-means “Preview my report” on the converter card. Only these two source values
-are accepted. Older clients without a recognised source contribute to the total.
+means “Preview my report” after a free workbook for a guest or a signed-in
+free account. Only these two source values are accepted. Older clients
+without a recognised source contribute to the total.
 The `:after_sample` subset of shows, clicks and checkout starts can overlap
 either source. It means this day's visitor key had a successful sample response
 earlier in the same process, including in a different tab. It cannot establish
