@@ -82,9 +82,6 @@ func writeLookahead(w io.Writer, c *contract.Contract, window lookahead.Window, 
 		if err = r.writeLate(pastDueSheet, before); err != nil {
 			return err
 		}
-		if err = r.fitWidth(pastDueSheet, true); err != nil {
-			return err
-		}
 	}
 	f.SetActiveSheet(0)
 	return f.Write(w)

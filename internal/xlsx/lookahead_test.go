@@ -172,7 +172,7 @@ func TestLookaheadSeparatesPriorWorkFromTheWindow(t *testing.T) {
 		t.Error("expected the lookahead to stay active")
 	}
 	window, previous := lookaheadRows(t, book, lookaheadSheet), lookaheadRows(t, book, pastDueSheet)
-	full := reportRows(t, openReport(t, plan, now), lateSheet)
+	full := detailRows(t, openReport(t, plan, now), lateSheet)
 	if len(previous) != 6 || len(full) != 6 {
 		t.Fatalf("want five late tasks, got %d in lookahead, %d in report", len(previous)-1, len(full)-1)
 	}
@@ -217,7 +217,7 @@ func TestLookaheadUsesTheStatusDateAndRequiresAFinish(t *testing.T) {
 	}
 	for _, rows := range [][][]string{
 		lookaheadRows(t, book, pastDueSheet),
-		reportRows(t, openReport(t, plan, someday), lateSheet),
+		detailRows(t, openReport(t, plan, someday), lateSheet),
 	} {
 		if len(rows) != 3 || rows[1][0] != "4" || rows[2][0] != "5" {
 			t.Errorf("expected exactly Strip out and Partitions, got %v", rows)

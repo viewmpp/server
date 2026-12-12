@@ -3,6 +3,7 @@ package xlsx
 import (
 	"fmt"
 	"io"
+	"math"
 	"path/filepath"
 	"server/internal/contract"
 	"sort"
@@ -22,17 +23,25 @@ const (
 	cellDate    = "d mmm yyyy"
 	milestoneOn = "◆"
 
-	headFill     = "F7F8FA"
-	workColor    = "A9D7B6"
-	workDone     = "4E9C68"
-	critColor    = "F0B2B2"
-	critDone     = "CD545A"
-	summaryColor = "6B766E"
-	markColor    = "E8590C"
-	inkColor     = "2B332E"
-	offColor     = "EFF1ED"
-	offHead      = "E6E9E4"
+	headFill     = "E7F0EC"
+	workColor    = "ABDCC7"
+	workDone     = "27765B"
+	critColor    = "F4B9B4"
+	critDone     = "A73942"
+	summaryColor = "536963"
+	markColor    = "CC6D19"
+	inkColor     = "1A302A"
+	offColor     = "F1F4F3"
+	offHead      = "DDE6E2"
 	gapColor     = "FFFFFF"
+	mutedInk     = "526961"
+	pine         = "153D34"
+	mint         = "BEE9D4"
+	pale         = "F4F8F6"
+	rose         = "FCEDEB"
+	amber        = "8A500C"
+	sand         = "FFF2DE"
+	hairline     = "E1EAE6"
 
 	dayScaleLimit  = 92
 	weekScaleLimit = 3 * 366
@@ -40,7 +49,7 @@ const (
 
 var taskColumns = []string{"ID", "Task", "Start", "Finish", "Complete"}
 
-var taskWidths = []float64{6, 42, 12, 12, 10}
+var taskWidths = []float64{7, 44, 15, 15, 12}
 
 type ReportOptions struct {
 	FileName string
@@ -69,6 +78,8 @@ type look struct {
 	font     string
 	bold     bool
 	centered bool
+	wrap     bool
+	rule     bool
 	marker   bool
 	gap      bool
 	percent  bool
@@ -113,15 +124,18 @@ func WriteReport(w io.Writer, c *contract.Contract, opt ReportOptions) error {
 		return err
 	}
 
-	for _, step := range []func() error{r.summary, r.timeline, r.late, r.milestones} {
-		if err := step(); err != nil {
-			return err
-		}
+	late := r.lateTasks()
+	if err := r.summary(late); err != nil {
+		return err
 	}
-	for _, name := range []string{lateSheet, milestoneSheet} {
-		if err := r.fitWidth(name, true); err != nil {
-			return err
-		}
+	if err := r.timeline(); err != nil {
+		return err
+	}
+	if err := r.writeLate(lateSheet, late); err != nil {
+		return err
+	}
+	if err := r.milestones(); err != nil {
+		return err
 	}
 
 	f.SetActiveSheet(0)
@@ -145,6 +159,12 @@ func parseDay(v *string) (time.Time, bool) {
 }
 
 func (r *report) style(l look) (int, error) {
+	if l.font == "" {
+		l.font = inkColor
+	}
+	if l.size == 0 {
+		l.size = 10
+	}
 	if id, ok := r.looks[l]; ok {
 		return id, nil
 	}
@@ -153,14 +173,15 @@ func (r *report) style(l look) (int, error) {
 	if l.fill != "" {
 		s.Fill = excelize.Fill{Type: "pattern", Pattern: 1, Color: []string{l.fill}}
 	}
-	if l.font != "" || l.bold || l.size > 0 {
-		s.Font = &excelize.Font{Bold: l.bold, Color: l.font, Size: l.size}
-	}
+	s.Font = &excelize.Font{Family: "Calibri", Bold: l.bold, Color: l.font, Size: l.size}
+	s.Alignment = &excelize.Alignment{Vertical: "center", WrapText: l.wrap, Indent: l.indent}
 	if l.centered {
-		s.Alignment = &excelize.Alignment{Horizontal: "center"}
+		s.Alignment.Horizontal = "center"
+	} else if l.indent > 0 {
+		s.Alignment.Horizontal = "left"
 	}
-	if l.indent > 0 {
-		s.Alignment = &excelize.Alignment{Indent: l.indent}
+	if l.rule {
+		s.Border = append(s.Border, excelize.Border{Type: "bottom", Color: hairline, Style: 1})
 	}
 	if l.marker {
 		s.Border = append(s.Border, excelize.Border{Type: "left", Color: markColor, Style: 2})
@@ -212,21 +233,21 @@ func (r *report) asOfShort() string {
 	if r.given {
 		return "As of " + r.asOf.Format(shownDate) + ", status date"
 	}
-	return "As of " + r.asOf.Format(shownDate) + ", day of export"
+	return "As of " + r.asOf.Format(shownDate) + ", export date (UTC)"
 }
 
 func (r *report) asOfLine() string {
 	if r.given {
 		return "As of " + r.asOf.Format(shownDate) + ", the status date in the file"
 	}
-	return "As of " + r.asOf.Format(shownDate) + ". The file has no status date, so this is the day the report was made"
+	return "As of " + r.asOf.Format(shownDate) + ". Using the export date (UTC) because the file has no status date."
 }
 
 type tally struct {
-	tasks, done, started, waiting, late, critical int
-	milestones, milestonesDone, milestonesLate    int
-	baseline                                      time.Time
-	hasBaseline                                   bool
+	tasks, done, started, waiting, critical    int
+	milestones, milestonesDone, milestonesLate int
+	baseline                                   time.Time
+	hasBaseline                                bool
 }
 
 func (r *report) count() tally {
@@ -261,9 +282,6 @@ func (r *report) count() tally {
 			t.started++
 		default:
 			t.waiting++
-		}
-		if r.overdue(task) {
-			t.late++
 		}
 		if task.IsCritical && !finished {
 			t.critical++
@@ -318,186 +336,6 @@ func (r *report) bounds() (time.Time, time.Time, bool) {
 	return first, last, true
 }
 
-func (r *report) summary() error {
-	name := summarySheet
-	f := r.f
-
-	for i, width := range []float64{34, 16, 14} {
-		col, _ := excelize.ColumnNumberToName(i + 1)
-		if err := f.SetColWidth(name, col, col, width); err != nil {
-			return err
-		}
-	}
-	noGrid := false
-	if err := f.SetSheetView(name, 0, &excelize.ViewOptions{ShowGridLines: &noGrid}); err != nil {
-		return err
-	}
-	if err := r.fitWidth(name, false); err != nil {
-		return err
-	}
-
-	titleLook, err := r.style(look{bold: true, size: 15})
-	if err != nil {
-		return err
-	}
-	head, err := r.style(look{bold: true, fill: headFill})
-	if err != nil {
-		return err
-	}
-	date, err := r.style(look{date: true})
-	if err != nil {
-		return err
-	}
-	share, err := r.style(look{percent: true})
-	if err != nil {
-		return err
-	}
-
-	set := func(axis string, value any, style int) error {
-		if err := f.SetCellValue(name, axis, value); err != nil {
-			return err
-		}
-		if style == 0 {
-			return nil
-		}
-		return f.SetCellStyle(name, axis, axis, style)
-	}
-
-	if err = set("A1", r.title(), titleLook); err != nil {
-		return err
-	}
-	if err = set("A2", r.asOfLine(), 0); err != nil {
-		return err
-	}
-
-	t := r.count()
-	row := 4
-
-	heading := func(label string, columns ...string) error {
-		values := append([]string{label}, columns...)
-		if err := f.SetSheetRow(name, cell(1, row), &values); err != nil {
-			return err
-		}
-		if err := f.SetCellStyle(name, cell(1, row), cell(3, row), head); err != nil {
-			return err
-		}
-		row++
-		return nil
-	}
-
-	line := func(label string, value any, style int, extra ...any) error {
-		if err := set(cell(1, row), label, 0); err != nil {
-			return err
-		}
-		if value != nil {
-			if err := set(cell(2, row), value, style); err != nil {
-				return err
-			}
-		}
-		if len(extra) > 0 && extra[0] != nil {
-			if err := set(cell(3, row), extra[0], share); err != nil {
-				return err
-			}
-		}
-		row++
-		return nil
-	}
-
-	ofTasks := func(n int) any {
-		if t.tasks == 0 {
-			return nil
-		}
-		return float64(n) / float64(t.tasks)
-	}
-
-	if err = heading("Dates"); err != nil {
-		return err
-	}
-	first, last, dated := r.bounds()
-	if dated {
-		if err = line("Start", first, date); err != nil {
-			return err
-		}
-		if err = line("Finish", last, date); err != nil {
-			return err
-		}
-		if err = line("Length, calendar days", calendarDays(first, last)+1, 0); err != nil {
-			return err
-		}
-		if t.hasBaseline {
-			if err = line("Baseline finish", t.baseline, date); err != nil {
-				return err
-			}
-			if err = line("Finish against baseline, calendar days", calendarDays(t.baseline, last), 0); err != nil {
-				return err
-			}
-		}
-	} else if err = line("The plan has no dates", nil, 0); err != nil {
-		return err
-	}
-
-	row++
-	if err = heading("Tasks", "Count", "Share"); err != nil {
-		return err
-	}
-	for _, l := range []struct {
-		label string
-		n     int
-		share bool
-	}{
-		{"All tasks", t.tasks, false},
-		{"Done", t.done, true},
-		{"In progress", t.started, true},
-		{"Not started", t.waiting, true},
-		{"Past their finish date", t.late, true},
-		{"Critical and not done", t.critical, true},
-	} {
-		var part any
-		if l.share {
-			part = ofTasks(l.n)
-		}
-		if err = line(l.label, l.n, 0, part); err != nil {
-			return err
-		}
-	}
-
-	row++
-	if err = heading("Milestones", "Count"); err != nil {
-		return err
-	}
-	for _, l := range []struct {
-		label string
-		n     int
-	}{
-		{"All milestones", t.milestones},
-		{"Done", t.milestonesDone},
-		{"Past their date", t.milestonesLate},
-	} {
-		if err = line(l.label, l.n, 0); err != nil {
-			return err
-		}
-	}
-
-	row++
-	notes := []string{
-		"Summary tasks are left out of the counts. A task is late when its finish is before the as-of date and it is not 100% complete.",
-		"Days are calendar days. The Late and Milestones sheets list the tasks behind these numbers.",
-		"On the Timeline sheet green bars are work and red bars are critical work; the darker part of a bar is done.",
-		"Grey bars are summaries, " + milestoneOn + " marks a milestone and the orange line is the as-of date.",
-	}
-	if dated && newScale(first, last).unit == byDay {
-		notes = append(notes, "Shaded columns are non-working days in the plan's calendar.")
-	}
-	for _, note := range notes {
-		if err = set(cell(1, row), note, 0); err != nil {
-			return err
-		}
-		row++
-	}
-
-	return nil
-}
-
 type scale struct {
 	unit   unit
 	starts []time.Time
@@ -539,9 +377,9 @@ func (s scale) index(day time.Time) int {
 
 func (s scale) width() float64 {
 	if s.unit == byMonth {
-		return 3.6
+		return 5.4
 	}
-	return 3.3
+	return 3.6
 }
 
 func (s scale) begins(i int) bool {
@@ -573,24 +411,36 @@ func (s scale) upper(i int) string {
 func (s scale) lower(i int) any {
 	t := s.starts[i]
 	if s.unit == byMonth {
-		return t.Month().String()[:1]
+		return t.Format("Jan")
 	}
 	return t.Day()
+}
+
+func (s scale) pagesWide() int {
+	const pageColumns = 160
+	fixed := taskWidths[2] + taskWidths[3] + taskWidths[4]
+	width := fixed + float64(s.periods())*s.width()
+	return max(1, int(math.Ceil(width/pageColumns)))
+}
+
+func (s scale) printLabel(i int) string {
+	at := s.starts[i]
+	if s.unit == byMonth {
+		if i == 0 || at.Month() == time.January || at.Month() == time.July {
+			return at.Format("2006")
+		}
+		return ""
+	}
+	if i == 0 || s.begins(i) || (s.unit == byDay && (at.Day()-1)%7 == 0) {
+		return at.Format("Jan\n'06")
+	}
+	return ""
 }
 
 func (r *report) timeline() error {
 	if _, err := r.f.NewSheet(timelineSheet); err != nil {
 		return err
 	}
-	landscape := "landscape"
-	if err := r.f.SetPageLayout(timelineSheet, &excelize.PageLayoutOptions{Orientation: &landscape}); err != nil {
-		return err
-	}
-	sw, err := r.f.NewStreamWriter(timelineSheet)
-	if err != nil {
-		return err
-	}
-
 	first, last, dated := r.bounds()
 	var sc scale
 	mark := -1
@@ -602,6 +452,14 @@ func (r *report) timeline() error {
 	}
 	periods := sc.periods()
 	lead := len(taskColumns)
+	wide := sc.pagesWide()
+	if err := r.page(timelineSheet, wide); err != nil {
+		return err
+	}
+	sw, err := r.f.NewStreamWriter(timelineSheet)
+	if err != nil {
+		return err
+	}
 
 	for i, width := range taskWidths {
 		if err = sw.SetColWidth(i+1, i+1, width); err != nil {
@@ -617,40 +475,76 @@ func (r *report) timeline() error {
 		return err
 	}
 
-	head, err := r.style(look{fill: headFill, bold: true})
+	top, err := r.style(look{font: gapColor, fill: pine, bold: true, centered: true, size: 10})
 	if err != nil {
 		return err
 	}
-
+	head, err := r.style(look{fill: headFill, centered: true, bold: true, font: pine})
+	if err != nil {
+		return err
+	}
 	upper := make([]any, lead+periods)
 	lower := make([]any, lead+periods)
-	for i := range lead {
-		upper[i] = excelize.Cell{StyleID: head}
-	}
-	upper[1] = excelize.Cell{StyleID: head, Value: r.asOfShort()}
 	for i, label := range taskColumns {
+		upper[i] = excelize.Cell{StyleID: top}
 		lower[i] = excelize.Cell{StyleID: head, Value: label}
+	}
+	upper[1] = excelize.Cell{StyleID: top, Value: r.asOfShort()}
+	unitLabel := []string{"Daily", "Weekly  /  Monday start", "Monthly"}[sc.unit]
+	if !dated {
+		unitLabel = "Undated plan"
+	}
+	upper[2] = excelize.Cell{StyleID: top, Value: unitLabel}
+	if err := sw.MergeCell("C1", "E1"); err != nil {
+		return err
 	}
 	off := r.offPeriods(sc)
 	for i := 0; i < periods; i++ {
-		upper[lead+i] = excelize.Cell{StyleID: head}
-		if label := sc.upper(i); label != "" {
-			upper[lead+i] = excelize.Cell{StyleID: head, Value: label}
+		upper[lead+i] = excelize.Cell{StyleID: top}
+		if wide > 1 {
+			id, err := r.style(look{fill: pine, font: gapColor, bold: true, centered: true, wrap: true, size: 8})
+			if err != nil {
+				return err
+			}
+			upper[lead+i] = excelize.Cell{StyleID: id, Value: sc.printLabel(i)}
+		} else if i == 0 || sc.begins(i) {
+			end := i + 1
+			for end < periods && !sc.begins(end) {
+				end++
+			}
+			label := sc.upper(i)
+			style := top
+			if end-i == 1 || (end-i < 3 && sc.unit != byMonth) {
+				label = sc.starts[i].Format("Jan")
+				if sc.unit == byMonth {
+					label = sc.starts[i].Format("06")
+				}
+				style, err = r.style(look{fill: pine, font: mint, centered: true, bold: true, size: 8})
+				if err != nil {
+					return err
+				}
+			}
+			upper[lead+i] = excelize.Cell{StyleID: style, Value: label}
+			if end > i+1 {
+				if err := sw.MergeCell(cell(lead+i+1, 1), cell(lead+end, 1)); err != nil {
+					return err
+				}
+			}
 		}
 		fill := headFill
 		if off[i] {
 			fill = offHead
 		}
-		style, err := r.style(look{fill: fill, centered: true, bold: i == mark, font: markIf(i == mark), marker: i == mark})
+		style, err := r.style(look{fill: fill, centered: true, bold: i == mark, font: markIf(i == mark), marker: i == mark, size: 9})
 		if err != nil {
 			return err
 		}
 		lower[lead+i] = excelize.Cell{StyleID: style, Value: sc.lower(i)}
 	}
-	if err = sw.SetRow("A1", upper); err != nil {
+	if err = sw.SetRow("A1", upper, excelize.RowOpts{Height: 27}); err != nil {
 		return err
 	}
-	if err = sw.SetRow("A2", lower); err != nil {
+	if err = sw.SetRow("A2", lower, excelize.RowOpts{Height: 22}); err != nil {
 		return err
 	}
 
@@ -661,7 +555,12 @@ func (r *report) timeline() error {
 		if err != nil {
 			return err
 		}
-		if err = sw.SetRow(cell(1, row), values); err != nil {
+		width := int(taskWidths[1]) - 5 - 3*taskIndent(task)
+		height := textHeight(strings.TrimSpace(deref(task.Name)), width) - 4
+		if task.IsSummary {
+			height = max(height, 22)
+		}
+		if err = sw.SetRow(cell(1, row), values, excelize.RowOpts{Height: height}); err != nil {
 			return err
 		}
 	}
@@ -677,25 +576,33 @@ func (r *report) timeline() error {
 	})
 }
 
+func taskIndent(task contract.Task) int {
+	return min(max(task.OutlineLevel-1, 0), maxVisibleOutlineLevel)
+}
+
 func (r *report) taskRow(task contract.Task, sc scale, mark int, off []bool) ([]any, error) {
 	lead := len(taskColumns)
 	periods := sc.periods()
 	values := make([]any, lead+periods)
 
 	bold := task.IsSummary
-	text, err := r.style(look{bold: bold})
+	fill := ""
+	if bold {
+		fill = headFill
+	}
+	text, err := r.style(look{bold: bold, centered: true, font: mutedInk, fill: fill, rule: true})
 	if err != nil {
 		return nil, err
 	}
-	named, err := r.style(look{bold: bold, indent: min(max(task.OutlineLevel-1, 0), maxVisibleOutlineLevel)})
+	named, err := r.style(look{bold: bold, indent: taskIndent(task), wrap: true, fill: fill, rule: true})
 	if err != nil {
 		return nil, err
 	}
-	date, err := r.style(look{bold: bold, date: true})
+	date, err := r.style(look{bold: bold, date: true, centered: true, fill: fill, rule: true})
 	if err != nil {
 		return nil, err
 	}
-	share, err := r.style(look{bold: bold, percent: true})
+	share, err := r.style(look{bold: bold, percent: true, centered: true, fill: fill, rule: true})
 	if err != nil {
 		return nil, err
 	}
@@ -836,87 +743,6 @@ func (r *report) bar(cells []any, task contract.Task, start, finish time.Time, s
 	return nil
 }
 
-func (r *report) table(name string, columns []string, widths []float64) error {
-	if _, err := r.f.NewSheet(name); err != nil {
-		return err
-	}
-	head, err := r.style(look{bold: true, fill: headFill})
-	if err != nil {
-		return err
-	}
-	if err = r.f.SetSheetRow(name, "A1", &columns); err != nil {
-		return err
-	}
-	if err = r.f.SetCellStyle(name, "A1", cell(len(columns), 1), head); err != nil {
-		return err
-	}
-	for i, width := range widths {
-		col, _ := excelize.ColumnNumberToName(i + 1)
-		if err = r.f.SetColWidth(name, col, col, width); err != nil {
-			return err
-		}
-	}
-	if err = r.f.SetDefinedName(&excelize.DefinedName{
-		Name:     "_xlnm.Print_Titles",
-		RefersTo: fmt.Sprintf("'%s'!$1:$1", name),
-		Scope:    name,
-	}); err != nil {
-		return err
-	}
-	return r.f.SetPanes(name, &excelize.Panes{Freeze: true, YSplit: 1, TopLeftCell: "A2", ActivePane: "bottomLeft"})
-}
-
-func (r *report) fitWidth(name string, landscape bool) error {
-	wide, tall := 1, 0
-	layout := &excelize.PageLayoutOptions{FitToWidth: &wide, FitToHeight: &tall}
-	if landscape {
-		orientation := "landscape"
-		layout.Orientation = &orientation
-	}
-	if err := r.f.SetPageLayout(name, layout); err != nil {
-		return err
-	}
-	fit := true
-	return r.f.SetSheetProps(name, &excelize.SheetPropsOptions{FitToPage: &fit})
-}
-
-func (r *report) put(name string, row int, values []any, dates ...int) error {
-	if err := r.f.SetSheetRow(name, cell(1, row), &values); err != nil {
-		return err
-	}
-	date, err := r.style(look{date: true})
-	if err != nil {
-		return err
-	}
-	for _, col := range dates {
-		if values[col-1] == nil {
-			continue
-		}
-		if err = r.f.SetCellStyle(name, cell(col, row), cell(col, row), date); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func (r *report) percentColumn(name string, col, rows int) error {
-	if rows == 0 {
-		return nil
-	}
-	id, err := r.style(look{percent: true})
-	if err != nil {
-		return err
-	}
-	return r.f.SetCellStyle(name, cell(col, 2), cell(col, rows+1), id)
-}
-
-func (r *report) filter(name string, columns, rows int) error {
-	if rows == 0 {
-		return nil
-	}
-	return r.f.AutoFilter(name, fmt.Sprintf("A1:%s", cell(columns, rows+1)), nil)
-}
-
 func optionalDay(v *string) any {
 	if d, ok := parseDay(v); ok {
 		return d
@@ -948,25 +774,20 @@ func (r *report) lateTasks() []lateTask {
 	return list
 }
 
-func (r *report) late() error {
-	return r.writeLate(lateSheet, r.lateTasks())
-}
-
 func (r *report) writeLate(sheetName string, list []lateTask) error {
 	columns := []string{"ID", "Task", "Phase", "Start", "Finish", "Days late", "Complete", "Critical", "Resources"}
-	sizes := []float64{6, 46, 30, 13, 13, 10, 10, 9, 28}
-	dateCols := []int{4, 5}
+	sizes := []float64{8, 40, 26, 16, 16, 15, 15, 13, 28}
 	if sheetName == pastDueSheet {
 		columns = append(columns, "As of")
-		sizes = append(sizes, 14)
-		dateCols = append(dateCols, len(columns))
+		sizes = append(sizes, 16)
 	}
-	if err := r.table(sheetName, columns, sizes); err != nil {
+	table, err := r.table(sheetName, columns, sizes)
+	if err != nil {
 		return err
 	}
 
 	if len(list) == 0 {
-		return r.f.SetCellValue(sheetName, "B2", "No task is past its finish date on "+r.asOf.Format(shownDate)+".")
+		return table.empty("No task is past its finish date on " + r.asOf.Format(shownDate) + ".")
 	}
 
 	for i, l := range list {
@@ -985,29 +806,37 @@ func (r *report) writeLate(sheetName string, list []lateTask) error {
 		if sheetName == pastDueSheet {
 			values = append(values, r.asOf)
 		}
-		if err := r.put(sheetName, i+2, values, dateCols...); err != nil {
-			return err
+		styles := map[int]look{
+			1: {font: mutedInk},
+			3: {font: mutedInk},
+			6: {font: amber, fill: sand, bold: true},
+			7: {percent: true},
 		}
 		if t.IsCritical {
-			id, err := r.style(look{font: critDone, bold: true})
-			if err != nil {
-				return err
-			}
-			if err = r.f.SetCellStyle(sheetName, cell(8, i+2), cell(8, i+2), id); err != nil {
-				return err
-			}
+			styles[2] = look{bold: true}
+			styles[8] = look{font: critDone, bold: true, fill: rose}
+		}
+		if err := table.put(i, values, styles); err != nil {
+			return err
 		}
 	}
+	return table.filter(len(list))
+}
 
-	if err := r.percentColumn(sheetName, 7, len(list)); err != nil {
-		return err
+func shiftStyle(days int) look {
+	if days > 0 {
+		return look{font: amber, fill: sand, bold: true}
 	}
-	return r.filter(sheetName, len(columns), len(list))
+	if days < 0 {
+		return look{font: workDone, bold: true}
+	}
+	return look{}
 }
 
 func (r *report) milestones() error {
 	columns := []string{"ID", "Milestone", "Phase", "Date", "Status", "Baseline", "Against baseline, days"}
-	if err := r.table(milestoneSheet, columns, []float64{6, 46, 30, 13, 10, 13, 22}); err != nil {
+	table, err := r.table(milestoneSheet, columns, []float64{8, 44, 30, 16, 15, 16, 26})
+	if err != nil {
 		return err
 	}
 
@@ -1030,9 +859,10 @@ func (r *report) milestones() error {
 	})
 
 	if len(list) == 0 {
-		return r.f.SetCellValue(milestoneSheet, "B2", "The plan has no milestones.")
+		return table.empty("The plan has no milestones.")
 	}
 
+	_, next := r.nextMilestone()
 	for i, t := range list {
 		status := "Due"
 		switch {
@@ -1057,12 +887,28 @@ func (r *report) milestones() error {
 		}
 
 		values := []any{r.rowIDs[t.ID], strings.TrimSpace(deref(t.Name)), r.phases[t.ID], date, status, baseline, shift}
-		if err := r.put(milestoneSheet, i+2, values, 4, 6); err != nil {
+		styles := map[int]look{1: {font: mutedInk}, 3: {font: mutedInk}}
+		switch status {
+		case "Late":
+			styles[5] = look{bold: true, font: critDone, fill: rose}
+		case "Done":
+			styles[5] = look{font: mutedInk}
+		case "Due":
+			if hasDue && due.Equal(next) {
+				for _, col := range []int{2, 4, 5} {
+					styles[col] = look{bold: true, font: pine, fill: headFill}
+				}
+			}
+		}
+		if diff, ok := shift.(int); ok {
+			styles[7] = shiftStyle(diff)
+		}
+		if err := table.put(i, values, styles); err != nil {
 			return err
 		}
 	}
 
-	return r.filter(milestoneSheet, len(columns), len(list))
+	return table.filter(len(list))
 }
 
 func trimmed(names map[int64]string) map[int64]string {

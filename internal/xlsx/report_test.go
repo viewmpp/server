@@ -54,6 +54,24 @@ func reportRows(t *testing.T, f *excelize.File, sheet string) [][]string {
 	return rows
 }
 
+func detailRows(t *testing.T, f *excelize.File, sheet string) [][]string {
+	t.Helper()
+	rows := reportRows(t, f, sheet)
+	if len(rows) < 2 || len(rows[0]) < 4 || rows[0][0] == "" || !strings.HasPrefix(rows[0][3], "As of ") || rows[1][0] != "ID" {
+		t.Fatalf("%s is missing the project, calculation date or column headings", sheet)
+	}
+	return rows[1:]
+}
+
+func scheduleRow(rows [][]string, label string) []string {
+	for _, row := range rows {
+		if len(row) > 3 && row[3] == label {
+			return row
+		}
+	}
+	return nil
+}
+
 func labelled(rows [][]string, label string) []string {
 	for _, row := range rows {
 		if len(row) > 0 && row[0] == label {
@@ -121,14 +139,13 @@ func TestTheSummaryCountsAgainstTheStatusDate(t *testing.T) {
 	}
 
 	want := map[string]string{
-		"All tasks":                              "4",
-		"In progress":                            "2",
-		"Not started":                            "1",
-		"Past their finish date":                 "2",
-		"Critical and not done":                  "2",
-		"All milestones":                         "2",
-		"Past their date":                        "1",
-		"Finish against baseline, calendar days": "7",
+		"All tasks":              "4",
+		"In progress":            "2",
+		"Not started":            "1",
+		"Past their finish date": "2",
+		"Critical and not done":  "2",
+		"All milestones":         "2",
+		"Past their date":        "1",
 	}
 	for label, value := range want {
 		row := labelled(rows, label)
@@ -137,13 +154,16 @@ func TestTheSummaryCountsAgainstTheStatusDate(t *testing.T) {
 		}
 	}
 
+	if row := scheduleRow(rows, "Finish vs baseline, days"); len(row) < 6 || row[5] != "7" {
+		t.Errorf("finish vs baseline = %v, want 7 days", row)
+	}
 	if row := labelled(rows, "Past their finish date"); len(row) < 3 || row[2] != "50%" {
 		t.Errorf("late share = %v, want 50%%", row)
 	}
 }
 
 func TestLateTasksComeLatestFirst(t *testing.T) {
-	rows := reportRows(t, openReport(t, reportPlan(), someday), "Late")
+	rows := detailRows(t, openReport(t, reportPlan(), someday), "Late")
 
 	if len(rows) != 3 {
 		t.Fatalf("late rows = %v", rows)
@@ -162,7 +182,7 @@ func TestLateTasksComeLatestFirst(t *testing.T) {
 }
 
 func TestMilestonesCarryStatusAndTheShiftFromBaseline(t *testing.T) {
-	rows := reportRows(t, openReport(t, reportPlan(), someday), "Milestones")
+	rows := detailRows(t, openReport(t, reportPlan(), someday), "Milestones")
 
 	if len(rows) != 3 {
 		t.Fatalf("milestone rows = %v", rows)
@@ -280,7 +300,7 @@ func TestAPlanWithoutDatesStillGetsAReport(t *testing.T) {
 	if rows := reportRows(t, f, "Timeline"); len(rows) != 3 || rows[2][1] != "Undated" {
 		t.Errorf("timeline = %v", rows)
 	}
-	if rows := reportRows(t, f, "Summary"); labelled(rows, "The plan has no dates") == nil {
+	if rows := reportRows(t, f, "Summary"); scheduleRow(rows, "The plan has no dates") == nil {
 		t.Error("the summary does not say the plan has no dates")
 	}
 }
@@ -383,7 +403,7 @@ func TestADayScaleShadesTheNonWorkingDays(t *testing.T) {
 func TestTheLateSheetMarksCriticalTasks(t *testing.T) {
 	f := openReport(t, reportPlan(), someday)
 
-	style := styleOf(t, f, "Late", "H2")
+	style := styleOf(t, f, "Late", "H3")
 	if style.Font == nil || !strings.EqualFold(style.Font.Color, critDone) {
 		t.Errorf("critical late task is not marked: %+v", style.Font)
 	}
@@ -422,7 +442,7 @@ func TestEverySheetPrintsToThePageWidth(t *testing.T) {
 	if view.ShowGridLines == nil || *view.ShowGridLines {
 		t.Error("the summary still shows the grid")
 	}
-	if row := labelled(reportRows(t, f, "Summary"), "Length, calendar days"); len(row) < 2 || row[1] != "103" {
+	if row := scheduleRow(reportRows(t, f, "Summary"), "Length, calendar days"); len(row) < 6 || row[5] != "103" {
 		t.Errorf("length = %v, want 103 days from 2 March to 12 June", row)
 	}
 }
@@ -444,11 +464,11 @@ func TestEverySheetListsTaskNamesWithoutStraySpaces(t *testing.T) {
 	plan.Tasks[6].Name = s("Site meeting  ")
 
 	f := openReport(t, plan, someday)
-	late := reportRows(t, f, "Late")
+	late := detailRows(t, f, "Late")
 	if late[1][1] != "Strip out" || late[1][2] != "First fix" {
 		t.Errorf("late row = %q", late[1])
 	}
-	if got := reportRows(t, f, "Milestones")[1][1]; got != "Site meeting" {
+	if got := detailRows(t, f, "Milestones")[1][1]; got != "Site meeting" {
 		t.Errorf("milestone = %q", got)
 	}
 }
@@ -481,5 +501,130 @@ func TestShareOfAResourceIsRoundedForReading(t *testing.T) {
 
 	if got := assigned(task, map[int64]string{1: "Ironworker"}); got != "Ironworker (71.4%)" {
 		t.Errorf("assigned = %q", got)
+	}
+}
+
+func TestSummaryPrioritiesMatchTheFullLateSheet(t *testing.T) {
+	plan := reportPlan()
+	s := func(v string) *string { return &v }
+	plan.Resources = []contract.Resource{{ID: 1, Name: "North Crew"}, {ID: 2, Name: "East Crew"}}
+	plan.Tasks[4].Assignments = []contract.Assignment{{ResourceID: 1}, {ResourceID: 2}}
+	plan.Tasks = append(plan.Tasks,
+		contract.Task{ID: 8, Name: s("Due today"), IsMilestone: true, Start: s("2026-04-10")},
+		contract.Task{ID: 9, Name: s("Completed"), IsMilestone: true, Finish: s("2026-04-10"), PercentComplete: 100},
+		contract.Task{ID: 10, Name: s("Undated milestone"), IsMilestone: true})
+	for i := range 4 {
+		plan.Tasks = append(plan.Tasks, contract.Task{ID: int64(11 + i), Name: s("Finish wall"), Finish: s("2026-04-05"), IsCritical: i == 3})
+	}
+	f := openReport(t, plan, someday)
+	for ref, want := range map[string]string{
+		"A4": "6", "B4": "2", "D4": "14", "B5": "Due today", "E5": "10 Apr 2026",
+		"A9": "Strip out", "B9": "North Crew, East Crew", "E9": "14", "F9": "Yes",
+		"B10": "Unassigned", "F10": "No",
+	} {
+		if got, err := f.GetCellValue(summarySheet, ref); err != nil || got != want {
+			t.Errorf("Summary %s = %q (%v), want %q", ref, got, err, want)
+		}
+	}
+	hint, _ := f.GetCellValue(summarySheet, "D7")
+	if !strings.Contains(hint, "5 of 6") {
+		t.Errorf("summary hides list size: %s", hint)
+	}
+	full := detailRows(t, f, lateSheet)
+	if len(full) != 7 || full[6][7] != "yes" {
+		t.Fatalf("missing task in full list: %v", full)
+	}
+	if fillOf(t, f, milestoneSheet, "E4") != headFill || fillOf(t, f, milestoneSheet, "E3") != rose {
+		t.Error("expected distinct emphasis on next and overdue milestones")
+	}
+}
+
+func TestSummaryWithNoLateTasksOrUpcomingMilestones(t *testing.T) {
+	f := openReport(t, &contract.Contract{}, someday)
+	for _, ref := range []string{"A4", "B4", "D4"} {
+		if got, _ := f.GetCellValue(summarySheet, ref); got != "0" {
+			t.Errorf("%s = %s", ref, got)
+		}
+	}
+	if got, _ := f.GetCellValue(summarySheet, "E5"); got != "" {
+		t.Fatalf("invented milestone date %q", got)
+	}
+	if got, _ := f.GetCellValue(lateSheet, "A3"); !strings.Contains(got, "No task") {
+		t.Fatalf("empty list %q", got)
+	}
+	if got, _ := f.GetCellValue(milestoneSheet, "A3"); !strings.Contains(got, "no milestones") {
+		t.Fatalf("empty milestones %q", got)
+	}
+}
+
+func TestReportLayoutSurvivesWrappingAndPrinting(t *testing.T) {
+	plan := reportPlan()
+	task := strings.Repeat("Inspect the electrical installation ", 6)
+	plan.Tasks[4].Name = &task
+	f := openReport(t, plan, someday)
+	for _, loc := range []struct {
+		sheet, axis string
+		row         int
+	}{
+		{timelineSheet, "B7", 7}, {lateSheet, "B3", 3}, {summarySheet, "A9", 9},
+	} {
+		s := styleOf(t, f, loc.sheet, loc.axis)
+		h, err := f.GetRowHeight(loc.sheet, loc.row)
+		if err != nil || s.Alignment == nil || !s.Alignment.WrapText || h <= 25 {
+			t.Errorf("%s %s did not wrap (height %v)", loc.sheet, loc.axis, h)
+		}
+	}
+	if got, _ := f.GetCellValue(lateSheet, "B3"); got != strings.TrimSpace(task) {
+		t.Errorf("detailed task truncated to %q", got)
+	}
+	if preview, _ := f.GetCellValue(summarySheet, "A9"); !strings.HasSuffix(preview, "…") {
+		t.Errorf("long summary task is missing its ellipsis: %q", preview)
+	}
+	for _, sheet := range []string{lateSheet, milestoneSheet} {
+		p, err := f.GetPanes(sheet)
+		if err != nil || !p.Freeze || p.YSplit != 2 || p.TopLeftCell != "A3" {
+			t.Errorf("unexpected %s pane: %+v", sheet, p)
+		}
+	}
+	for _, sheet := range f.GetSheetList() {
+		l, err := f.GetPageLayout(sheet)
+		if err != nil || l.FitToWidth == nil || *l.FitToWidth != 1 {
+			t.Errorf("width of %s: %+v", sheet, l)
+		}
+		if sheet == summarySheet && (l.FitToHeight == nil || *l.FitToHeight != 1) {
+			t.Error("summary must fit on one page")
+		}
+	}
+	if got, _ := f.GetCellValue(lateSheet, "G3", excelize.Options{RawCellValue: true}); got != "0.6" {
+		t.Errorf("expected a numeric percentage, got %q", got)
+	}
+	if s := styleOf(t, f, milestoneSheet, "G4"); s.Font == nil || !strings.EqualFold(s.Font.Color, amber) {
+		t.Error("later baseline shift is not highlighted")
+	}
+}
+
+func TestLongTimelineKeepsYearLabelsInSingleColumns(t *testing.T) {
+	plan := reportPlan()
+	finish := "2034-12-31"
+	plan.Project.Finish = &finish
+	f := openReport(t, plan, someday)
+	layout, err := f.GetPageLayout(timelineSheet)
+	if err != nil || layout.FitToWidth == nil || *layout.FitToWidth < 2 {
+		t.Errorf("long timeline is compressed: %+v", layout)
+	}
+	merges, err := f.GetMergeCells(timelineSheet)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range merges {
+		if m.GetStartAxis() != "C1" || m.GetEndAxis() != "E1" {
+			t.Errorf("date group crosses printed columns: %v", m)
+		}
+	}
+	if got, _ := f.GetCellValue(timelineSheet, "F1"); got != "2026" {
+		t.Errorf("missing first year %q", got)
+	}
+	if got, _ := f.GetCellValue(timelineSheet, "F2"); got != "Mar" {
+		t.Errorf("ambiguous month %q", got)
 	}
 }
