@@ -56,7 +56,7 @@
       if (!pending) { return; }
       clearTimeout(pending.timer);
       if (pending.request) { pending.request.abort(); }
-      pending.note.classList.add('is-hidden');
+      if (pending.note) { pending.note.classList.add('is-hidden'); }
       pending = null;
     }
 
@@ -65,6 +65,8 @@
       clearTimeout(attempt.timer);
       if (attempt.tries < 8) {
         attempt.timer = setTimeout(check, 2000);
+      } else if (attempt.fromViewer) {
+        cancel();
       } else {
         attempt.message.textContent = 'Pro is not confirmed yet. If you paid, check again here.';
       }
@@ -72,11 +74,11 @@
 
     async function check() {
       var attempt = pending;
-      if (!attempt || attempt.request || document.hidden || !attempt.owner.open) { return; }
+      if (!attempt || attempt.request || document.hidden || (attempt.owner && !attempt.owner.open)) { return; }
       clearTimeout(attempt.timer);
       attempt.tries++;
       attempt.request = new AbortController();
-      attempt.button.disabled = true;
+      if (attempt.button) { attempt.button.disabled = true; }
       var timeout = setTimeout(function () { attempt.request.abort(); }, 6000);
       var me;
       try {
@@ -93,8 +95,8 @@
         attempt.request = null;
       }
 
-      if (pending !== attempt || !attempt.owner.open) { return; }
-      attempt.button.disabled = false;
+      if (pending !== attempt || (attempt.owner && !attempt.owner.open)) { return; }
+      if (attempt.button) { attempt.button.disabled = false; }
       if (document.hidden) { return; }
       if (me && (me.signed_in || me.pro) && signIn) {
         signIn.href = '/account';
@@ -105,7 +107,7 @@
         document.querySelectorAll('[data-offer-auth]').forEach(function (text) {
           text.classList.add('is-hidden');
         });
-        document.dispatchEvent(new CustomEvent('mpp:signed-in'));
+        document.dispatchEvent(new CustomEvent('mpp:signed-in', { detail: { fromViewer: !!attempt.fromViewer } }));
       }
       if (me && me.pro) {
         cancel();
@@ -125,6 +127,11 @@
           ctaLink.textContent = 'Turn on Pro';
         }
       }
+      if (attempt.fromViewer) {
+        if (me && me.signed_in) { cancel(); }
+        else { schedule(attempt); }
+        return;
+      }
       if (!me) {
         attempt.message.textContent = 'Could not check your access. Retrying…';
       } else if (attempt.manual) {
@@ -143,6 +150,19 @@
       cancel();
       if (dialog && dialog.open) { dialog.close(); }
       if (pdfDialog && pdfDialog.open) { pdfDialog.close(); }
+    }
+
+    function watchSignIn() {
+      if (!signIn) { return; }
+      cancel();
+      pending = { fromViewer: true, tries: 0 };
+      schedule(pending);
+    }
+
+    if (signIn && signIn.target === '_blank') {
+      signIn.addEventListener('click', watchSignIn);
+      var signup = document.getElementById('save-cta-signup');
+      if (signup) { signup.addEventListener('click', watchSignIn); }
     }
 
     window.addEventListener('popstate', reset);

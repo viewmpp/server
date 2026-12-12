@@ -440,6 +440,35 @@ func TestTheReportIsMarkedProEverywhereButOnASamplePlan(t *testing.T) {
 	}
 }
 
+func TestSignInKeepsUploadedPlansOpen(t *testing.T) {
+	pages, err := NewPages()
+	assert.NilError(t, err)
+
+	for _, tt := range []struct {
+		name   string
+		tmpl   *template.Template
+		page   Page
+		newTab bool
+	}{
+		{"upload", pages.App, Page{Form: examples.All()}, true},
+		{"converter", pages.Convert, Page{Form: []stubProject{}}, true},
+		{"shared plan", pages.App, Page{ProjectID: "abc123", Form: examples.All()}, false},
+		{"example", pages.App, Page{ExampleName: "office-fit-out", Form: examples.All()}, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			body := renderState(t, tt.tmpl, tt.page)
+			_, rest, found := strings.Cut(body, `bar__signin"`)
+			link, _, closed := strings.Cut(rest, ">")
+			if !found || !closed || !strings.Contains(link, `href="/signin"`) {
+				t.Fatal("missing viewer sign-in link")
+			}
+			if strings.Contains(link, `target="_blank"`) != tt.newTab || (tt.newTab && !strings.Contains(link, `rel="noopener"`)) {
+				t.Errorf("unexpected sign-in attributes: %s", link)
+			}
+		})
+	}
+}
+
 func TestReportPreviewAndWorkbookSample(t *testing.T) {
 	pages, err := NewPages()
 	assert.NilError(t, err)

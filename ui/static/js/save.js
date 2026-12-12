@@ -29,8 +29,12 @@
   document.addEventListener('mpp:loaded', function (event) {
     loaded = event.detail.contract;
     loadedName = event.detail.fileName;
+    save.disabled = false;
+    save.removeAttribute('aria-busy');
+    manage.href = '/projects';
+    manage.textContent = 'Manage plans';
 
-    if (signedIn) {
+    if (signedIn || event.detail.projectID) {
       if (event.detail.refused === 'limit') {
         only(manage, FULL);
       } else if (event.detail.refused) {
@@ -44,9 +48,10 @@
     only(signup, KEEP);
   });
 
-  document.addEventListener('mpp:signed-in', function () {
+  document.addEventListener('mpp:signed-in', function (event) {
     signedIn = true;
-    if (!box.classList.contains('is-hidden')) {
+    if (!loaded || save.disabled) { return; }
+    if ((event.detail && event.detail.fromViewer) || !box.classList.contains('is-hidden')) {
       only(save, 'Keep a copy in your account');
     }
   });
@@ -56,14 +61,21 @@
   });
 
   save.addEventListener('click', function () {
-    if (!loaded) { return; }
-
+    if (!loaded || save.disabled) { return; }
+    var plan = loaded;
     save.disabled = true;
     save.setAttribute('aria-busy', 'true');
 
-    window.MppExport.save(loaded, loadedName)
-      .then(saved)
+    window.MppExport.save(plan, loadedName)
+      .then(function (result) {
+        if (plan !== loaded) { return; }
+        signedIn = true;
+        manage.href = '/p/' + encodeURIComponent(result.id);
+        manage.textContent = 'Open it';
+        only(manage, 'Saved to your projects.');
+      })
       .catch(function (err) {
+        if (plan !== loaded) { return; }
         save.disabled = false;
         save.removeAttribute('aria-busy');
 
@@ -89,11 +101,5 @@
     });
 
     box.classList.remove('is-hidden');
-  }
-
-  function saved(result) {
-    manage.href = '/p/' + result.id;
-    manage.textContent = 'Open it';
-    only(manage, 'Saved to your projects.');
   }
 })();

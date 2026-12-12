@@ -11,6 +11,11 @@
   var preview = document.getElementById('convert-preview');
   var loaded = null;
   var loadedName = '';
+  var savedID = '';
+  var save = document.createElement('button');
+  save.className = 'linkish';
+  save.type = 'button';
+  save.textContent = 'Save to projects';
 
   var toolbarExport = document.getElementById('export-xlsx');
   if (toolbarExport) { toolbarExport.remove(); }
@@ -28,6 +33,8 @@
   document.addEventListener('mpp:loaded', function (event) {
     loaded = event.detail.contract;
     loadedName = event.detail.fileName;
+    savedID = event.detail.projectID || '';
+    save.disabled = false;
     button.disabled = false;
     panel.classList.remove('is-hidden');
     reset();
@@ -35,6 +42,7 @@
 
   window.addEventListener('popstate', function () {
     loaded = null;
+    savedID = '';
     panel.classList.add('is-hidden');
     reset();
   });
@@ -68,38 +76,41 @@
       });
   });
 
-  function showOffer() {
+  function showSaved() {
+    var link = document.createElement('a');
+    link.href = '/p/' + encodeURIComponent(savedID);
+    link.textContent = 'Open it';
+    message.replaceChildren('Saved. ', link);
+  }
+
+  save.addEventListener('click', function () {
+    if (!loaded || savedID || save.disabled) { return; }
     var plan = loaded;
+    save.disabled = true;
+    window.MppExport.save(plan, loadedName)
+      .then(function (result) {
+        if (plan !== loaded) { return; }
+        savedID = result.id;
+        if (save.isConnected) { showSaved(); }
+      })
+      .catch(function (err) {
+        if (plan !== loaded) { return; }
+        save.disabled = false;
+        if (save.isConnected) { message.textContent = err.message; }
+      });
+  });
+
+  function showOffer() {
+    var guest = !savedID && panel.dataset.signedIn !== '1';
     offer.classList.remove('is-hidden');
-    sample.classList.toggle('is-hidden', panel.dataset.signedIn === '1');
+    sample.classList.toggle('is-hidden', !guest);
     preview.classList.toggle('is-hidden', window.MppPlan.pro);
-    if (panel.dataset.signedIn !== '1') {
+    if (guest) {
       window.MppSignal('report_card');
-      return;
+    } else if (savedID) {
+      showSaved();
+    } else {
+      message.replaceChildren(save);
     }
-
-    var ask = document.createElement('button');
-    ask.className = 'linkish';
-    ask.type = 'button';
-    ask.textContent = 'Save to projects';
-
-    ask.addEventListener('click', function () {
-      ask.disabled = true;
-
-      window.MppExport.save(plan, loadedName)
-        .then(function (result) {
-          if (plan !== loaded || !ask.isConnected) { return; }
-          message.textContent = 'Saved. ';
-          var link = document.createElement('a');
-          link.href = '/p/' + result.id;
-          link.textContent = 'Open it';
-          message.appendChild(link);
-        })
-        .catch(function (err) {
-          if (plan === loaded && ask.isConnected) { message.textContent = err.message; }
-        });
-    });
-
-    message.replaceChildren(ask);
   }
 })();

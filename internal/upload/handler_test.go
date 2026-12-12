@@ -264,6 +264,9 @@ func TestAFileOpenedOnlyToCompareIsNotSavedToTheAccount(t *testing.T) {
 			if got := store.saves.Load(); got != tt.saves {
 				t.Errorf("saved %d times, want %d", got, tt.saves)
 			}
+			if tt.saves == 1 && rec.Header().Get("X-Project-Id") != "abc" {
+				t.Error("missing saved project id in the upload response")
+			}
 			if tt.saves == 0 && rec.Header().Get("X-Project-Id") != "" {
 				t.Error("a file opened only to compare got a project id")
 			}

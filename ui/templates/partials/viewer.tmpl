@@ -8,7 +8,7 @@
 {{define "viewer-scripts"}}
 <script src="/static/js/mapper.js?v={{.Version}}"></script>
 <script src="/static/js/report.js?v={{.Version}}-2"></script>
-<script src="/static/js/app.js?v={{.Version}}-4"></script>
+<script src="/static/js/app.js?v={{.Version}}-5"></script>
 <script src="/static/js/wish.js?v={{.Version}}-2"></script>
 <script src="/static/js/compare.js?v={{.Version}}-1"></script>
 {{end}}
@@ -316,7 +316,7 @@
             </div>
           {{else}}
             {{template "theme-toggle" .}}
-            <a class="btn btn--sm bar__signin" href="/signin">Sign in</a>
+            <a class="btn btn--sm bar__signin" href="/signin"{{if and (not .ProjectID) (not .ExampleName)}} target="_blank" rel="noopener"{{end}}>Sign in</a>
           {{end}}
         </div>
       </div>

@@ -162,7 +162,7 @@
       }
 
       return loadGantt().then(function () {
-        show(contract, file.name, refused);
+        show(contract, file.name, refused, projectID);
         window.history.pushState({ chart: true }, '', location.href);
       });
     }
@@ -782,7 +782,7 @@
     ui.loading.classList.remove('is-hidden');
   }
 
-  function show(contract, fileName, refused) {
+  function show(contract, fileName, refused, projectID) {
     clearExportError();
     if (ui.landing) { ui.landing.classList.add('is-hidden'); }
     if (ui.foot) { ui.foot.classList.add('is-hidden'); }
@@ -820,7 +820,7 @@
     if (requestedFilter) { setFilter(requestedFilter); }
 
     document.dispatchEvent(new CustomEvent('mpp:loaded', {
-      detail: { contract: contract, fileName: fileName || '', refused: refused || '' }
+      detail: { contract: contract, fileName: fileName || '', refused: refused || '', projectID: projectID || '' }
     }));
   }
 
