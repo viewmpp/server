@@ -5,7 +5,10 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"server/internal/clientip"
 	"server/internal/events"
+	"server/internal/user"
+	visits "server/internal/visit"
 	"strings"
 	"testing"
 )
@@ -66,6 +69,29 @@ func TestTheViewerCanSendTheSignalsItKnows(t *testing.T) {
 	}
 }
 
+func TestOnlyExternalReportOffersAddFilteredSignals(t *testing.T) {
+	counts := tally{}
+	tracker := visits.New(counts, nil, "https://viewmpp.com", true)
+	handler := tracker.Middleware(http.HandlerFunc(newCountingHandler(t, counts).Signal))
+	for _, name := range []string{"paywall_shown:report", "paywall_click:report", "paywall_click:lookahead"} {
+		for _, internal := range []bool{true, false} {
+			r := httptest.NewRequest(http.MethodPost, "/api/v1/signals?name="+url.QueryEscape(name), nil)
+			r.Header.Set("User-Agent", "Mozilla/5.0")
+			if internal {
+				r.AddCookie(&http.Cookie{Name: visits.CookieName, Value: "1"})
+			}
+			r = clientip.SetContext(r, "203.0.113.5")
+			handler.ServeHTTP(httptest.NewRecorder(), user.SetUserContext(r, user.AnonymousUser))
+		}
+		if counts[events.Name(name)] != 2 {
+			t.Errorf("raw signal %s lost: %v", name, counts)
+		}
+	}
+	if counts["external:paywall_shown:report"] != 1 || counts["external:paywall_click:report"] != 1 || len(counts) != 5 {
+		t.Errorf("unexpected signal counts: %v", counts)
+	}
+}
+
 func TestASignalOutsideTheListIsNotCounted(t *testing.T) {
 	unknown := []string{
 		"",
@@ -74,6 +100,8 @@ func TestASignalOutsideTheListIsNotCounted(t *testing.T) {
 		"wish_pdf:someone",
 		"export_purpose:anything",
 		"upload_ok",
+		"external:paywall_click:report",
+		"external:export_report",
 		"share_open",
 		"export_asked:owner",
 		"WISH_PDF:OWNER",

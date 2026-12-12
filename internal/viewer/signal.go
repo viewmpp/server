@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"server/internal/events"
 	"server/internal/jsonutil"
+	visits "server/internal/visit"
 	"strings"
 	"unicode/utf8"
 )
@@ -17,6 +18,9 @@ func (h *Handler) Signal(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.counts.Count(name)
+	if name == events.PaywallShown+":report" || name == events.PaywallClick+":report" {
+		visits.CountExternal(r, name)
+	}
 
 	w.WriteHeader(http.StatusNoContent)
 }

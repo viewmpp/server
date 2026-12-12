@@ -36,6 +36,18 @@ type styles struct {
 	summary     int
 	summaryDate int
 	percent     int
+	lateDate    int
+	lateDates   map[int64]bool
+}
+
+func (s styles) finishStyle(t contract.Task) int {
+	if t.IsSummary {
+		return s.summaryDate
+	}
+	if s.lateDates[t.ID] {
+		return s.lateDate
+	}
+	return s.date
 }
 
 func newStyles(f *excelize.File) (styles, error) {
@@ -165,7 +177,7 @@ func writeTasks(f *excelize.File, name string, c *contract.Contract, keep map[in
 		if err := setDate(f, name, cell(startColumn, row), task.Start, dateStyle); err != nil {
 			return err
 		}
-		if err := setDate(f, name, cell(finishColumn, row), task.Finish, dateStyle); err != nil {
+		if err := setDate(f, name, cell(finishColumn, row), task.Finish, s.finishStyle(task)); err != nil {
 			return err
 		}
 	}

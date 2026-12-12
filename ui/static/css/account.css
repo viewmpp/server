@@ -72,6 +72,7 @@
 .acc-pass__plan:has(.buy) .buy__note { text-align: left; }
 .acc-pass .btn { font-size: var(--text-sm); font-weight: 500; }
 .acc-pass__done { display: flex; align-items: flex-start; gap: 10px; margin: 0 -26px; padding: 14px 26px; border-top: 1px solid color-mix(in srgb, var(--success) 25%, transparent); background: var(--success-bg); color: var(--success); font-size: var(--text-sm); line-height: 1.5; }
+.acc-pass__done.is-pending { border-color: var(--line); background: var(--bg-secondary); color: var(--text); }
 .acc-pass__done svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .acc-confirm { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; margin-bottom: calc(var(--unit) * 1.5); padding: 14px 16px 14px 18px; border: 1px solid var(--warning-border); border-radius: 18px; background: var(--warning-bg); }

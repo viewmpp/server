@@ -177,6 +177,40 @@ func renderState(t *testing.T, tmpl *template.Template, page Page) string {
 	return buf.String()
 }
 
+func TestAuthPagesDescribeOnlyKnownCheckoutPlans(t *testing.T) {
+	pages, err := NewPages()
+	assert.NilError(t, err)
+
+	for _, page := range []struct {
+		name  string
+		tmpl  *template.Template
+		intro string
+	}{
+		{"signup", pages.Signup, "Free, no card needed."},
+		{"signin", pages.Signin, "Access your saved schedules and links."},
+	} {
+		for _, tc := range []struct {
+			next string
+			plan string
+		}{
+			{"/billing/pay?plan=pass", "7-day Pro pass. Pay $12 once, no renewal."},
+			{"/billing/pay?plan=monthly", "renews monthly at $19."},
+			{"/billing/pay?plan=yearly", "renews yearly at $149."},
+			{"/billing/pay?plan=pass&other=1", ""},
+			{"/billing/pay?plan=unknown", ""},
+			{"/projects", ""},
+			{"", ""},
+		} {
+			body := renderState(t, page.tmpl, Page{Form: stubForm{Next: tc.next}})
+			if strings.Contains(body, "Continue to checkout") != (tc.plan != "") ||
+				strings.Contains(body, page.intro) != (tc.plan == "") ||
+				!strings.Contains(body, tc.plan) {
+				t.Errorf("%s showed the wrong intro for next=%q", page.name, tc.next)
+			}
+		}
+	}
+}
+
 func TestEachAccountStateOffersTheRightAction(t *testing.T) {
 	pages, err := NewPages()
 	assert.NilError(t, err)
@@ -199,6 +233,14 @@ func TestEachAccountStateOffersTheRightAction(t *testing.T) {
 			[]string{`plan=pass`, "$12 for 7 days", `plan=monthly`, "$19 / month", `plan=yearly`, "$149 / year"}, []string{trial, portal, "free trial"}},
 		{"free, without the pass", Page{UserEmail: "a@b.c", Verified: true, Billing: true},
 			[]string{`plan=monthly`, `plan=yearly`}, []string{`plan=pass`, trial, portal}},
+		{"awaiting access", Page{UserEmail: "a@b.c", Billing: true, PassOffered: true, CheckoutDone: true},
+			[]string{"data-checkout-pending", `href="/account?checkout=done"`, "View plan options"}, []string{checkout, "Payment received", "Pro is active"}},
+		{"return with existing free Pro", Page{UserEmail: "a@b.c", Billing: true, Pro: true, CheckoutDone: true},
+			[]string{"Billing details may take a moment", "View plan options"}, []string{checkout, "data-checkout-pending", "Payment received"}},
+		{"return with pass", Page{UserEmail: "a@b.c", Billing: true, Pro: true, PaidStatus: "pass", CheckoutDone: true},
+			[]string{"Pro is active", "return there to finish your export", "View plan options"}, []string{checkout, "data-checkout-pending", portal}},
+		{"return with subscription", Page{UserEmail: "a@b.c", Billing: true, Pro: true, PaidStatus: "active", CheckoutDone: true},
+			[]string{"Pro is active", portal}, []string{checkout, "data-checkout-pending"}},
 		{"on a pass", Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true, PassOffered: true, PaidStatus: "pass", PaidDate: "16 Dec 2026"},
 			[]string{"7-day pass, until 16 Dec 2026", checkout}, []string{trial, portal, "renews"}},
 		{"end of early access", Page{UserEmail: "a@b.c", Verified: true, Pro: true, Billing: true, ProUntil: "20 Nov 2026"},
@@ -395,6 +437,35 @@ func TestTheReportIsMarkedProEverywhereButOnASamplePlan(t *testing.T) {
 	own := renderState(t, pages.Comparison, Page{Form: stubComparison{Pair: "{}"}, Billing: true, PassOffered: true})
 	if !strings.Contains(own, tagged) {
 		t.Error("the report on a visitor's own plan is not marked Pro")
+	}
+}
+
+func TestReportPreviewAndWorkbookSample(t *testing.T) {
+	pages, err := NewPages()
+	assert.NilError(t, err)
+
+	for page, form := range map[*template.Template]any{
+		pages.App:       examples.All(),
+		pages.Convert:   []stubProject{},
+		pages.Lookahead: stubForm{},
+	} {
+		body := renderState(t, page, Page{Form: form, Billing: true, PassOffered: true})
+		for _, id := range []string{"report-count", "report-preview", "past-due"} {
+			if strings.Count(body, `id="`+id+`"`) != 1 {
+				t.Errorf("%s must include one %s", page.Name(), id)
+			}
+		}
+		report := strings.Index(body, "/static/js/report.js?")
+		if report < 0 || report >= strings.Index(body, "/static/js/app.js?") {
+			t.Errorf("%s must load the report preview before the viewer", page.Name())
+		}
+	}
+
+	body := renderState(t, pages.Convert, Page{Form: []stubProject{}})
+	for _, part := range []string{`id="convert-sample"`, `href="/api/v1/examples/office-fit-out/report" download`, `id="convert-preview"`} {
+		if !strings.Contains(body, part) {
+			t.Errorf("missing converter action %s", part)
+		}
 	}
 }
 

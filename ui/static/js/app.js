@@ -12,6 +12,7 @@
     drop: document.getElementById('drop'),
     file: document.getElementById('file'),
     error: document.getElementById('error'),
+    exportError: document.getElementById('export-error'),
     projectName: document.getElementById('project-name'),
     stats: document.getElementById('stats'),
     chart: document.getElementById('gantt-here'),
@@ -117,8 +118,8 @@
     successors:   'Successors',
     notes:        'Notes',
     overdue:      'Overdue',
-    overdueTask:  'overdue task',
-    overdueTasks: 'overdue tasks',
+    overdueTask:  'task overdue today',
+    overdueTasks: 'tasks overdue today',
     day:          'day',
     days:         'days',
     yes:          'yes',
@@ -181,17 +182,30 @@
     });
   }
 
+  function clearExportError() {
+    ui.exportError.classList.add('is-hidden');
+  }
+
+  function exportFailed(message) {
+    ui.exportError.querySelector('[role="alert"]').textContent = 'Export failed. ' + message;
+    ui.exportError.classList.remove('is-hidden');
+  }
+
   function runExport(full) {
+    clearExportError();
+    var plan = loaded;
     var weeks = full ? 0 : lookaheadWeeks();
     exportButton.disabled = true;
 
     window.MppExport.xlsx(loaded, loadedName, weeks ? { from: lookaheadFrom(), weeks: weeks } : null)
       .catch(function (err) {
+        if (plan !== loaded) { return; }
         if (err.pro) {
+          window.MppPlan.pro = false;
           offerLookahead(runExport, function () { runExport(true); });
           return;
         }
-        fail(err.message);
+        exportFailed(err.message);
       })
       .then(function () { exportButton.disabled = false; });
   }
@@ -199,7 +213,7 @@
   function offerLookahead(retry, full) {
     window.MppOffer.open('lookahead', {
       retry: function () { retry(); },
-      alt: { label: 'Export the full plan', run: full }
+      alt: { label: 'Full plan (free)', run: full }
     });
   }
 
@@ -350,20 +364,23 @@
     function offer() {
       window.MppOffer.open('report', {
         retry: run,
-        alt: { label: 'See it on a sample plan', run: function () { window.open(SAMPLE, '_blank', 'noopener'); } }
+        alt: { label: 'View sample', run: function () { window.open(SAMPLE, '_blank', 'noopener'); } }
       });
     }
 
     function run() {
+      clearExportError();
+      var plan = loaded;
       button.disabled = true;
       window.MppExport.report(loaded, loadedName, sample)
         .catch(function (err) {
+          if (plan !== loaded) { return; }
           if (err.pro) {
             window.MppPlan.pro = false;
             offer();
             return;
           }
-          fail(err.message);
+          exportFailed(err.message);
         })
         .then(function () { button.disabled = false; });
     }
@@ -418,13 +435,20 @@
       }
     }
 
-    form.addEventListener('change', sync);
+    function changePaper() {
+      window.MppOffer.cancel();
+      status.textContent = '';
+      status.classList.remove('is-ready');
+      sync();
+    }
+
+    form.addEventListener('change', changePaper);
 
     if (small) {
       small.addEventListener('click', function () {
         var free = form.querySelector('input[name="paper"][value="' + freePaper() + '"]');
         if (free) { free.checked = true; }
-        sync();
+        changePaper();
         form.requestSubmit ? form.requestSubmit() : submit.click();
       });
     }
@@ -456,9 +480,10 @@
         form.querySelector('input[name="paper"]');
       choice.checked = true;
       status.textContent = '';
+      status.classList.remove('is-ready');
       noted = false;
-      sync();
       dialog.showModal();
+      sync();
     });
 
     dialog.querySelector('[data-pdf-cancel]').addEventListener('click', function () { dialog.close(); });
@@ -474,17 +499,16 @@
         var offer = window.MppOffer.link();
         window.open(offer.href, '_blank', 'noopener');
         window.MppOffer.begin('pdf_large', function () {
-          if (!dialog.open) { dialog.showModal(); }
-          sync();
+          status.classList.add('is-ready');
           status.textContent = 'Pro is on. Download your PDF.';
         });
-        status.textContent = 'Finish in the new tab, then come back here. This tab keeps your plan open.';
         return;
       }
 
       submit.disabled = true;
       submit.setAttribute('aria-busy', 'true');
       status.textContent = '';
+      status.classList.remove('is-ready');
 
       window.MppExport.pdf(loaded, loadedName, paper)
         .then(function () {
@@ -747,6 +771,7 @@
   }
 
   function show(contract, fileName, refused) {
+    clearExportError();
     if (ui.landing) { ui.landing.classList.add('is-hidden'); }
     if (ui.foot) { ui.foot.classList.add('is-hidden'); }
     ui.loading.classList.add('is-hidden');
@@ -764,13 +789,14 @@
     loaded = contract;
     loadedName = fileName || '';
     todayISO = toISO(new Date());
+    model = window.MppMapper.toModel(contract);
+    window.MppReport.load(contract, model.index.resourceName);
 
     syncLegend();
     resetFilter();
     resetSearch();
 
     nonWorkingSeen = {};
-    model = window.MppMapper.toModel(contract);
     gantt.clearAll();
     gantt.parse({ data: model.data, links: model.links });
     setSize(100, true);
@@ -964,7 +990,12 @@
     summarise(contract);
 
     var critical = contract.tasks.filter(function (t) { return t.is_critical; }).length;
-    var overdue = contract.tasks.filter(function (t) { return !t.is_summary && isOverdue(t); }).length;
+    var overdue = 0;
+    var milestones = 0;
+    contract.tasks.forEach(function (task) {
+      if (task.is_summary || !isOverdue(task)) { return; }
+      if (task.is_milestone) { milestones++; } else { overdue++; }
+    });
 
     var parts = [
       contract.tasks.length + ' ' + TEXT.tasks,
@@ -973,6 +1004,7 @@
     ];
 
     if (overdue) { parts.push(overdue + ' ' + (overdue === 1 ? TEXT.overdueTask : TEXT.overdueTasks)); }
+    if (milestones) { parts.push(milestones + (milestones === 1 ? ' milestone' : ' milestones') + ' overdue today'); }
 
     parts.push(TEXT.calendar + ': ' + (model.calendar.name || TEXT.defaultCal));
 
@@ -1507,8 +1539,9 @@
       ui.exportLink.setAttribute('href', weeks ? base + '?lookahead_from=' + from + '&lookahead_weeks=' + weeks : base);
     }
 
+    var empty = weeks && visibleSet && Object.keys(visibleSet).length === 0;
+    window.MppReport.syncWindow(from, empty);
     if (ui.lookaheadEmpty) {
-      var empty = weeks && visibleSet && Object.keys(visibleSet).length === 0;
       ui.lookaheadEmpty.textContent = empty
         ? 'Nothing unfinished is scheduled between ' + shortDate(from) + ' and ' + shortDate(last) + '.'
         : '';
@@ -1576,7 +1609,8 @@
 
   function finishCell(task) {
     var text = contractDate(task.finish);
-    if (!text || !showOverdue || !isOverdue(task)) { return text; }
+    var late = lookaheadWeeks() && window.MppReport.isLate(task);
+    if (!text || (!late && !(showOverdue && isOverdue(task)))) { return text; }
     return '<span class="cell-overdue">' + text + '</span>';
   }
 

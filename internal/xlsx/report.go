@@ -89,10 +89,7 @@ type report struct {
 	looks  map[look]int
 }
 
-func WriteReport(w io.Writer, c *contract.Contract, opt ReportOptions) error {
-	f := excelize.NewFile()
-	defer f.Close()
-
+func newReport(f *excelize.File, c *contract.Contract, opt ReportOptions) *report {
 	r := &report{
 		f:      f,
 		c:      c,
@@ -103,6 +100,14 @@ func WriteReport(w io.Writer, c *contract.Contract, opt ReportOptions) error {
 		looks:  map[look]int{},
 	}
 	r.asOf, r.given = asOfDay(c, opt.Now)
+	return r
+}
+
+func WriteReport(w io.Writer, c *contract.Contract, opt ReportOptions) error {
+	f := excelize.NewFile()
+	defer f.Close()
+
+	r := newReport(f, c, opt)
 
 	if err := f.SetSheetName("Sheet1", summarySheet); err != nil {
 		return err
@@ -127,7 +132,7 @@ func asOfDay(c *contract.Contract, now time.Time) (time.Time, bool) {
 	if d, ok := parseDay(c.Project.StatusDate); ok {
 		return d, true
 	}
-	y, m, d := now.Date()
+	y, m, d := now.UTC().Date()
 	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC), false
 }
 
@@ -268,11 +273,19 @@ func (r *report) count() tally {
 }
 
 func (r *report) overdue(t contract.Task) bool {
+	_, late := r.overdueFinish(t)
+	return late
+}
+
+func (r *report) overdueFinish(t contract.Task) (time.Time, bool) {
 	if t.IsSummary || t.PercentComplete >= 100 {
-		return false
+		return time.Time{}, false
 	}
-	finish, ok := dueDay(t)
-	return ok && finish.Before(r.asOf)
+	finish, ok := parseDay(t.Finish)
+	if !ok && t.IsMilestone {
+		finish, ok = parseDay(t.Start)
+	}
+	return finish, ok && finish.Before(r.asOf)
 }
 
 func dueDay(t contract.Task) (time.Time, bool) {
@@ -911,49 +924,68 @@ func optionalDay(v *string) any {
 	return nil
 }
 
+type lateTask struct {
+	task   *contract.Task
+	finish time.Time
+	days   int
+}
+
+func (r *report) lateTasks() []lateTask {
+	var list []lateTask
+	seen := make(map[int64]bool)
+	for i := range r.c.Tasks {
+		t := &r.c.Tasks[i]
+		finish, late := r.overdueFinish(*t)
+		if !late || t.IsMilestone || seen[t.ID] {
+			continue
+		}
+		seen[t.ID] = true
+		list = append(list, lateTask{task: t, finish: finish, days: calendarDays(finish, r.asOf)})
+	}
+	sort.SliceStable(list, func(i, j int) bool {
+		return list[i].days > list[j].days
+	})
+	return list
+}
+
 func (r *report) late() error {
+	return r.writeLate(lateSheet, r.lateTasks())
+}
+
+func (r *report) writeLate(sheetName string, list []lateTask) error {
 	columns := []string{"ID", "Task", "Phase", "Start", "Finish", "Days late", "Complete", "Critical", "Resources"}
-	if err := r.table(lateSheet, columns, []float64{6, 46, 30, 13, 13, 10, 10, 9, 28}); err != nil {
+	sizes := []float64{6, 46, 30, 13, 13, 10, 10, 9, 28}
+	dateCols := []int{4, 5}
+	if sheetName == pastDueSheet {
+		columns = append(columns, "As of")
+		sizes = append(sizes, 14)
+		dateCols = append(dateCols, len(columns))
+	}
+	if err := r.table(sheetName, columns, sizes); err != nil {
 		return err
 	}
 
-	type late struct {
-		task contract.Task
-		days int
-	}
-	var list []late
-	for _, t := range r.c.Tasks {
-		if t.IsMilestone || !r.overdue(t) {
-			continue
-		}
-		finish, _ := dueDay(t)
-		list = append(list, late{task: t, days: calendarDays(finish, r.asOf)})
-	}
-	sort.SliceStable(list, func(i, j int) bool {
-		if list[i].days != list[j].days {
-			return list[i].days > list[j].days
-		}
-		return r.rowIDs[list[i].task.ID] < r.rowIDs[list[j].task.ID]
-	})
-
 	if len(list) == 0 {
-		return r.f.SetCellValue(lateSheet, "B2", "No task is past its finish date on "+r.asOf.Format(shownDate)+".")
+		return r.f.SetCellValue(sheetName, "B2", "No task is past its finish date on "+r.asOf.Format(shownDate)+".")
 	}
 
 	for i, l := range list {
-		t := l.task
+		t := *l.task
 		values := []any{
 			r.rowIDs[t.ID],
 			strings.TrimSpace(deref(t.Name)),
 			r.phases[t.ID],
 			optionalDay(t.Start),
-			optionalDay(t.Finish),
+			l.finish,
 			l.days,
 			t.PercentComplete / 100,
 			flag(t.IsCritical),
 			assigned(t, r.names),
 		}
-		if err := r.put(lateSheet, i+2, values, 4, 5); err != nil {
+		if sheetName == pastDueSheet {
+			values = append(values, r.asOf)
+		}
+		if err := r.put(sheetName, i+2, values, dateCols...); err != nil {
 			return err
 		}
 		if t.IsCritical {
@@ -961,16 +993,16 @@ func (r *report) late() error {
 			if err != nil {
 				return err
 			}
-			if err = r.f.SetCellStyle(lateSheet, cell(8, i+2), cell(8, i+2), id); err != nil {
+			if err = r.f.SetCellStyle(sheetName, cell(8, i+2), cell(8, i+2), id); err != nil {
 				return err
 			}
 		}
 	}
 
-	if err := r.percentColumn(lateSheet, 7, len(list)); err != nil {
+	if err := r.percentColumn(sheetName, 7, len(list)); err != nil {
 		return err
 	}
-	return r.filter(lateSheet, len(columns), len(list))
+	return r.filter(sheetName, len(columns), len(list))
 }
 
 func (r *report) milestones() error {

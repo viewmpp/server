@@ -293,3 +293,38 @@
   .xl-faq__q { padding: 14px; font-size: 15.5px; }
   .home .xl-faq__row p { padding: 0 16px 20px 55px; font-size: 14.5px; }
 }
+
+.convert.viewer-surface {
+  background: var(--home-surface);
+  border-color: var(--line);
+  color: var(--text);
+  padding: 11px 20px;
+}
+.convert .convert__done, .convert .convert__sample {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.convert .convert__title { font-size: 14px; font-weight: 500; letter-spacing: -.015em; }
+.convert .convert__offer { padding-left: 18px; border-left: 1px solid var(--line); font-size: 13px; line-height: 1.65; }
+.convert .convert__offer :is(a, .linkish) {
+  color: var(--main);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.convert .convert__offer :is(a, .linkish):hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 910px) {
+  .convert.viewer-surface { padding: 10px 12px; }
+  .convert .convert__offer { width: 100%; padding: 0; border: none; text-align: center; }
+  .convert .convert__sample { gap: 4px 18px; }
+}
+@media (max-width: 600px) {
+  .convert .convert__sample span { width: 100%; }
+}

@@ -91,6 +91,21 @@ func (h *Handler) readContract(w http.ResponseWriter, r *http.Request) (*contrac
 	return c, true
 }
 
+func (h *Handler) sendExport(w http.ResponseWriter, r *http.Request, buf *bytes.Buffer, name events.Name) {
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Content-Length", strconv.Itoa(buf.Len()))
+
+	if _, err := buf.WriteTo(w); err != nil {
+		return
+	}
+
+	h.counts.Count(name)
+	if name == events.ExportReport {
+		visit.CountExternal(r, name)
+	}
+	visit.Mark(r, visit.Export)
+}
+
 func (h *Handler) PDF(w http.ResponseWriter, r *http.Request) {
 	paper, err := pdf.PaperFor(r.URL.Query().Get("paper"))
 	if err != nil {
@@ -119,13 +134,7 @@ func (h *Handler) PDF(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/pdf")
 	w.Header().Set("Content-Disposition", attach.Disposition(name, ".pdf"))
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Length", strconv.Itoa(buf.Len()))
-
-	h.counts.Count(events.ExportPDF(paper.Key))
-	visit.Mark(r, visit.Export)
-
-	_, _ = buf.WriteTo(w)
+	h.sendExport(w, r, &buf, events.ExportPDF(paper.Key))
 }
 
 func (h *Handler) Report(w http.ResponseWriter, r *http.Request) {
@@ -176,13 +185,7 @@ func (h *Handler) sendReport(w http.ResponseWriter, r *http.Request, c *contract
 
 	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 	w.Header().Set("Content-Disposition", xlsx.Disposition(xlsx.ReportFileName(name)))
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Length", strconv.Itoa(buf.Len()))
-
-	h.counts.Count(count)
-	visit.Mark(r, visit.Export)
-
-	_, _ = buf.WriteTo(w)
+	h.sendExport(w, r, &buf, count)
 }
 
 func (h *Handler) XLSX(w http.ResponseWriter, r *http.Request) {
@@ -222,11 +225,5 @@ func (h *Handler) XLSX(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 	w.Header().Set("Content-Disposition", xlsx.Disposition(name))
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Length", strconv.Itoa(buf.Len()))
-
-	h.counts.Count(view)
-	visit.Mark(r, visit.Export)
-
-	_, _ = buf.WriteTo(w)
+	h.sendExport(w, r, &buf, view)
 }

@@ -13,6 +13,7 @@ import (
 	"server/internal/fixtures"
 	"server/internal/jsonutil"
 	"server/internal/user"
+	"server/internal/visit"
 	"strings"
 	"testing"
 
@@ -147,6 +148,60 @@ func postReportAs(t *testing.T, h *Handler, body []byte, u *user.User) *httptest
 	h.Report(rec, r)
 
 	return rec
+}
+
+type failedExportResponse struct {
+	http.ResponseWriter
+}
+
+func (failedExportResponse) Write(p []byte) (int, error) {
+	return len(p) / 2, io.ErrClosedPipe
+}
+
+func TestInterruptedExportsAreNotCounted(t *testing.T) {
+	counts := tally{}
+	h := newCountingHandler(t, 100, counts)
+	tracker := visit.New(counts, nil, "https://viewmpp.com", true)
+	for path, export := range map[string]http.HandlerFunc{
+		"/api/v1/report":       h.Report,
+		"/api/v1/xlsx":         h.XLSX,
+		"/api/v1/pdf?paper=a3": h.PDF,
+	} {
+		t.Run(path, func(t *testing.T) {
+			r := httptest.NewRequest(http.MethodPost, path, bytes.NewReader(fixtures.All()["mpp8.json"]))
+			r.Header.Set("User-Agent", "Mozilla/5.0")
+			r = clientip.SetContext(r, "203.0.113.5")
+			rec := httptest.NewRecorder()
+			tracker.Middleware(export).ServeHTTP(failedExportResponse{rec}, user.SetUserContext(r, proUser()))
+			if rec.Header().Get("Content-Disposition") == "" || len(counts) != 0 {
+				t.Fatalf("expected an interrupted attachment with no counts, got %v and %v", rec.Header(), counts)
+			}
+		})
+	}
+}
+
+func TestExternalReportsExcludeSamplesRefusalsAndInternalUsers(t *testing.T) {
+	counts := tally{}
+	h := newCountingHandler(t, 100, counts)
+	tracker := visit.New(counts, []int64{proUser().ID}, "https://viewmpp.com", true)
+	external := proUser()
+	external.ID++
+	for _, u := range []*user.User{external, proUser(), user.AnonymousUser} {
+		r := httptest.NewRequest(http.MethodPost, "/api/v1/report", bytes.NewReader(fixtures.All()["mpp8.json"]))
+		r.Header.Set("User-Agent", "Mozilla/5.0")
+		r = clientip.SetContext(r, "203.0.113.5")
+		tracker.Middleware(http.HandlerFunc(h.Report)).ServeHTTP(httptest.NewRecorder(), user.SetUserContext(r, u))
+	}
+
+	r := httptest.NewRequest(http.MethodGet, "/api/v1/examples/office-fit-out/report", nil)
+	r.SetPathValue("name", "office-fit-out")
+	r.Header.Set("User-Agent", "Mozilla/5.0")
+	r = clientip.SetContext(r, "203.0.113.5")
+	tracker.Middleware(http.HandlerFunc(h.ExampleReport)).ServeHTTP(httptest.NewRecorder(), user.SetUserContext(r, user.AnonymousUser))
+
+	if counts[events.ExportReport] != 2 || counts["external:export_report"] != 1 || counts[events.ExportReportExample] != 1 || counts["external:export_report_example"] != 0 {
+		t.Fatalf("report counts = %v", counts)
+	}
 }
 
 func TestTheExcelReportIsPro(t *testing.T) {

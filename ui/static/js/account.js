@@ -20,21 +20,25 @@
   const pending = document.querySelector('[data-checkout-pending]');
   if (!pending) return;
 
-  let tries = 0;
+  let waiting = true;
+  const deadline = setTimeout(() => {
+    waiting = false;
+    pending.textContent = 'Pro access is still unconfirmed. Check again in a moment. If you’ve paid, don’t pay again.';
+  }, 30000);
+
   const poll = () => {
-    if (tries >= 15) return;
-    tries++;
+    if (!waiting) return;
     fetch('/api/v1/me', { headers: { 'X-Requested-With': 'viewmpp' }, cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null)
       .then((me) => {
+        if (!waiting) return;
         if (me && me.pro) {
+          clearTimeout(deadline);
           window.location.reload();
           return;
         }
         setTimeout(poll, 2000);
-      })
-      .catch(() => {
-        setTimeout(poll, 2500);
       });
   };
   setTimeout(poll, 1500);

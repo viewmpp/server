@@ -6,8 +6,8 @@
 
   var button = document.getElementById('convert-download');
   var offer = document.getElementById('convert-offer');
-  var signedIn = panel.dataset.signedIn === '1';
-
+  var sample = document.getElementById('convert-sample');
+  var message = document.getElementById('convert-message');
   var loaded = null;
   var loadedName = '';
 
@@ -17,34 +17,60 @@
   var toolbarOffer = document.getElementById('save-cta');
   if (toolbarOffer) { toolbarOffer.remove(); }
 
+  function reset() {
+    offer.classList.add('is-hidden');
+    sample.classList.add('is-hidden');
+    message.replaceChildren();
+  }
+
   document.addEventListener('mpp:loaded', function (event) {
     loaded = event.detail.contract;
     loadedName = event.detail.fileName;
-
+    button.disabled = false;
     panel.classList.remove('is-hidden');
-    offer.classList.add('is-hidden');
+    reset();
+  });
+
+  window.addEventListener('popstate', function () {
+    loaded = null;
+    panel.classList.add('is-hidden');
+    reset();
+  });
+
+  document.addEventListener('mpp:signed-in', function () {
+    panel.dataset.signedIn = '1';
+    if (!sample.classList.contains('is-hidden')) { showOffer(); }
+  });
+
+  document.getElementById('convert-preview').addEventListener('click', function () {
+    document.getElementById('export-report').click();
   });
 
   button.addEventListener('click', function () {
     if (!loaded) { return; }
 
+    var plan = loaded;
+    reset();
     button.disabled = true;
-
-    window.MppExport.xlsx(loaded, loadedName)
-      .then(showOffer)
-      .catch(function (err) { offer.textContent = err.message; offer.classList.remove('is-hidden'); })
-      .then(function () { button.disabled = false; });
+    window.MppExport.xlsx(plan, loadedName)
+      .then(function () {
+        if (plan === loaded) { showOffer(); }
+      })
+      .catch(function (err) {
+        if (plan !== loaded) { return; }
+        message.textContent = err.message;
+        offer.classList.remove('is-hidden');
+      })
+      .then(function () {
+        if (plan === loaded) { button.disabled = false; }
+      });
   });
 
   function showOffer() {
-    offer.textContent = '';
+    var plan = loaded;
     offer.classList.remove('is-hidden');
-
-    if (!signedIn) {
-      offer.innerHTML = 'Want to keep this plan and share it by link? ' +
-        '<a href="/signup">Create a free account</a>';
-      return;
-    }
+    sample.classList.toggle('is-hidden', panel.dataset.signedIn === '1');
+    if (panel.dataset.signedIn !== '1') { return; }
 
     var ask = document.createElement('button');
     ask.className = 'linkish';
@@ -54,18 +80,20 @@
     ask.addEventListener('click', function () {
       ask.disabled = true;
 
-      window.MppExport.save(loaded, loadedName)
+      window.MppExport.save(plan, loadedName)
         .then(function (result) {
-          offer.textContent = 'Saved. ';
+          if (plan !== loaded || !ask.isConnected) { return; }
+          message.textContent = 'Saved. ';
           var link = document.createElement('a');
           link.href = '/p/' + result.id;
           link.textContent = 'Open it';
-          offer.appendChild(link);
+          message.appendChild(link);
         })
-        .catch(function (err) { offer.textContent = err.message; });
+        .catch(function (err) {
+          if (plan === loaded && ask.isConnected) { message.textContent = err.message; }
+        });
     });
 
-    offer.appendChild(document.createTextNode('Keep it for later? '));
-    offer.appendChild(ask);
+    message.replaceChildren('Keep it for later? ', ask);
   }
 })();

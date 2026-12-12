@@ -42,96 +42,167 @@
         text: 'Download every change as an Excel workbook to send on: what was added, removed and edited, what moved and by how much, and how the critical path changed.'
       },
       report: {
-        title: 'The Excel report is part of Pro',
-        text: 'A workbook to send with the plan: where the project stands on the status date, the timeline drawn in cells, and the late tasks and milestones as lists.'
+        title: 'Your Excel report',
+        text: 'Pro includes the full timeline, past due tasks, milestones and a project summary in one workbook.'
       }
     };
 
     var pending = null;
-    var checking = false;
-    var checkedAt = 0;
-    var pollTimer = null;
-    var pollTries = 0;
+    var checkoutOpened = false;
+    var signIn = app && app.querySelector('.bar__signin');
+    var pdfDialog = document.getElementById('pdf-export');
 
-    function stopPoll() {
-      if (pollTimer) {
-        clearTimeout(pollTimer);
-        pollTimer = null;
-      }
+    function cancel() {
+      if (!pending) { return; }
+      clearTimeout(pending.timer);
+      if (pending.request) { pending.request.abort(); }
+      pending.note.classList.add('is-hidden');
+      pending = null;
     }
 
-    function schedulePoll() {
-      stopPoll();
-      if (!pending || window.MppPlan.pro || document.visibilityState !== 'visible' || pollTries >= 8) { return; }
-      pollTimer = setTimeout(function () {
-        pollTimer = null;
-        check(true);
-      }, 2000);
-    }
-
-    function check(fromPoll) {
-      if (!pending || checking || window.MppPlan.pro) { return; }
-      if (!fromPoll && Date.now() - checkedAt < 1500) { return; }
-      checking = true;
-      checkedAt = Date.now();
-      pollTries++;
-
-      fetch('/api/v1/me', { headers: { 'X-Requested-With': 'viewmpp' }, cache: 'no-store' })
-        .then(function (response) { return response.ok ? response.json() : null; })
-        .then(function (me) {
-          if (!me || window.MppPlan.pro) { return; }
-          if (me.pro) {
-            stopPoll();
-            window.MppPlan.pro = true;
-            var done = pending;
-            pending = null;
-            if (dialog && dialog.open) { dialog.close(); }
-            document.dispatchEvent(new CustomEvent('mpp:pro'));
-            if (done && done.retry) { done.retry(); }
-            return;
-          }
-          if (me.signed_in && dialog && dialog.dataset.offerHref === '/signup') {
-            dialog.dataset.offerHref = '/account';
-            dialog.dataset.offerLabel = 'Turn on Pro';
-            var ctaLink = dialog.querySelector('a[data-offer-cta]');
-            if (ctaLink) {
-              ctaLink.href = '/account';
-              ctaLink.textContent = 'Turn on Pro';
-            }
-          }
-          schedulePoll();
-        })
-        .catch(function () {})
-        .then(function () { checking = false; });
-    }
-
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') {
-        pollTries = 0;
-        check(false);
+    function schedule(attempt) {
+      if (pending !== attempt || document.hidden || attempt.request) { return; }
+      clearTimeout(attempt.timer);
+      if (attempt.tries < 8) {
+        attempt.timer = setTimeout(check, 2000);
       } else {
-        stopPoll();
+        attempt.message.textContent = 'Pro is not confirmed yet. If you paid, check again here.';
       }
+    }
+
+    async function check() {
+      var attempt = pending;
+      if (!attempt || attempt.request || document.hidden || !attempt.owner.open) { return; }
+      clearTimeout(attempt.timer);
+      attempt.tries++;
+      attempt.request = new AbortController();
+      attempt.button.disabled = true;
+      var timeout = setTimeout(function () { attempt.request.abort(); }, 6000);
+      var me;
+      try {
+        var response = await fetch('/api/v1/me', {
+          headers: { 'X-Requested-With': 'viewmpp' },
+          cache: 'no-store',
+          signal: attempt.request.signal
+        });
+        if (response.ok) { me = await response.json(); }
+      } catch (err) {
+        me = null;
+      } finally {
+        clearTimeout(timeout);
+        attempt.request = null;
+      }
+
+      if (pending !== attempt || !attempt.owner.open) { return; }
+      attempt.button.disabled = false;
+      if (document.hidden) { return; }
+      if (me && (me.signed_in || me.pro) && signIn) {
+        signIn.href = '/account';
+        signIn.target = '_blank';
+        signIn.rel = 'noopener';
+        signIn.textContent = 'Account';
+        signIn = null;
+        document.querySelectorAll('[data-offer-auth]').forEach(function (text) {
+          text.classList.add('is-hidden');
+        });
+        document.dispatchEvent(new CustomEvent('mpp:signed-in'));
+      }
+      if (me && me.pro) {
+        cancel();
+        checkoutOpened = false;
+        window.MppPlan.pro = true;
+        if (attempt.owner === dialog) { dialog.close(); }
+        document.dispatchEvent(new CustomEvent('mpp:pro'));
+        if (attempt.retry) { attempt.retry(); }
+        return;
+      }
+      if (me && me.signed_in && dialog && dialog.dataset.offerHref === '/signup') {
+        dialog.dataset.offerHref = '/account';
+        dialog.dataset.offerLabel = 'Turn on Pro';
+        var ctaLink = dialog.querySelector('a[data-offer-cta]');
+        if (ctaLink) {
+          ctaLink.href = '/account';
+          ctaLink.textContent = 'Turn on Pro';
+        }
+      }
+      if (!me) {
+        attempt.message.textContent = 'Could not check your access. Retrying…';
+      } else if (attempt.manual) {
+        attempt.message.textContent = 'Pro is not active yet. We’ll keep checking.';
+      }
+      schedule(attempt);
+    }
+
+    function resume() {
+      if (!pending || document.hidden) { return; }
+      pending.tries = 0;
+      check();
+    }
+
+    function reset() {
+      cancel();
+      if (dialog && dialog.open) { dialog.close(); }
+      if (pdfDialog && pdfDialog.open) { pdfDialog.close(); }
+    }
+
+    window.addEventListener('popstate', reset);
+    document.addEventListener('mpp:loaded', reset);
+    window.addEventListener('focus', resume);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && pending) { clearTimeout(pending.timer); }
+      else { resume(); }
     });
-    window.addEventListener('focus', function () {
-      pollTries = 0;
-      check(false);
+
+    [dialog, pdfDialog].forEach(function (owner) {
+      if (!owner) { return; }
+      owner.addEventListener('close', function () {
+        if (!owner.open && pending && pending.owner === owner) { cancel(); }
+      });
+      owner.querySelector('[data-check-access]').addEventListener('click', function () {
+        if (!pending || pending.owner !== owner) { return; }
+        pending.manual = true;
+        pending.message.textContent = 'Checking Pro access…';
+        resume();
+      });
     });
+
+    function watch(what, retry) {
+      cancel();
+      var owner = what === 'pdf_large' ? pdfDialog : dialog;
+      var note = owner.querySelector('[data-access-check]');
+      pending = {
+        owner: owner,
+        note: note,
+        button: note.querySelector('[data-check-access]'),
+        message: note.querySelector('[role="status"]'),
+        retry: retry,
+        tries: 0
+      };
+      pending.button.disabled = false;
+      pending.message.textContent = 'Finish in the other tab. We’ll check your access here.';
+      note.classList.remove('is-hidden');
+    }
 
     function begin(what, retry) {
-      pending = { what: what, retry: retry || null };
-      pollTries = 0;
+      checkoutOpened = true;
+      watch(what, retry);
       window.MppSignal('paywall_click:' + what);
+      schedule(pending);
     }
 
-    function shown(what) {
+    function shown(what, retry) {
       window.MppSignal('paywall_shown:' + what);
+      if (checkoutOpened) {
+        watch(what, retry);
+        pending.manual = true;
+        pending.message.textContent = 'Checking Pro access…';
+        check();
+      }
     }
 
     var current = null;
 
     if (dialog) {
-      var status = dialog.querySelector('[data-offer-status]');
       var alt = dialog.querySelector('[data-offer-alt]');
       var cta = dialog.querySelector('[data-offer-cta]');
       var form = dialog.querySelector('[data-offer-form]');
@@ -147,7 +218,6 @@
       var started = function () {
         if (!current) { return; }
         begin(current.what, current.retry);
-        status.textContent = 'Finish in the new tab, then come back here. This tab keeps your plan open.';
       };
 
       if (form) {
@@ -155,8 +225,6 @@
       } else if (cta) {
         cta.addEventListener('click', started);
       }
-
-      dialog.addEventListener('close', function () { status.textContent = ''; });
     }
 
     function open(what, options) {
@@ -166,19 +234,21 @@
         return;
       }
 
+      cancel();
       var copy = COPY[what] || COPY.compare;
       current = { what: what, retry: options.retry || null, alt: options.alt || null };
 
+      dialog.classList.toggle('has-report', what === 'report');
+      dialog.querySelector('#report-preview').classList.toggle('is-hidden', what !== 'report');
       dialog.querySelector('[data-offer-title]').textContent = copy.title;
       dialog.querySelector('[data-offer-text]').textContent = copy.text;
-      dialog.querySelector('[data-offer-status]').textContent = '';
 
       var alt = dialog.querySelector('[data-offer-alt]');
       alt.textContent = options.alt ? options.alt.label : '';
       alt.classList.toggle('is-hidden', !options.alt);
 
       if (!dialog.open) { dialog.showModal(); }
-      shown(what);
+      shown(what, current.retry);
     }
 
     function link() {
@@ -188,7 +258,7 @@
       };
     }
 
-    return { open: open, begin: begin, shown: shown, link: link, copy: COPY };
+    return { open: open, begin: begin, cancel: cancel, shown: shown, link: link, copy: COPY };
   })();
 
   window.MppSignal = function (name) {
@@ -221,7 +291,7 @@
         a.download = base + '.xlsx';
         a.click();
         URL.revokeObjectURL(a.href);
-        document.dispatchEvent(new CustomEvent('mpp:exported'));
+        document.dispatchEvent(new CustomEvent('mpp:exported', { detail: 'xlsx' }));
       });
     },
 

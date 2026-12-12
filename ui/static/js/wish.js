@@ -52,8 +52,9 @@
   var skips = parseInt(asked, 10) || 0;
   var done = asked === ANSWERED || skips >= MAX_SKIPS;
 
-  document.addEventListener('mpp:exported', function () {
+  document.addEventListener('mpp:exported', function (event) {
     if (done || typeof ask.showModal !== 'function') { return; }
+    if (event.detail === 'xlsx' && document.querySelector('#convert[data-signed-in="0"]')) { return; }
     done = true;
 
     ask.returnValue = '';
@@ -62,7 +63,8 @@
   });
 
   document.querySelectorAll('[data-export-link]').forEach(function (link) {
-    link.addEventListener('click', function () {
+    link.addEventListener('click', function (event) {
+      if (event.defaultPrevented) { return; }
       document.dispatchEvent(new CustomEvent('mpp:exported'));
     });
   });

@@ -104,6 +104,10 @@ func (h *Handler) Export(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	h.exportWorkbook(w, r, p)
+}
+
+func (h *Handler) exportWorkbook(w http.ResponseWriter, r *http.Request, p *Project) {
 	c, err := contract.Decode(p.Contract)
 	if err != nil {
 		htmlutil.ServerErrorResponse(w, r, err, h.logger)
@@ -141,10 +145,11 @@ func (h *Handler) Export(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Length", strconv.Itoa(buf.Len()))
 
+	if _, err := buf.WriteTo(w); err != nil {
+		return
+	}
 	h.counts.Count(view)
 	visit.Mark(r, visit.Export)
-
-	_, _ = buf.WriteTo(w)
 }
 
 func (h *Handler) Contract(w http.ResponseWriter, r *http.Request) {

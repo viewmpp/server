@@ -12,6 +12,7 @@ import (
 	"server/internal/parser"
 	"server/internal/ratelimit"
 	"server/internal/user"
+	"server/internal/visit"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -136,6 +137,44 @@ func (c *cutOff) Read(p []byte) (int, error) {
 	c.left -= n
 
 	return n, nil
+}
+
+type shortUploadResponse struct {
+	http.ResponseWriter
+}
+
+func (shortUploadResponse) Write(p []byte) (int, error) {
+	return len(p) / 2, nil
+}
+
+func TestExternalUploadsOnlyCountCompleteOpenedPlans(t *testing.T) {
+	_, client := newSidecar(t)
+	counts := &tally{counts: map[events.Name]int{}}
+	tracker := visit.New(counts, nil, "https://viewmpp.com", true)
+	handler := tracker.Middleware(http.HandlerFunc(newHandler(t, client, counts).Upload))
+
+	send := func(w http.ResponseWriter, query, agent string) {
+		r := httptest.NewRequest(http.MethodPost, "/api/v1/upload?name=plan.mpp"+query, &trickle{left: 10, chunk: 10})
+		r.ContentLength = 10
+		r.Header.Set("User-Agent", agent)
+		r = clientip.SetContext(r, "203.0.113.5")
+		handler.ServeHTTP(w, user.SetUserContext(r, user.AnonymousUser))
+	}
+
+	send(shortUploadResponse{httptest.NewRecorder()}, "", "Mozilla/5.0")
+	if len(counts.counts) != 0 {
+		t.Fatalf("partial upload response counted: %v", counts.counts)
+	}
+
+	send(httptest.NewRecorder(), "&store=no", "Mozilla/5.0")
+	send(httptest.NewRecorder(), "&store=no&for=version", "Mozilla/5.0")
+	send(httptest.NewRecorder(), "", "HeadlessChrome")
+	send(httptest.NewRecorder(), "", "Mozilla/5.0")
+	send(httptest.NewRecorder(), "", "Mozilla/5.0")
+
+	if counts.get(events.UploadOK) != 3 || counts.get("external:upload_ok") != 2 || counts.get(events.VisitorsUpload) != 1 {
+		t.Errorf("upload counts = %v", counts.counts)
+	}
 }
 
 func TestASlowUploadDoesNotSpendTheParseTimeout(t *testing.T) {

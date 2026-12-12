@@ -44,6 +44,13 @@
     only(signup, KEEP);
   });
 
+  document.addEventListener('mpp:signed-in', function () {
+    signedIn = true;
+    if (!box.classList.contains('is-hidden')) {
+      only(save, 'Keep a copy in your account');
+    }
+  });
+
   signup.addEventListener('click', function () {
     only(save, BACK);
   });

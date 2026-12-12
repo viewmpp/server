@@ -2,7 +2,7 @@
 
 {{define "head"}}
 <link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-12">
-<link rel="stylesheet" href="/static/css/lookahead.css?v={{.Version}}-6">
+<link rel="stylesheet" href="/static/css/lookahead.css?v={{.Version}}-7">
 {{end}}
 
 {{define "main"}}
@@ -91,7 +91,7 @@
         </div>
         <div class="la-master__foot">
           <span><b data-la-count>11</b> tasks in the window</span>
-          <span class="la-foot__key"><i class="is-late"></i>overdue, left out<i class="is-done"></i>finished</span>
+          <span class="la-foot__key"><i class="is-late"></i>past due, listed separately<i class="is-done"></i>finished</span>
         </div>
       </figure>
     </div>
@@ -144,9 +144,9 @@
           <li data-hl="phase" tabindex="0"><span class="la-mark is-in" aria-hidden="true"></span>The phases above those tasks, so each line still shows which part of the job it belongs to.</li>
         </ul>
         <p class="la-outs" data-hl="done late after" tabindex="0">
-          <span class="la-mark is-out" aria-hidden="true"></span>Finished tasks are left out, and so is work that should have finished before the window
-          opens: in a schedule that has not been updated for a while that would bury the lookahead.
-          The <strong>Overdue</strong> filter shows that work on its own.
+          <span class="la-mark is-out" aria-hidden="true"></span>Finished tasks drop out. Open <strong>Past due</strong> above the chart to see unfinished
+          tasks due before the window. Each row shows the finish date, progress and assigned resources.
+          The list uses the file’s status date or, if missing, today’s date in UTC.
         </p>
       </div>
       <div class="la-chart" data-appear="card" aria-hidden="true">
@@ -161,7 +161,7 @@
           <li data-k="ms" class="is-in is-ms" style="--s: 58; --e: 58"><span class="la-chart__name">Fire strategy approved</span><span class="la-chart__track"><i></i></span><em>milestone inside</em></li>
           <li data-k="after" style="--s: 76; --e: 94"><span class="la-chart__name">Decoration</span><span class="la-chart__track"><i></i></span><em>after the window</em></li>
         </ul>
-        <p class="la-chart__overdue"><span>Overdue</span> filter picks up the amber one</p>
+        <p class="la-chart__overdue"><span>Past due</span> lists the amber task separately</p>
       </div>
     </div>
   </div>
@@ -197,15 +197,16 @@
 <div class="la-block la-take" role="region" aria-labelledby="take-title">
   <div class="la-wide la-take__grid">
     <div class="la-take__text" data-appear>
-      <p class="la-kicker">Two sheets</p>
+      <p class="la-kicker">Excel workbook</p>
       <h2 id="take-title">Take it to the site meeting</h2>
       <p>
         With a lookahead on, <strong>Export to Excel</strong> becomes <strong>Export 3-week
-        lookahead</strong> and the workbook holds only the window:
+        lookahead</strong>. The workbook keeps the upcoming schedule and overdue work on separate sheets.
       </p>
       <ul class="la-sheetlist">
         <li><strong>Lookahead</strong> - the tasks in the order of the schedule, with their phases, dates, durations, progress, resources and predecessors. The ID column is the row number from the full plan, so a line in the sheet can be found in Project or P6 straight away.</li>
         <li><strong>By resource</strong> - the same tasks listed under each assigned resource, with tasks that have nobody assigned at the end. A subcontractor set up as a resource gets their own block to hand over.</li>
+        <li><strong>Past due</strong> lists unfinished tasks due before the window, earliest dates first. It appears only when there are overdue tasks to review.</li>
       </ul>
       <p class="la-callout">
         Grouping follows resources assigned in the schedule. Primavera activity codes, which some
@@ -256,9 +257,18 @@
           </tbody>
         </table>
       </div>
+      <div class="la-book__sheet" id="sheet-late" role="tabpanel" aria-labelledby="tab-late" tabindex="0" hidden>
+        <table>
+          <thead><tr><th>ID</th><th>Task</th><th>Phase</th><th>Start</th><th>Finish</th><th>Days late</th><th>Complete</th><th>Critical</th><th>Resources</th><th>As of</th></tr></thead>
+          <tbody>
+            <tr><td>7</td><td>Asbestos re-inspection</td><td>Strip out and first fix</td><td>4 Apr</td><td>8 Apr</td><td>2</td><td>75%</td><td>yes</td><td>Survey team</td><td>10 Apr</td></tr>
+          </tbody>
+        </table>
+      </div>
       <div class="la-book__tabs" role="tablist" aria-label="Workbook sheets">
         <button type="button" role="tab" id="tab-look" aria-controls="sheet-look" aria-selected="true">Lookahead</button>
         <button type="button" role="tab" id="tab-res" aria-controls="sheet-res" aria-selected="false" tabindex="-1">By resource</button>
+        <button type="button" role="tab" id="tab-late" aria-controls="sheet-late" aria-selected="false" tabindex="-1">Past due</button>
       </div>
     </div>
   </div>
@@ -312,7 +322,7 @@
       </details>
       <details class="la-item">
         <summary><span class="la-item__n" aria-hidden="true">04</span>Is it free?<span class="la-item__t" aria-hidden="true"></span></summary>
-        <p>Reading it is: drop a file and the window shows on screen, with no account. The two-sheet workbook is part of Pro, from $12 for a 7-day pass. Exporting the whole plan to Excel stays free.</p>
+        <p>You can view the schedule and past due work without an account. The lookahead workbook is part of Pro, from $12 for a 7-day pass. Exporting the whole plan to Excel stays free.</p>
       </details>
     </div>
   </div>
@@ -326,10 +336,7 @@
 {{end}}
 
 {{define "scripts"}}
-<script src="/static/js/mapper.js?v={{.Version}}"></script>
-<script src="/static/js/app.js?v={{.Version}}-1"></script>
-<script src="/static/js/wish.js?v={{.Version}}"></script>
-<script src="/static/js/compare.js?v={{.Version}}"></script>
-<script src="/static/js/save.js?v={{.Version}}"></script>
+{{template "viewer-scripts" .}}
+<script src="/static/js/save.js?v={{.Version}}-1"></script>
 <script src="/static/js/lookahead.js?v={{.Version}}-1"></script>
 {{end}}

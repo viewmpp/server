@@ -14,9 +14,7 @@ import (
 	"server/internal/jsonutil"
 	"server/internal/safelog"
 	"server/internal/user"
-	"server/internal/visit"
 	"server/internal/xlsx"
-	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -92,13 +90,7 @@ func (h *Handler) CompareXLSX(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 	w.Header().Set("Content-Disposition", xlsx.Disposition(stem+" changes"))
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Length", strconv.Itoa(buf.Len()))
-
-	h.counts.Count(events.CompareExport)
-	visit.Mark(r, visit.Export)
-
-	_, _ = buf.WriteTo(w)
+	h.sendExport(w, r, &buf, events.CompareExport)
 }
 
 func (h *Handler) readComparison(w http.ResponseWriter, r *http.Request, prefix string) (*contract.Contract, *contract.Contract, bool) {

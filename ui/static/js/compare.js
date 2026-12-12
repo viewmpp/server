@@ -112,6 +112,7 @@
       body: JSON.stringify({ previous: pair.previous, current: pair.current })
     }).then(function (response) {
       if (response.status === 401 || response.status === 403) {
+        window.MppPlan.pro = false;
         locked();
         return null;
       }

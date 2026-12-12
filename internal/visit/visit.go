@@ -96,6 +96,14 @@ func (t *Tracker) Middleware(next http.Handler) http.Handler {
 	})
 }
 
+func CountExternal(r *http.Request, name events.Name) {
+	v, ok := r.Context().Value(contextKey{}).(*visitor)
+	if !ok || v.skip {
+		return
+	}
+	v.tracker.counts.Count(events.External(name))
+}
+
 func Mark(r *http.Request, kind Kind) {
 	v, ok := r.Context().Value(contextKey{}).(*visitor)
 	if !ok || v.skip {

@@ -1,3 +1,18 @@
+{{define "access-check"}}
+<div class="access-check is-hidden" data-access-check>
+  <span role="status"></span>
+  <button type="button" class="linkish" data-check-access>Check access</button>
+</div>
+{{end}}
+
+{{define "viewer-scripts"}}
+<script src="/static/js/mapper.js?v={{.Version}}"></script>
+<script src="/static/js/report.js?v={{.Version}}-2"></script>
+<script src="/static/js/app.js?v={{.Version}}-3"></script>
+<script src="/static/js/wish.js?v={{.Version}}-2"></script>
+<script src="/static/js/compare.js?v={{.Version}}-1"></script>
+{{end}}
+
 {{define "viewer"}}
 <div class="loading viewer-surface{{if not (or .ProjectID .ExampleName)}} is-hidden{{end}}" id="loading" role="status">
   <span class="loading__spin" aria-hidden="true"></span>
@@ -116,6 +131,7 @@
             <path d="M3 8h14M8.5 8v8.5M11.5 11.5h3M11.5 14h2"/>
           </svg>
           Excel report{{if not (or .Pro .ExampleName)}} <span class="pro-tag" data-pro-tag>Pro</span>{{end}}
+          <span class="report-count is-hidden" id="report-count"></span>
         </button>
 
         {{if .ProjectID}}
@@ -376,6 +392,19 @@
     </div>
   </header>
 
+  <details class="past-due is-hidden" id="past-due">
+    <summary>
+      <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg>
+      <strong data-due-count></strong>
+      <span data-due-critical></span>
+      <span data-due-date></span>
+    </summary>
+    <div class="past-due__list" tabindex="0" role="region" aria-label="Past due before this period">
+      <div data-due-rows></div>
+      <button class="linkish is-hidden" type="button" data-due-more>Show more tasks</button>
+    </div>
+  </details>
+
   <div class="workspace">
     <div class="chart">
       <div id="gantt-here"></div>
@@ -389,6 +418,14 @@
       <button class="details__close" id="details-close" aria-label="Close">&times;</button>
       <div id="details-body"></div>
     </aside>
+
+    <div class="toast toast--flash is-hidden" id="export-error" data-viewer-notice>
+      <div class="toast__surface">
+        <span class="toast__text" role="alert"></span>
+        <button class="toast__close" type="button" aria-label="Dismiss error"><svg class="toast__close-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.25 4.25l7.5 7.5M11.75 4.25l-7.5 7.5"/></svg></button>
+      </div>
+      <div class="toast__timer"><span class="toast__progress" data-flash-progress></span></div>
+    </div>
 
     {{if and (not .ProjectID) (not .ExampleName)}}
       <div class="toast is-hidden" id="save-cta" data-viewer-notice data-signed-in="{{if .UserEmail}}1{{else}}0{{end}}">
@@ -446,6 +483,7 @@
         <p class="pdf-export__pro-price">{{template "offer-price" .}}</p>
         <button class="pdf-export__small" type="button" data-pdf-small>Download on A4 instead</button>
       </div>
+      {{template "access-check" .}}
       <p class="pdf-export__status" data-pdf-status role="alert"></p>
       <div class="wish__actions pdf-export__actions">
         <button class="btn btn--sm btn--inline" type="button" data-pdf-cancel>Cancel</button>
@@ -493,9 +531,10 @@
           data-offer-href="{{template "offer-href" .}}" data-offer-label="{{template "offer-label" .}}">
     <div class="wish__body">
       <h2 class="wish__title" id="pro-offer-title" tabindex="-1" autofocus data-offer-title>Part of Pro</h2>
+      <section class="report-preview is-hidden" id="report-preview" aria-label="Excel report preview"></section>
       <p class="wish__text" data-offer-text></p>
       <p class="wish__text offer__price">{{template "offer-price" .}}</p>
-      <p class="wish__text offer__status" data-offer-status role="status"></p>
+      {{template "access-check" .}}
       <div class="wish__actions offer__actions">
         <button class="btn btn--sm btn--inline" type="button" data-offer-close>Not now</button>
         <button class="btn btn--sm btn--inline is-hidden" type="button" data-offer-alt></button>

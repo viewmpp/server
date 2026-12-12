@@ -15,4 +15,4 @@
 
 {{define "offer-label"}}{{if .Billing}}{{if .PassOffered}}Get a 7-day pass{{else}}Choose a plan{{end}}{{else if not .UserEmail}}Create a free account{{else if not .Verified}}Confirm your email{{else}}Turn on Pro{{end}}{{end}}
 
-{{define "offer-price"}}{{if .Billing}}{{if .PassOffered}}A 7-day pass is $12, paid once. Pro is $19 a month.{{else}}Pro is $19 a month or $149 a year.{{end}}{{if not .UserEmail}} You'll create an account on the next step; the plan you have open stays in this tab.{{end}}{{else}}Pro is free during early access{{if and .UserEmail (not .Verified)}} - confirm your email address first, then turn it on from your account{{end}}.{{end}}{{end}}
+{{define "offer-price"}}{{if .Billing}}{{if .PassOffered}}A 7-day pass is $12, paid once. Pro is $19 a month.{{else}}Pro is $19 a month or $149 a year.{{end}}{{if not .UserEmail}} <span data-offer-auth>You'll create an account on the next step. This tab keeps your plan open.</span>{{end}}{{else}}Pro is free during early access{{if and .UserEmail (not .Verified)}} - confirm your email address first, then turn it on from your account{{end}}.{{end}}{{end}}

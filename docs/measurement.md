@@ -35,9 +35,9 @@ Events
 | `compare_run` | Two versions were compared and the report was sent. A re-run after "Swap versions" is sent with `repeat=1` and not counted. Reports opened from the "What changed" banner of an updated link are counted |
 | `compare_example` | The sample pair on `/schedule-comparison` was opened. Kept out of `compare_run`, which counts only schedules someone brought |
 | `export_lookahead` | A lookahead workbook was sent, from the viewer or from a saved plan's link. Counted instead of `export_xlsx` or `export_saved` |
-| `export_report` | The Excel report (summary, timeline, late tasks, milestones) was sent from `/api/v1/report`. Pro only, so every count is a paying user |
-| `export_report_example` | The Excel report of a sample plan was sent from `/api/v1/examples/{name}/report`. Free for anyone, so people can see the report before paying; kept apart from `export_report` so that one stays a count of paying users |
-| `export_pdf:<paper>` | A PDF of the chart was sent from the viewer; `a4`, `a3`, `letter` or `tabloid`. A4 and Letter are free for everyone; A3 and Tabloid need Pro since December 2026, so their counts are paying users from then on |
+| `export_report` | The server sent the Excel report for a working file from `/api/v1/report`. Each export requires Pro. A person can export several times. |
+| `export_report_example` | The server sent a free sample workbook from `/api/v1/examples/{name}/report`. This counts separately from reports on working files. |
+| `export_pdf:<paper>` | A PDF of the chart was sent from the viewer; `a4`, `a3`, `letter` or `tabloid`. A4 and Letter are free for everyone; A3 and Tabloid require Pro since December 2026 |
 | `compare_export` | A Pro user downloaded the change report workbook |
 | `version_uploaded` | An owner uploaded a new version to an existing link. The figure the living link bet is judged by |
 | `upload_for_version` | The file for that new version was uploaded and parsed; it is not counted as an opened plan |
@@ -47,6 +47,46 @@ Events
 | `checkout_start:<plan>` | A signed-in buyer opened the Paddle checkout page; `pass`, `monthly` or `yearly`. A confirmed email is no longer needed to get there |
 | `pass_purchased` | A 7-day pass was paid for and Pro was extended. Repeated deliveries are not counted |
 | `billing:<event>` | A Paddle webhook changed a subscription: `subscription.created`, `subscription.updated`, `subscription.canceled` and the rest. Repeats and late deliveries are not counted. Counts from before the switch carry the old Lemon Squeezy names (`subscription_created`) |
+
+### Report funnel
+
+For uploads and exports, the server counts a successful transfer after it
+writes the full response without an error. Whether the recipient opened
+or saved the document remains unknown.
+
+Use the following counters together for the period after the release.
+They exclude requests the visitor tracker recognises as internal or automated.
+They count each action, including repeated actions by the same person.
+
+| Event | Action |
+| --- | --- |
+| `external:upload_ok` | The server returned an uploaded plan. Comparison and version uploads have separate counters. |
+| `external:paywall_shown:report` | The viewer showed the Excel Report offer. |
+| `external:paywall_click:report` | Someone clicked the offer. Checking access again does not count as a new click. |
+| `external:export_report` | The server sent an Excel Report for a working file. Sample reports are excluded. |
+
+The original counters include these actions. Adding both sets double-counts
+traffic. Historical totals cannot be split retrospectively. A report can
+also come from a saved plan, so the daily counts cannot identify the buyers
+who uploaded a file or show which offer prompted a payment.
+
+### Primary metric for the February 2027 review
+
+Use **net first-purchase revenue per 100 successful external uploads**.
+For the [February review](weekly-brief-strategy.md), use the first six full
+weeks after release, with the same UTC boundaries for both data sources.
+If the period is shorter, label the result provisional.
+
+1. Sum `external:upload_ok` over the period, including repeated uploads.
+2. From live Paddle records, include only customers whose first successful
+   purchase occurred in that period. Take that one payment per customer in
+   USD, net of sales tax, fees and refunds. Count an annual purchase in full.
+3. Multiply the proceeds by 100 and divide by uploads. Leave the ratio
+   undefined for zero uploads. Show the dates, upload count, buyer count,
+   proceeds and reconciliation date next to the ratio.
+
+The sample download counts as `export_report_example`. It contributes
+neither a working-file upload nor an `external:export_report`.
 
 ### Visitors
 
@@ -116,7 +156,7 @@ and is not counted. It sits behind `fromApp` and the read limiter.
 | `version_changes_open:<viewer>` | "What changed" was pressed on an updated link; `shared` means a recipient, not the owner |
 | `compare_export_locked:<viewer>` | Someone without Pro pressed "Export to Excel" in the report and was shown the Pro dialog |
 | `paywall_shown:<feature>` | The offer was shown for a paid export: `pdf_large` (A3 or Tabloid picked in the PDF dialog, once per opening), `lookahead`, `compare` or `report` |
-| `paywall_click:<feature>` | The offer's button was pressed and the account or payment page opened in a new tab |
+| `paywall_click:<feature>` | Someone pressed the offer button. The browser may still block or close the new tab. |
 | `shared_open_own` | A recipient on a shared plan clicked the permanent "Shared with ViewMPP · Open your own .mpp or .xer" badge |
 
 The compare funnel reads, in order:
@@ -153,7 +193,8 @@ senders and one for recipients lead to different plans.
 - **One vote per browser.** A vote is sent on the first click of each button
   only, remembered in `mpp-wish-voted`. The dialog still opens on every click.
 - **At most three asks per browser.** The question opens as a dialog after an
-  export, at most once per page load.
+  export, at most once per page load. Anonymous full-plan downloads on
+  `/mpp-to-excel` show the report sample instead. They consume no survey skip.
   - An answer ends it for good.
   - A skip (the Skip link or Esc) means "not now": it is asked again on a later
     page load, until the third skip.

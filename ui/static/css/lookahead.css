@@ -186,6 +186,16 @@
 .la-book__btn b { color: var(--la-xl); font-weight: 600; }
 .la-book__file { overflow: hidden; color: var(--secondary); font-family: var(--font-mono); font-size: 11.5px; white-space: nowrap; text-overflow: ellipsis; }
 .la-book__sheet { overflow-x: auto; overscroll-behavior-x: contain; }
+@media screen {
+  .la-book { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .la-book__sheet { grid-area: 2 / 1; display: flex; flex-direction: column; }
+  .la-book__sheet[hidden] { display: flex; visibility: hidden; }
+  .la-book__sheet::after {
+    content: "";
+    flex: 1;
+    background: repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--line) 62%, transparent) 31px 32px);
+  }
+}
 .la-book__sheet:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--la-ring); }
 .la-book table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: lining-nums proportional-nums; }
 .la-book th, .la-book td { padding: 7px 8px; border-right: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); color: var(--text); text-align: left; white-space: nowrap; }
@@ -281,6 +291,10 @@
   .home.la .la-block .la-item p { padding-left: calc(clamp(22px, 3vw, 34px) + 2ch + 18px); }
 }
 
+@media (max-width: 390px) {
+  .la-book__tabs { padding-left: 4px; }
+  .la-book__tabs button { flex: 1 0 auto; padding-inline: 5px; }
+}
 @media print {
   .la-master, .la-weeks, .la-book__tabs { display: none; }
   .la-book__sheet[hidden] { display: block; }

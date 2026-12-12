@@ -15,6 +15,18 @@
 </a>
 {{end}}
 
+{{define "authintro"}}
+  {{- if eq .Form.Next "/billing/pay?plan=pass" -}}
+    Continue to checkout for a 7-day Pro pass. Pay $12 once, no renewal.
+  {{- else if eq .Form.Next "/billing/pay?plan=monthly" -}}
+    Continue to checkout for Pro. Your subscription renews monthly at $19.
+  {{- else if eq .Form.Next "/billing/pay?plan=yearly" -}}
+    Continue to checkout for Pro. Your subscription renews yearly at $149.
+  {{- else -}}
+    {{template "authintrodefault" .}}
+  {{- end -}}
+{{end}}
+
 {{define "authreveal"}}
 <button class="auth-page__reveal" type="button" aria-controls="password" aria-pressed="false" aria-label="Show password" hidden>
   <svg class="auth-page__eye auth-page__eye--show" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.75 10S4.75 4.25 10 4.25 18.25 10 18.25 10 15.25 15.75 10 15.75 1.75 10 1.75 10Z"/><circle cx="10" cy="10" r="2.6"/></svg>

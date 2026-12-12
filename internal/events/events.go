@@ -66,6 +66,10 @@ const (
 
 const OtherPage = "other"
 
+func External(name Name) Name {
+	return "external:" + name
+}
+
 func UploadFrom(page string) Name {
 	return Name("upload_from:" + page)
 }

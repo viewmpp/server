@@ -123,11 +123,17 @@ func (h *Handler) Upload(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	w.Header().Set("Content-Type", "application/json")
+	if n, err := w.Write(plan); err != nil || n != len(plan) {
+		return
+	}
+
 	visit.Mark(r, visit.Upload)
 
 	switch {
 	case !forCompare:
 		h.counts.Count(events.UploadOK)
+		visit.CountExternal(r, events.UploadOK)
 		h.counts.Count(events.UploadFrom(sourcePage(r)))
 		h.counts.Count(events.UploadFormat(uploadFormat(r.URL.Query().Get("name"))))
 	case r.URL.Query().Get("for") == "version":
@@ -135,9 +141,6 @@ func (h *Handler) Upload(w http.ResponseWriter, r *http.Request) {
 	default:
 		h.counts.Count(events.UploadForCompare)
 	}
-
-	w.Header().Set("Content-Type", "application/json")
-	_, _ = w.Write(plan)
 }
 
 func sourcePage(r *http.Request) string {

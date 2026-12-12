@@ -1,5 +1,7 @@
 {{define "title"}}Sign in - View MPP{{end}}
 
+{{define "authintrodefault"}}Access your saved schedules and links.{{end}}
+
 {{define "head"}}
 <link rel="stylesheet" href="/static/css/auth.css?v={{.Version}}-18">
 {{end}}
@@ -12,7 +14,7 @@
       {{template "authbadge" .}}
       <header class="auth-page__header">
         <h1 data-rise="1">Sign in to View MPP</h1>
-        <p class="auth-page__intro" data-rise="1">Access your saved schedules and links.</p>
+        <p class="auth-page__intro" data-rise="1">{{template "authintro" .}}</p>
       </header>
 
       {{$formError := index .Form.FieldErrors "email"}}
