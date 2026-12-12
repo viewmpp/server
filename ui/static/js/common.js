@@ -183,15 +183,15 @@
       note.classList.remove('is-hidden');
     }
 
-    function begin(what, retry) {
+    function begin(what, retry, source) {
       checkoutOpened = true;
       watch(what, retry);
-      window.MppSignal('paywall_click:' + what);
+      window.MppSignal('paywall_click:' + what, source);
       schedule(pending);
     }
 
-    function shown(what, retry) {
-      window.MppSignal('paywall_shown:' + what);
+    function shown(what, retry, source) {
+      window.MppSignal('paywall_shown:' + what, source);
       if (checkoutOpened) {
         watch(what, retry);
         pending.manual = true;
@@ -217,7 +217,7 @@
 
       var started = function () {
         if (!current) { return; }
-        begin(current.what, current.retry);
+        begin(current.what, current.retry, current.source);
       };
 
       if (form) {
@@ -236,7 +236,7 @@
 
       cancel();
       var copy = COPY[what] || COPY.compare;
-      current = { what: what, retry: options.retry || null, alt: options.alt || null };
+      current = { what: what, source: options.source, retry: options.retry || null, alt: options.alt || null };
 
       dialog.classList.toggle('has-report', what === 'report');
       dialog.querySelector('#report-preview').classList.toggle('is-hidden', what !== 'report');
@@ -248,7 +248,7 @@
       alt.classList.toggle('is-hidden', !options.alt);
 
       if (!dialog.open) { dialog.showModal(); }
-      shown(what, current.retry);
+      shown(what, current.retry, current.source);
     }
 
     function link() {
@@ -261,8 +261,10 @@
     return { open: open, begin: begin, cancel: cancel, shown: shown, link: link, copy: COPY };
   })();
 
-  window.MppSignal = function (name) {
-    fetch('/api/v1/signals?name=' + encodeURIComponent(name), {
+  window.MppSignal = function (name, source) {
+    var query = '?name=' + encodeURIComponent(name);
+    if (source) { query += '&source=' + encodeURIComponent(source); }
+    fetch('/api/v1/signals' + query, {
       method: 'POST',
       headers: { 'X-Requested-With': 'viewmpp' },
       keepalive: true
@@ -270,9 +272,10 @@
   };
 
   window.MppExport = {
-    xlsx: function (contract, fileName, lookahead) {
+    xlsx: function (contract, fileName, lookahead, source) {
       var base = String(fileName || '').replace(/\.[^.]*$/, '') || 'project';
       var query = '?name=' + encodeURIComponent(fileName || '');
+      if (source === 'converter') { query += '&source=converter'; }
       if (lookahead) {
         base += ' - ' + lookahead.weeks + '-week lookahead';
         query += '&lookahead_from=' + encodeURIComponent(lookahead.from) + '&lookahead_weeks=' + lookahead.weeks;
@@ -295,11 +298,11 @@
       });
     },
 
-    report: function (contract, fileName, sample) {
+    report: function (contract, fileName, sample, resume) {
       var base = String(fileName || '').replace(/\.[^.]*$/, '') || 'project';
       var request = sample
         ? fetch('/api/v1/examples/' + encodeURIComponent(sample) + '/report', { headers: { 'X-Requested-With': 'viewmpp' } })
-        : fetch('/api/v1/report?name=' + encodeURIComponent(fileName || ''), {
+        : fetch('/api/v1/report?name=' + encodeURIComponent(fileName || '') + (resume ? '&resume=1' : ''), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'viewmpp' },
           body: JSON.stringify(contract)

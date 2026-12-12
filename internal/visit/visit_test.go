@@ -90,6 +90,36 @@ func serve(t *Tracker, handler http.HandlerFunc, req request) *httptest.Response
 	return w
 }
 
+func TestSampleHistoryExpiresAndNeverCrossesExcludedRequests(t *testing.T) {
+	tr, counts, c := newTracker(42)
+	mark := func(w http.ResponseWriter, r *http.Request) { Mark(r, ReportSample) }
+	check := func(req request, want bool) {
+		t.Helper()
+		serve(tr, func(w http.ResponseWriter, r *http.Request) {
+			if Seen(r, ReportSample) != want {
+				t.Errorf("unexpected sample state for %s, want %v", req.agent, want)
+			}
+		}, req)
+	}
+	req := request{agent: browser}
+	check(req, false)
+	serve(tr, mark, req)
+	serve(tr, mark, req)
+	check(req, true)
+	check(request{agent: browser, user: &user.User{ID: 42}}, false)
+	check(request{agent: browser, cookie: &http.Cookie{Name: CookieName, Value: "1"}}, false)
+	check(request{agent: browser, ip: "203.0.113.12"}, false)
+	for _, agent := range []string{"Playwright/1.57", "HeadlessChrome", "curl/8.0"} {
+		serve(tr, mark, request{agent: agent})
+		check(request{agent: agent}, false)
+	}
+	if counts.get(events.VisitorsReportSample) != 1 {
+		t.Fatal("sample visitor counts include repeats or automation")
+	}
+	c.at = c.at.Add(24 * time.Hour)
+	check(req, false)
+}
+
 func TestAVisitorIsCountedOncePerDay(t *testing.T) {
 	tr, counts, _ := newTracker()
 

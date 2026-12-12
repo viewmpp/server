@@ -361,23 +361,29 @@
     var sample = openExampleName || '';
     var SAMPLE = '/example/office-fit-out';
 
-    function offer() {
+    function viewSample() {
+      window.MppSignal('report_sample_open');
+      window.open(SAMPLE, '_blank', 'noopener');
+    }
+
+    function offer(source) {
       window.MppOffer.open('report', {
-        retry: run,
-        alt: { label: 'View sample', run: function () { window.open(SAMPLE, '_blank', 'noopener'); } }
+        source: source,
+        retry: function () { run(source, true); },
+        alt: { label: 'View sample', run: viewSample }
       });
     }
 
-    function run() {
+    function run(source, resume) {
       clearExportError();
       var plan = loaded;
       button.disabled = true;
-      window.MppExport.report(loaded, loadedName, sample)
+      window.MppExport.report(loaded, loadedName, sample, resume)
         .catch(function (err) {
           if (plan !== loaded) { return; }
           if (err.pro) {
             window.MppPlan.pro = false;
-            offer();
+            offer(source);
             return;
           }
           exportFailed(err.message);
@@ -385,14 +391,20 @@
         .then(function () { button.disabled = false; });
     }
 
-    button.addEventListener('click', function () {
-      if (!loaded) { return; }
+    function request(source) {
+      if (!loaded || button.disabled) { return; }
       if (!sample && !window.MppPlan.pro) {
-        offer();
+        offer(source);
         return;
       }
-      run();
-    });
+      run(source);
+    }
+
+    button.addEventListener('click', function () { request('viewer'); });
+    var preview = document.getElementById('convert-preview');
+    if (preview) {
+      preview.addEventListener('click', function () { request('after_excel'); });
+    }
 
     document.addEventListener('mpp:pro', function () {
       button.querySelectorAll('[data-pro-tag]').forEach(function (tag) { tag.remove(); });

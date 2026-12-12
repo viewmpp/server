@@ -17,9 +17,12 @@ import (
 type Kind events.Name
 
 const (
-	Page   = Kind(events.Visitors)
-	Upload = Kind(events.VisitorsUpload)
-	Export = Kind(events.VisitorsExport)
+	Page         = Kind(events.Visitors)
+	Upload       = Kind(events.VisitorsUpload)
+	Export       = Kind(events.VisitorsExport)
+	ReportOffer  = Kind(events.VisitorsReportOffer)
+	ReportSample = Kind(events.VisitorsReportSample)
+	ReportLive   = Kind(events.VisitorsReportLive)
 )
 
 const (
@@ -36,6 +39,7 @@ type Tracker struct {
 	day      string
 	salt     [32]byte
 	seen     map[Kind]map[[32]byte]struct{}
+	passes   map[[32]byte]passDay
 	counts   counter
 	internal map[int64]bool
 	ownHost  string
@@ -96,12 +100,26 @@ func (t *Tracker) Middleware(next http.Handler) http.Handler {
 	})
 }
 
-func CountExternal(r *http.Request, name events.Name) {
+func CountExternal(r *http.Request, name events.Name) bool {
 	v, ok := r.Context().Value(contextKey{}).(*visitor)
 	if !ok || v.skip {
-		return
+		return false
 	}
 	v.tracker.counts.Count(events.External(name))
+	return true
+}
+
+func Seen(r *http.Request, kind Kind) bool {
+	v, ok := r.Context().Value(contextKey{}).(*visitor)
+	if !ok || v.skip {
+		return false
+	}
+	t := v.tracker
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.rollOver()
+	_, seen := t.seen[kind][v.key]
+	return seen
 }
 
 func Mark(r *http.Request, kind Kind) {
@@ -157,6 +175,7 @@ func (t *Tracker) rollOver() {
 	t.day = day
 	_, _ = rand.Read(t.salt[:])
 	t.seen = make(map[Kind]map[[32]byte]struct{})
+	t.passes = make(map[[32]byte]passDay)
 }
 
 func (t *Tracker) isInternal(w http.ResponseWriter, r *http.Request) bool {
@@ -183,7 +202,7 @@ func (t *Tracker) isInternal(w http.ResponseWriter, r *http.Request) bool {
 
 var botMarks = []string{
 	"bot", "crawl", "spider", "slurp", "curl", "wget", "python", "go-http-client", "java/", "okhttp",
-	"headless", "httpclient", "axios", "node-fetch", "scrapy", "facebookexternalhit", "preview",
+	"headless", "playwright", "httpclient", "axios", "node-fetch", "scrapy", "facebookexternalhit", "preview",
 	"lighthouse", "monitor", "uptime", "fetch", "feed",
 }
 

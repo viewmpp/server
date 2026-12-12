@@ -11,6 +11,7 @@ import (
 	"server/internal/htmlutil"
 	"server/internal/session"
 	"server/internal/user"
+	"server/internal/visit"
 	"strconv"
 	"strings"
 	"time"
@@ -69,6 +70,7 @@ type Settings struct {
 	Pass        string
 	Sandbox     bool
 	TestUsers   []int64
+	Visits      *visit.Tracker
 	BaseURL     string
 }
 
@@ -255,7 +257,17 @@ func (h *Handler) Pay(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		h.counts.Count(events.CheckoutStart(plan))
+		start := events.CheckoutStart(plan)
+		h.counts.Count(start)
+		if !h.settings.Sandbox {
+			visit.CountExternal(r, start)
+			if visit.Seen(r, visit.ReportSample) {
+				visit.CountExternal(r, "checkout_start:after_sample")
+				if plan == PlanPass {
+					h.settings.Visits.PassCheckoutAfterSample(u.ID)
+				}
+			}
+		}
 
 		form.PriceID = price
 		form.Email = u.Email
@@ -305,6 +317,9 @@ func (h *Handler) purchase(w http.ResponseWriter, r *http.Request, body []byte) 
 
 	if outcome == Applied {
 		h.counts.Count(events.PassPurchased)
+		if !h.settings.Sandbox {
+			h.settings.Visits.PassPurchased(p.UserID, p.OccurredAt)
+		}
 	}
 
 	w.WriteHeader(http.StatusOK)
@@ -375,6 +390,44 @@ func (h *Handler) pass(ctx context.Context, userID int64) (*user.PaidPlan, error
 		return nil, err
 	}
 	return &user.PaidPlan{Status: StatusPass, PeriodEnd: until}, nil
+}
+
+func (h *Handler) ObserveReport(r *http.Request) {
+	if h.settings.Sandbox {
+		return
+	}
+	userID := user.GetUserContext(r).ID
+	h.settings.Visits.PassReportSent(userID)
+	ctx, cancel := context.WithTimeout(r.Context(), 500*time.Millisecond)
+	defer cancel()
+	plan, err := h.Plan(ctx, userID)
+	if err != nil {
+		visit.CountExternal(r, events.ExportReport+":lookup_failed")
+		return
+	}
+	if plan == nil || plan.PeriodEnd == nil || !plan.PeriodEnd.After(h.now()) {
+		return
+	}
+	var kind string
+	switch plan.Status {
+	case StatusPass:
+		kind = PlanPass
+	case StatusActive:
+		kind = PlanMonthly
+		if plan.Yearly {
+			kind = PlanYearly
+		}
+	default:
+		return
+	}
+	visit.CountExternal(r, events.ExportReport+":"+events.Name(kind))
+	visit.Mark(r, visit.ReportLive)
+	if visit.Seen(r, visit.ReportSample) {
+		visit.CountExternal(r, events.ExportReport+":live_after_sample")
+	}
+	if r.URL.Query().Get("resume") == "1" {
+		visit.CountExternal(r, events.ExportReport+":live_resume")
+	}
 }
 
 func (h *Handler) Cancel(ctx context.Context, userID int64) error {

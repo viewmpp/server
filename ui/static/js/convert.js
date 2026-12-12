@@ -42,17 +42,13 @@
     if (!sample.classList.contains('is-hidden')) { showOffer(); }
   });
 
-  document.getElementById('convert-preview').addEventListener('click', function () {
-    document.getElementById('export-report').click();
-  });
-
   button.addEventListener('click', function () {
     if (!loaded) { return; }
 
     var plan = loaded;
     reset();
     button.disabled = true;
-    window.MppExport.xlsx(plan, loadedName)
+    window.MppExport.xlsx(plan, loadedName, null, 'converter')
       .then(function () {
         if (plan === loaded) { showOffer(); }
       })
@@ -70,7 +66,10 @@
     var plan = loaded;
     offer.classList.remove('is-hidden');
     sample.classList.toggle('is-hidden', panel.dataset.signedIn === '1');
-    if (panel.dataset.signedIn !== '1') { return; }
+    if (panel.dataset.signedIn !== '1') {
+      window.MppSignal('report_card');
+      return;
+    }
 
     var ask = document.createElement('button');
     ask.className = 'linkish';

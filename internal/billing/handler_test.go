@@ -7,10 +7,13 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"server/internal/clientip"
 	"server/internal/events"
 	"server/internal/htmlutil"
 	"server/internal/session"
 	"server/internal/user"
+	"server/internal/visit"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -253,6 +256,101 @@ func pay(t *testing.T, h *Handler, target string, u *user.User) (*httptest.Respo
 	w := httptest.NewRecorder()
 	h.Pay(w, r)
 	return w, sess
+}
+
+func TestLiveCheckoutCountsExcludeSandboxAndInternalRequests(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		sandbox  bool
+		internal []int64
+		want     bool
+	}{
+		{"live", false, nil, true},
+		{"internal", false, []int64{42}, false},
+		{"sandbox", true, nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			counts := &fakeCounts{}
+			store := &fakeStore{}
+			h := testHandler(t, store, &fakeAPI{}, counts)
+			h.settings.Sandbox = tc.sandbox
+			tr := visit.New(counts, tc.internal, h.settings.BaseURL, true)
+			h.settings.Visits = tr
+			r, _ := pageRequest(t, "/billing/pay?plan=pass", verified())
+			r.Header.Set("User-Agent", "Mozilla/5.0")
+			w := httptest.NewRecorder()
+			tr.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				visit.Mark(r, visit.ReportSample)
+				h.Pay(w, r)
+			})).ServeHTTP(w, clientip.SetContext(r, "203.0.113.5"))
+			if w.Code != http.StatusOK {
+				t.Fatalf("pay status = %d", w.Code)
+			}
+			body := transactionBody(testPass, nil)
+			deliver(h, body, sign(body))
+			store.outcome = Stale
+			deliver(h, body, sign(body))
+			for _, name := range []events.Name{"external:checkout_start:pass", "external:checkout_start:after_sample", events.LivePassPurchased} {
+				total := 0
+				for _, got := range counts.names {
+					if got == name {
+						total++
+					}
+				}
+				if (total == 1) != tc.want || total > 1 {
+					t.Errorf("unexpected total for %s: %v", name, counts.names)
+				}
+			}
+			if !slices.Contains(counts.names, events.CheckoutStart(PlanPass)) || !slices.Contains(counts.names, events.PassPurchased) {
+				t.Errorf("missing original counts %v", counts.names)
+			}
+		})
+	}
+}
+
+func TestReportObservationRequiresCurrentLiveAccess(t *testing.T) {
+	later, earlier := testNow.Add(time.Hour), testNow.Add(-time.Hour)
+	sub := func(status, variant string, end *time.Time, sandbox bool) *Subscription {
+		return &Subscription{Status: status, VariantID: variant, PeriodEnd: end, AccessUntil: later, TestMode: sandbox}
+	}
+	for _, tc := range []struct {
+		name  string
+		store fakeStore
+		kind  events.Name
+	}{
+		{"pass", fakeStore{until: &later}, "pass"},
+		{"monthly", fakeStore{found: sub(StatusActive, testMonthly, &later, false)}, "monthly"},
+		{"yearly", fakeStore{found: sub(StatusActive, testYearly, &later, false)}, "yearly"},
+		{"trial", fakeStore{found: sub(StatusTrial, testMonthly, &later, false)}, ""},
+		{"late", fakeStore{found: sub(StatusPastDue, testMonthly, &later, false)}, ""},
+		{"grace", fakeStore{found: sub(StatusActive, testMonthly, &earlier, false)}, ""},
+		{"test subscription", fakeStore{found: sub(StatusActive, testMonthly, &later, true)}, ""},
+		{"sandbox", fakeStore{until: &later}, ""},
+		{"expired", fakeStore{until: &earlier}, ""},
+		{"manual", fakeStore{}, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			counts := &fakeCounts{}
+			h := testHandler(t, &tc.store, &fakeAPI{}, counts)
+			h.settings.Sandbox = tc.name == "sandbox"
+			tr := visit.New(counts, nil, h.settings.BaseURL, true)
+			r, _ := pageRequest(t, "/api/v1/report?resume=1", verified())
+			r.Header.Set("User-Agent", "Mozilla/5.0")
+			tr.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				visit.Mark(r, visit.ReportSample)
+				h.ObserveReport(r)
+				h.ObserveReport(r)
+			})).ServeHTTP(httptest.NewRecorder(), clientip.SetContext(r, "203.0.113.5"))
+			want := []events.Name{events.VisitorsReportSample}
+			if tc.kind != "" {
+				plan := events.External(events.ExportReport + ":" + tc.kind)
+				want = append(want, plan, events.VisitorsReportLive, "external:export_report:live_after_sample", "external:export_report:live_resume", plan, "external:export_report:live_after_sample", "external:export_report:live_resume")
+			}
+			if !slices.Equal(counts.names, want) {
+				t.Errorf("got %v, want %v", counts.names, want)
+			}
+		})
+	}
 }
 
 func TestThePayPageOpensPaddleForTheBuyersAccount(t *testing.T) {

@@ -17,7 +17,7 @@
   <header class="page__head lg-head">
     <p class="lg-kicker">Legal</p>
     <h1>Privacy</h1>
-    <p class="legal__meta lg-updated">Last updated: 9 December 2026</p>
+    <p class="legal__meta lg-updated">Last updated: 12 December 2026</p>
   </header>
 
   <div class="lg-body">
@@ -103,7 +103,8 @@
         <p>
           The service keeps daily totals of what happens on it: how many plans were opened, exported and
           shared, which page an upload started from, how many times a feature that is not built yet was
-          voted for, and how the question after an export was answered. Each total is one number per day.
+          voted for, and how the question after an export was answered. We also count sample downloads,
+          Pro offers, checkout page openings and report deliveries by plan. Each total is one number per day.
           It holds no network address, account, file name or anything else that tells one visitor from
           another, and it is not sent to anyone.
         </p>
@@ -116,6 +117,13 @@
           from, such as a search engine, an AI assistant, another site or a direct visit. The source is
           taken from the address of the page that linked here or from a <code>utm_source</code> tag in
           the link. No cookie is set for this.
+        </p>
+        <p>
+          For a 7-day pass, we also count how many accounts received a report after a purchase that day.
+          We use the same daily visitor check to see whether a sample was sent before checkout.
+          To match checkout, payment and report delivery, we use a separate one-way value made from the
+          account number and the daily random value. This stays in memory only for that UTC day.
+          We save only the totals. The payment records described above are kept separately.
         </p>
       </section>
 

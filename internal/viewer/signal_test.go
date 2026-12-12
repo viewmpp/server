@@ -87,8 +87,44 @@ func TestOnlyExternalReportOffersAddFilteredSignals(t *testing.T) {
 			t.Errorf("raw signal %s lost: %v", name, counts)
 		}
 	}
-	if counts["external:paywall_shown:report"] != 1 || counts["external:paywall_click:report"] != 1 || len(counts) != 5 {
+	if counts["external:paywall_shown:report"] != 1 || counts["external:paywall_click:report"] != 1 || counts[events.VisitorsReportOffer] != 1 || len(counts) != 6 {
 		t.Errorf("unexpected signal counts: %v", counts)
+	}
+}
+
+func TestReportSourcesAreBoundedAndSampleIsAnOverlappingSubset(t *testing.T) {
+	counts := tally{}
+	tracker := visits.New(counts, nil, "https://viewmpp.com", true)
+	h := newCountingHandler(t, counts)
+	send := func(name, source string, sampled bool) {
+		r := httptest.NewRequest(http.MethodPost, "/api/v1/signals?name="+url.QueryEscape(name)+"&source="+url.QueryEscape(source), nil)
+		r.Header.Set("User-Agent", "Mozilla/5.0")
+		r = clientip.SetContext(r, "203.0.113.5")
+		tracker.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if sampled {
+				visits.Mark(r, visits.ReportSample)
+			}
+			h.Signal(w, r)
+		})).ServeHTTP(httptest.NewRecorder(), user.SetUserContext(r, user.AnonymousUser))
+	}
+	send("report_card", "", false)
+	send("paywall_shown:report", "viewer", false)
+	send("report_sample_open", "", false)
+	send("paywall_shown:report", "after_excel", true)
+	send("paywall_click:report", "after_excel", false)
+	send("paywall_click:report", "untrusted", false)
+	send("paywall_click:compare", "viewer", false)
+	for name, want := range map[events.Name]int{
+		"external:report_card": 1, "external:report_sample_open": 1,
+		"external:paywall_shown:report": 2, "external:paywall_shown:report:viewer": 1,
+		"external:paywall_shown:report:after_excel": 1, "external:paywall_shown:report:after_sample": 1,
+		"external:paywall_click:report": 2, "external:paywall_click:report:after_excel": 1,
+		"external:paywall_click:report:after_sample": 2, "external:paywall_click:report:untrusted": 0,
+		"external:paywall_click:compare:viewer": 0, events.VisitorsReportOffer: 1,
+	} {
+		if counts[name] != want {
+			t.Errorf("%s = %d, want %d", name, counts[name], want)
+		}
 	}
 }
 
@@ -102,6 +138,12 @@ func TestASignalOutsideTheListIsNotCounted(t *testing.T) {
 		"upload_ok",
 		"external:paywall_click:report",
 		"external:export_report",
+		"live:pass_purchased",
+		"visitors_report_offer",
+		"report_sample",
+		"paywall_shown:report:viewer",
+		"export_xlsx:converter",
+		"checkout_start:pass",
 		"share_open",
 		"export_asked:owner",
 		"WISH_PDF:OWNER",

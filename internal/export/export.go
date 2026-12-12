@@ -36,9 +36,10 @@ type counter interface {
 }
 
 type Handler struct {
-	limiter *ratelimit.Limiter
-	counts  counter
-	logger  *slog.Logger
+	limiter  *ratelimit.Limiter
+	counts   counter
+	logger   *slog.Logger
+	onReport func(*http.Request)
 }
 
 func NewHandler(limiter *ratelimit.Limiter, counts counter, logger *slog.Logger) *Handler {
@@ -47,6 +48,10 @@ func NewHandler(limiter *ratelimit.Limiter, counts counter, logger *slog.Logger)
 		counts:  counts,
 		logger:  logger,
 	}
+}
+
+func (h *Handler) SetReportObserver(observe func(*http.Request)) {
+	h.onReport = observe
 }
 
 func (h *Handler) allow(w http.ResponseWriter, r *http.Request) bool {
@@ -100,10 +105,29 @@ func (h *Handler) sendExport(w http.ResponseWriter, r *http.Request, buf *bytes.
 	}
 
 	h.counts.Count(name)
-	if name == events.ExportReport {
-		visit.CountExternal(r, name)
-	}
 	visit.Mark(r, visit.Export)
+	switch name {
+	case events.ExportXLSX:
+		if r.URL.Query().Get("source") == "converter" {
+			visit.CountExternal(r, events.ConverterXLSX)
+		}
+	case events.ExportReportExample:
+		visit.CountExternal(r, events.ReportSample)
+		visit.Mark(r, visit.ReportSample)
+		if r.URL.Query().Get("source") == "after_excel" {
+			visit.CountExternal(r, events.ReportSample+":after_excel")
+		}
+	case events.ExportReport:
+		if !visit.CountExternal(r, name) {
+			return
+		}
+		if r.URL.Query().Get("resume") == "1" {
+			visit.CountExternal(r, name+":resume")
+		}
+		if h.onReport != nil {
+			h.onReport(r)
+		}
+	}
 }
 
 func (h *Handler) PDF(w http.ResponseWriter, r *http.Request) {

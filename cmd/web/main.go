@@ -116,6 +116,7 @@ func run() error {
 
 	mail := mailer.New(cfg.Resend, cfg.AppBaseURL, templates, logger, cfg.AppEnv == "prod")
 
+	visits := visit.New(counts, cfg.AppInternalUsers, cfg.AppBaseURL, cfg.AppEnv == "prod")
 	var billingHandler *billing.Handler
 	var accounts user.Billing
 	if cfg.Billing.Enabled() {
@@ -130,6 +131,7 @@ func run() error {
 				Pass:        cfg.BillingPricePass,
 				Sandbox:     cfg.BillingSandbox,
 				TestUsers:   cfg.BillingTestUsers,
+				Visits:      visits,
 				BaseURL:     cfg.AppBaseURL,
 			},
 			templates, counts, logger)
@@ -151,6 +153,9 @@ func run() error {
 	viewerHandler.SetFeedbackStore(eventStore)
 	uploadHandler := upload.NewHandler(client, str.Projects, uploadLimiter, counts, logger)
 	exportHandler := export.NewHandler(exportLimiter, counts, logger)
+	if billingHandler != nil {
+		exportHandler.SetReportObserver(billingHandler.ObserveReport)
+	}
 	projectHandler := project.NewHandler(str.Projects, cfg.AppBaseURL, projectLimiter, cfg.ProjLenListLimit, templates, counts, logger)
 	userHandler := user.NewHandler(str.Users, str.Projects, str.Tokens, str.Sessions, userLimiter, mail,
 		cfg.MailerVerificationTTL, cfg.MailerVerificationRC, cfg.ResetTTL, cfg.AppBaseURL, cfg.AppEarlyAccessSeats, cfg.AppEarlyAccessPeriod,
@@ -158,8 +163,6 @@ func run() error {
 
 	noticeLimiter := ratelimit.New(1, server.ThrottleNoticeWindow)
 	defer noticeLimiter.Close()
-
-	visits := visit.New(counts, cfg.AppInternalUsers, cfg.AppBaseURL, cfg.AppEnv == "prod")
 
 	services := server.NewServices(cfg, client, pg, str, diag, visits, logger)
 

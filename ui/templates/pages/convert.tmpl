@@ -441,7 +441,7 @@
     <div class="convert__offer is-hidden" id="convert-offer" aria-live="polite">
       <div class="convert__sample is-hidden" id="convert-sample">
         <span>Pro report · Office fit-out sample</span>
-        <a href="/api/v1/examples/office-fit-out/report" download>Download sample</a>
+        <a href="/api/v1/examples/office-fit-out/report?source=after_excel" download>Download sample</a>
         <button class="linkish" type="button" id="convert-preview">Preview my report</button>
       </div>
       <div id="convert-message"></div>
@@ -454,6 +454,6 @@
 
 {{define "scripts"}}
 {{template "viewer-scripts" .}}
-<script src="/static/js/convert.js?v={{.Version}}-1"></script>
+<script src="/static/js/convert.js?v={{.Version}}-2"></script>
 <script src="/static/js/excel.js?v={{.Version}}-1"></script>
 {{end}}

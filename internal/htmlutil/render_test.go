@@ -462,7 +462,7 @@ func TestReportPreviewAndWorkbookSample(t *testing.T) {
 	}
 
 	body := renderState(t, pages.Convert, Page{Form: []stubProject{}})
-	for _, part := range []string{`id="convert-sample"`, `href="/api/v1/examples/office-fit-out/report" download`, `id="convert-preview"`} {
+	for _, part := range []string{`id="convert-sample"`, `href="/api/v1/examples/office-fit-out/report?source=after_excel" download`, `id="convert-preview"`} {
 		if !strings.Contains(body, part) {
 			t.Errorf("missing converter action %s", part)
 		}

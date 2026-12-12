@@ -4,9 +4,9 @@ Measurement
 What the service counts, why, and the thresholds the roadmap decisions wait on.
 
 Every event is a daily total: one row per day and name in `event_counts`, with
-no address, account or file name attached. `events.Recorder` keeps the totals
-in memory and flushes them every minute, so a restart loses at most the last
-minute.
+no address, account or file name attached. `events.Recorder` buffers the totals
+in memory and flushes every minute and on orderly shutdown. Failed writes
+are retried. A crash can lose any pending counts.
 
 Events
 ------
@@ -50,25 +50,60 @@ Events
 
 ### Report funnel
 
-For uploads and exports, the server counts a successful transfer after it
-writes the full response without an error. Whether the recipient opened
-or saved the document remains unknown.
+Run [report-funnel.sql](report-funnel.sql) with the [operator guide](report-funnel.md).
+Use full UTC days after the release. There is no historical split for new counters.
 
-Use the following counters together for the period after the release.
-They exclude requests the visitor tracker recognises as internal or automated.
-They count each action, including repeated actions by the same person.
+A successful response means the server wrote the complete body without error.
+The server cannot see whether the document was saved, opened or read. Uploads,
+exports and clicks include repeats. Browser signals can be blocked or lost.
+The `external:` counters exclude known automation and internal visits. Each
+filtered count is already included in its corresponding raw count when one exists.
 
-| Event | Action |
+| Counter | What increments it |
 | --- | --- |
-| `external:upload_ok` | The server returned an uploaded plan. Comparison and version uploads have separate counters. |
-| `external:paywall_shown:report` | The viewer showed the Excel Report offer. |
-| `external:paywall_click:report` | Someone clicked the offer. Checking access again does not count as a new click. |
-| `external:export_report` | The server sent an Excel Report for a working file. Sample reports are excluded. |
+| `external:upload_ok` | Successful working upload. Comparison, version uploads and built-in examples are separate. |
+| `external:export_xlsx:converter` | Free workbook sent through the converter. |
+| `external:report_card` | The converter displayed the sample and preview controls after a free workbook. Signed-in users see the existing save prompt instead. |
+| `external:report_sample_open` | Click on “View sample” in the offer. The new tab can still fail to open. |
+| `external:report_sample` | Sample workbook sent through the examples endpoint. The `:after_excel` subset came from the converter link. |
+| `external:paywall_shown:report`, `external:paywall_click:report` | Report dialog displayed or its main action clicked. Access checks do not count as clicks. |
+| `external:checkout_start:<plan>` | A signed-in request for a live pass, monthly or yearly checkout passed the sales checks. Includes all entry points and reloads. Excludes anonymous redirects, sandbox and transaction recovery URLs. Does not confirm the Paddle widget loaded. |
+| `live:pass_purchased` | A live pass webhook was applied for an account outside `INTERNAL_USER_IDS`. Counts distinct applied transactions, including repeat purchases. Browser cookies are unavailable to the webhook. |
+| `external:export_report` | A working report was sent. This can include existing Pro, early access or a saved plan. The `:resume` subset follows a positive access check in the browser. |
+| `external:export_report:pass`, `:monthly`, `:yearly` | A working report was sent with a live pass or an active subscription within the recorded period. Excludes sandbox, trials, scheduled cancellations, late payments and grace periods. A current subscription takes precedence over a pass. |
+| `external:export_report:live_resume`, `:live_after_sample` | Subsets of those plan-qualified deliveries, respectively following an access check and following a sample that day. |
+| `external:export_report:lookup_failed` | Reading plan status after a successful response failed or took over 500 ms. The report still counts in the overall sent total. |
 
-The original counters include these actions. Adding both sets double-counts
-traffic. Historical totals cannot be split retrospectively. A report can
-also come from a saved plan, so the daily counts cannot identify the buyers
-who uploaded a file or show which offer prompted a payment.
+For report shows and clicks, `:viewer` means the toolbar and `:after_excel`
+means “Preview my report” on the converter card. Only these two source values
+are accepted. Older clients without a recognised source contribute to the total.
+The `:after_sample` subset of shows, clicks and checkout starts can overlap
+either source. It means this day's visitor key had a successful sample response
+earlier in the same process, including in a different tab. It cannot establish
+that the sample caused a sale. Direct API clients can supply UI labels too.
+
+#### Pass purchases and delivery on the same UTC day
+
+The live pass checkout can be matched to a later applied purchase and a
+successful working report for the same account. The tracker keeps only a
+salted account digest and flags in memory, including the time of the first
+pass checkout after a sample. It rotates the salt and clears state at the
+first request of the next UTC day. No identifier enters `event_counts`, a
+cookie or a Paddle field. Existing billing records are unchanged.
+
+| Counter | Unit |
+| --- | --- |
+| `live:pass_buyers` | Accounts with a live pass applied on the same UTC date as the purchase, once that day. |
+| `live:pass_buyers:after_sample` | Those accounts with an earlier pass checkout after a delivered sample. A webhook for an older payment cannot qualify a later checkout. |
+| `live:pass_report_recipients` | Those buying accounts that were then sent a working report that day. Repeated exports count once per account. |
+| `live:pass_report_recipients:after_sample` | The subset whose first observed purchase that day followed the sample and checkout sequence. |
+
+A restart or another server instance can split a sequence or count an account
+again. Cross-midnight payments and late webhooks can miss the match. A pass
+paid before a sample can still qualify a later export as a live report. These
+are account-days, including returning buyers. Confirm first purchases, refunds
+and independent recipients separately. Subscription exports have plan counts
+only. Never infer new subscriptions from status webhooks.
 
 ### Primary metric for the February 2027 review
 
@@ -97,6 +132,9 @@ gets without an analytics cookie.
 |---|---|
 | `visitors` | A different visitor got a page that day: a `GET` outside `/api/` answered `200` with HTML |
 | `visitors_upload` | A different visitor had a file read that day, for any purpose: opening, comparing or a new version |
+| `visitors_report_offer` | A visitor saw at least one Excel Report dialog that day |
+| `visitors_report_sample` | A visitor was sent at least one sample workbook that day |
+| `visitors_report_live` | A visitor received at least one working report with qualifying live access that day |
 | `visitors_export` | A different visitor downloaded an export that day: Excel, lookahead, PDF or the change report, from the viewer or a saved link |
 | `ref:<source>` | Where the visitor came from, counted with their first page of the day only |
 
@@ -122,7 +160,7 @@ Referer, so `ref:direct` holds some of their visits; ChatGPT adds
 **What is left out.**
 
 - Bots: an empty User-Agent, or one with a mark like `bot`, `crawl`, `curl`,
-  `headless` or `preview` (the list is `botMarks`). Headless test browsers fall
+  `headless`, `playwright` or `preview` (the list is `botMarks`). Headless test browsers fall
   out here too.
 - Our own visits. Accounts in `INTERNAL_USER_IDS` are skipped, and the first
   request after one signs in sets `mpp_internal=1` for a year. Every later
@@ -155,6 +193,8 @@ and is not counted. It sits behind `fromApp` and the read limiter.
 | `lookahead_on:<weeks>` | Someone picked a lookahead of `2`, `3` or `6` weeks from the Filter menu. A lookahead switched on by `/lookahead-schedule` or a `?lookahead=` link is not counted here; those arrive as uploads from that page or example opens |
 | `version_changes_open:<viewer>` | "What changed" was pressed on an updated link; `shared` means a recipient, not the owner |
 | `compare_export_locked:<viewer>` | Someone without Pro pressed "Export to Excel" in the report and was shown the Pro dialog |
+| `report_card` | The sample offer was displayed after free conversion |
+| `report_sample_open` | The offer's sample page link was clicked |
 | `paywall_shown:<feature>` | The offer was shown for a paid export: `pdf_large` (A3 or Tabloid picked in the PDF dialog, once per opening), `lookahead`, `compare` or `report` |
 | `paywall_click:<feature>` | Someone pressed the offer button. The browser may still block or close the new tab. |
 | `shared_open_own` | A recipient on a shared plan clicked the permanent "Shared with ViewMPP · Open your own .mpp or .xer" badge |

@@ -20,6 +20,10 @@ const (
 	ExportLookahead     Name = "export_lookahead"
 	ExportReport        Name = "export_report"
 	ExportReportExample Name = "export_report_example"
+	ReportSample        Name = "report_sample"
+	ReportSampleOpen    Name = "report_sample_open"
+	ReportCard          Name = "report_card"
+	ConverterXLSX       Name = "export_xlsx:converter"
 	ExportSaved         Name = "export_saved"
 	ExportTooLarge      Name = "export_too_large"
 	SaveTooLarge        Name = "save_too_large"
@@ -48,7 +52,10 @@ const (
 
 	LookaheadOn Name = "lookahead_on"
 
-	PassPurchased Name = "pass_purchased"
+	PassPurchased     Name = "pass_purchased"
+	LivePassPurchased Name = "live:pass_purchased"
+	PassBuyers        Name = "live:pass_buyers"
+	PassRecipients    Name = "live:pass_report_recipients"
 
 	PaywallShown  Name = "paywall_shown"
 	PaywallClick  Name = "paywall_click"
@@ -59,9 +66,12 @@ const (
 	ExportAsked    Name = "export_asked"
 	ExportPurpose  Name = "export_purpose"
 
-	Visitors       Name = "visitors"
-	VisitorsUpload Name = "visitors_upload"
-	VisitorsExport Name = "visitors_export"
+	Visitors             Name = "visitors"
+	VisitorsUpload       Name = "visitors_upload"
+	VisitorsExport       Name = "visitors_export"
+	VisitorsReportOffer  Name = "visitors_report_offer"
+	VisitorsReportSample Name = "visitors_report_sample"
+	VisitorsReportLive   Name = "visitors_report_live"
 )
 
 const OtherPage = "other"
@@ -108,8 +118,10 @@ var fromViewer = allowedFromViewer()
 
 func allowedFromViewer() map[string]Name {
 	allowed := map[string]Name{
-		string(ExportAsked):   ExportAsked,
-		string(SharedOpenOwn): SharedOpenOwn,
+		string(ReportCard):       ReportCard,
+		string(ReportSampleOpen): ReportSampleOpen,
+		string(ExportAsked):      ExportAsked,
+		string(SharedOpenOwn):    SharedOpenOwn,
 	}
 
 	for _, event := range perViewer {

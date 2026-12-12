@@ -18,8 +18,21 @@ func (h *Handler) Signal(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.counts.Count(name)
-	if name == events.PaywallShown+":report" || name == events.PaywallClick+":report" {
+	switch name {
+	case events.ReportCard, events.ReportSampleOpen:
 		visits.CountExternal(r, name)
+	case events.PaywallShown + ":report", events.PaywallClick + ":report":
+		visits.CountExternal(r, name)
+		if name == events.PaywallShown+":report" {
+			visits.Mark(r, visits.ReportOffer)
+		}
+		switch source := r.URL.Query().Get("source"); source {
+		case "viewer", "after_excel":
+			visits.CountExternal(r, name+":"+events.Name(source))
+		}
+		if visits.Seen(r, visits.ReportSample) {
+			visits.CountExternal(r, name+":after_sample")
+		}
 	}
 
 	w.WriteHeader(http.StatusNoContent)

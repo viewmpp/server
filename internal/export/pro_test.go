@@ -163,9 +163,9 @@ func TestInterruptedExportsAreNotCounted(t *testing.T) {
 	h := newCountingHandler(t, 100, counts)
 	tracker := visit.New(counts, nil, "https://viewmpp.com", true)
 	for path, export := range map[string]http.HandlerFunc{
-		"/api/v1/report":       h.Report,
-		"/api/v1/xlsx":         h.XLSX,
-		"/api/v1/pdf?paper=a3": h.PDF,
+		"/api/v1/report?resume=1":       h.Report,
+		"/api/v1/xlsx?source=converter": h.XLSX,
+		"/api/v1/pdf?paper=a3":          h.PDF,
 	} {
 		t.Run(path, func(t *testing.T) {
 			r := httptest.NewRequest(http.MethodPost, path, bytes.NewReader(fixtures.All()["mpp8.json"]))
@@ -180,25 +180,46 @@ func TestInterruptedExportsAreNotCounted(t *testing.T) {
 	}
 }
 
+func TestOnlySuccessfulConverterWorkbooksCount(t *testing.T) {
+	counts := tally{}
+	h := newCountingHandler(t, 100, counts)
+	tracker := visit.New(counts, nil, "https://viewmpp.com", true)
+	handle := tracker.Middleware(http.HandlerFunc(h.XLSX))
+	for _, source := range []string{"converter", "bad", "converter", "converter"} {
+		r := httptest.NewRequest(http.MethodPost, "/api/v1/xlsx?source="+source, bytes.NewReader(fixtures.All()["mpp8.json"]))
+		r.Header.Set("User-Agent", "Mozilla/5.0")
+		r = clientip.SetContext(r, "203.0.113.5")
+		handle.ServeHTTP(httptest.NewRecorder(), user.SetUserContext(r, user.AnonymousUser))
+	}
+	if counts["external:export_xlsx:converter"] != 3 || counts[events.ExportXLSX] != 4 || counts["external:export_xlsx:bad"] != 0 {
+		t.Fatalf("converter exports = %v", counts)
+	}
+}
+
 func TestExternalReportsExcludeSamplesRefusalsAndInternalUsers(t *testing.T) {
 	counts := tally{}
 	h := newCountingHandler(t, 100, counts)
+	observed := 0
+	h.SetReportObserver(func(r *http.Request) { observed++ })
 	tracker := visit.New(counts, []int64{proUser().ID}, "https://viewmpp.com", true)
 	external := proUser()
 	external.ID++
 	for _, u := range []*user.User{external, proUser(), user.AnonymousUser} {
-		r := httptest.NewRequest(http.MethodPost, "/api/v1/report", bytes.NewReader(fixtures.All()["mpp8.json"]))
+		r := httptest.NewRequest(http.MethodPost, "/api/v1/report?resume=1", bytes.NewReader(fixtures.All()["mpp8.json"]))
 		r.Header.Set("User-Agent", "Mozilla/5.0")
 		r = clientip.SetContext(r, "203.0.113.5")
 		tracker.Middleware(http.HandlerFunc(h.Report)).ServeHTTP(httptest.NewRecorder(), user.SetUserContext(r, u))
 	}
 
-	r := httptest.NewRequest(http.MethodGet, "/api/v1/examples/office-fit-out/report", nil)
+	r := httptest.NewRequest(http.MethodGet, "/api/v1/examples/office-fit-out/report?source=after_excel", nil)
 	r.SetPathValue("name", "office-fit-out")
 	r.Header.Set("User-Agent", "Mozilla/5.0")
 	r = clientip.SetContext(r, "203.0.113.5")
 	tracker.Middleware(http.HandlerFunc(h.ExampleReport)).ServeHTTP(httptest.NewRecorder(), user.SetUserContext(r, user.AnonymousUser))
 
+	if observed != 1 || counts["external:export_report:resume"] != 1 || counts["external:report_sample"] != 1 || counts["external:report_sample:after_excel"] != 1 || counts[events.VisitorsReportSample] != 1 {
+		t.Fatalf("observed %d working reports, counts %v", observed, counts)
+	}
 	if counts[events.ExportReport] != 2 || counts["external:export_report"] != 1 || counts[events.ExportReportExample] != 1 || counts["external:export_report_example"] != 0 {
 		t.Fatalf("report counts = %v", counts)
 	}
