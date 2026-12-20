@@ -92,6 +92,28 @@ func TestOnlyExternalReportOffersAddFilteredSignals(t *testing.T) {
 	}
 }
 
+func TestSampleClicksAreSeparateFromFileDeliveryAndOfferLinks(t *testing.T) {
+	counts := tally{}
+	tracker := visits.New(counts, nil, "https://viewmpp.com", true)
+	handler := tracker.Middleware(http.HandlerFunc(newCountingHandler(t, counts).Signal))
+	for _, agent := range []string{"Mozilla/5.0", "Googlebot", "internal"} {
+		r := httptest.NewRequest(http.MethodPost, "/api/v1/signals?name=report_sample_click", nil)
+		r.Header.Set("User-Agent", agent)
+		if agent == "internal" {
+			r.AddCookie(&http.Cookie{Name: visits.CookieName, Value: "1"})
+		}
+		r = clientip.SetContext(r, "203.0.113.5")
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, user.SetUserContext(r, user.AnonymousUser))
+		if rec.Code != http.StatusNoContent {
+			t.Fatalf("status = %d, want 204", rec.Code)
+		}
+	}
+	if counts["report_sample_click"] != 3 || counts["external:report_sample_click"] != 1 || len(counts) != 2 {
+		t.Fatalf("unexpected sample click counts: %v", counts)
+	}
+}
+
 func TestReportSourcesAreBoundedAndSampleIsAnOverlappingSubset(t *testing.T) {
 	counts := tally{}
 	tracker := visits.New(counts, nil, "https://viewmpp.com", true)
@@ -141,6 +163,8 @@ func TestASignalOutsideTheListIsNotCounted(t *testing.T) {
 		"live:pass_purchased",
 		"visitors_report_offer",
 		"report_sample",
+		"report_sample:after_excel",
+		"external:report_sample_click",
 		"paywall_shown:report:viewer",
 		"export_xlsx:converter",
 		"checkout_start:pass",

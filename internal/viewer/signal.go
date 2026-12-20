@@ -19,7 +19,7 @@ func (h *Handler) Signal(w http.ResponseWriter, r *http.Request) {
 
 	h.counts.Count(name)
 	switch name {
-	case events.ReportCard, events.ReportSampleOpen:
+	case events.ReportCard, events.ReportSampleOpen, events.ReportSampleClick:
 		visits.CountExternal(r, name)
 	case events.PaywallShown + ":report", events.PaywallClick + ":report":
 		visits.CountExternal(r, name)

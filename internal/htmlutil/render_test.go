@@ -494,8 +494,11 @@ func TestReportPreviewAndWorkbookSample(t *testing.T) {
 		body := renderState(t, pages.Convert, Page{Form: []stubProject{}, UserEmail: email})
 		_, sample, found := strings.Cut(body, `id="convert-sample"`)
 		content, actions, closed := strings.Cut(sample, "</div>")
-		if !found || !closed || !strings.Contains(content, `href="/api/v1/examples/office-fit-out/report?source=after_excel" download`) {
+		if !found || !closed || !strings.Contains(content, `<a>Download sample</a>`) {
 			t.Fatal("missing sample download in the converter")
+		}
+		if strings.Contains(body, "/api/v1/examples/office-fit-out/report") {
+			t.Error("the initial converter HTML exposes the sample URL before a workbook was sent")
 		}
 		if strings.Count(body, `id="convert-preview"`) != 1 || !strings.Contains(actions, `id="convert-preview"`) {
 			t.Error("the report preview must remain available when the sample is hidden after sign-in")

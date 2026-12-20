@@ -196,6 +196,22 @@ func TestOnlySuccessfulConverterWorkbooksCount(t *testing.T) {
 	}
 }
 
+func TestSampleHeadReturnsHeadersWithoutCountingADownload(t *testing.T) {
+	counts := tally{}
+	h := newCountingHandler(t, 100, counts)
+	tracker := visit.New(counts, nil, "https://viewmpp.com", true)
+	handler := tracker.Middleware(http.HandlerFunc(h.ExampleReport))
+	r := httptest.NewRequest(http.MethodHead, "/api/v1/examples/office-fit-out/report?source=after_excel", nil)
+	r.SetPathValue("name", "office-fit-out")
+	r.Header.Set("User-Agent", "Mozilla/5.0")
+	r = clientip.SetContext(r, "203.0.113.5")
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, user.SetUserContext(r, user.AnonymousUser))
+	if rec.Code != http.StatusOK || rec.Header().Get("Content-Disposition") == "" || rec.Result().ContentLength <= 0 || rec.Body.Len() != 0 || len(counts) != 0 {
+		t.Fatalf("HEAD status = %d, headers = %v, bytes = %d, counts = %v", rec.Code, rec.Header(), rec.Body.Len(), counts)
+	}
+}
+
 func TestExternalReportsExcludeSamplesRefusalsAndInternalUsers(t *testing.T) {
 	counts := tally{}
 	h := newCountingHandler(t, 100, counts)

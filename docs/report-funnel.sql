@@ -15,6 +15,7 @@ WITH period AS (
         COALESCE(sum(total) FILTER (WHERE name = 'external:export_xlsx:converter'), 0) AS converter_excel_sent,
         COALESCE(sum(total) FILTER (WHERE name = 'external:report_card'), 0) AS cards_after_excel,
         COALESCE(sum(total) FILTER (WHERE name = 'external:report_sample_open'), 0) AS sample_page_clicks,
+        COALESCE(sum(total) FILTER (WHERE name = 'external:report_sample_click'), 0) AS sample_card_clicks,
         COALESCE(sum(total) FILTER (WHERE name = 'external:report_sample'), 0) AS sample_reports_sent,
         COALESCE(sum(total) FILTER (WHERE name = 'external:report_sample:after_excel'), 0) AS samples_from_card,
         COALESCE(sum(total) FILTER (WHERE name = 'visitors_report_sample'), 0) AS sample_visitor_days,

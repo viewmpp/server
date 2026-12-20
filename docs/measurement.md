@@ -54,6 +54,7 @@ Run [report-funnel.sql](report-funnel.sql) with the [operator guide](report-funn
 Use full UTC days after the release. There is no historical split for new counters.
 
 A successful response means the server wrote the complete body without error.
+HEAD requests return file headers and do not increment export or visitor counters.
 The server cannot see whether the document was saved, opened or read. Uploads,
 exports and clicks include repeats. Browser signals can be blocked or lost.
 The `external:` counters exclude known automation and internal visits. Each
@@ -65,7 +66,8 @@ filtered count is already included in its corresponding raw count when one exist
 | `external:export_xlsx:converter` | Free workbook sent through the converter. |
 | `external:report_card` | A guest saw the sample and preview controls after a free workbook. Signing in replaces the sample with Save to projects. Free accounts keep Preview my report without another card impression. |
 | `external:report_sample_open` | Click on “View sample” in the offer. The new tab can still fail to open. |
-| `external:report_sample` | Sample workbook sent through the examples endpoint. The `:after_excel` subset came from the converter link. |
+| `external:report_sample_click` | Browser activation of “Download sample” on the guest card after Excel. Repeat clicks count. |
+| `external:report_sample` | Sample workbook sent through the examples endpoint. The `:after_excel` subset counts responses to URLs tagged `source=after_excel`. A direct GET can supply that tag without a card impression or click. |
 | `external:paywall_shown:report`, `external:paywall_click:report` | Report dialog displayed or its main action clicked. Access checks do not count as clicks. |
 | `external:checkout_start:<plan>` | A signed-in request for a live pass, monthly or yearly checkout passed the sales checks. Includes all entry points and reloads. Excludes anonymous redirects, sandbox and transaction recovery URLs. Does not confirm the Paddle widget loaded. |
 | `live:pass_purchased` | A live pass webhook was applied for an account outside `INTERNAL_USER_IDS`. Counts distinct applied transactions, including repeat purchases. Browser cookies are unavailable to the webhook. |
@@ -196,6 +198,7 @@ and is not counted. It sits behind `fromApp` and the read limiter.
 | `compare_export_locked:<viewer>` | Someone without Pro pressed "Export to Excel" in the report and was shown the Pro dialog |
 | `report_card` | The sample offer was displayed after free conversion |
 | `report_sample_open` | The offer's sample page link was clicked |
+| `report_sample_click` | The guest activated “Download sample” on the converter card |
 | `paywall_shown:<feature>` | The offer was shown for a paid export: `pdf_large` (A3 or Tabloid picked in the PDF dialog, once per opening), `lookahead`, `compare` or `report` |
 | `paywall_click:<feature>` | Someone pressed the offer button. The browser may still block or close the new tab. |
 | `shared_open_own` | A recipient on a shared plan clicked the permanent "Shared with ViewMPP · Open your own .mpp or .xer" badge |

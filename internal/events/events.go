@@ -22,6 +22,7 @@ const (
 	ExportReportExample Name = "export_report_example"
 	ReportSample        Name = "report_sample"
 	ReportSampleOpen    Name = "report_sample_open"
+	ReportSampleClick   Name = "report_sample_click"
 	ReportCard          Name = "report_card"
 	ConverterXLSX       Name = "export_xlsx:converter"
 	ExportSaved         Name = "export_saved"
@@ -118,10 +119,11 @@ var fromViewer = allowedFromViewer()
 
 func allowedFromViewer() map[string]Name {
 	allowed := map[string]Name{
-		string(ReportCard):       ReportCard,
-		string(ReportSampleOpen): ReportSampleOpen,
-		string(ExportAsked):      ExportAsked,
-		string(SharedOpenOwn):    SharedOpenOwn,
+		string(ReportCard):        ReportCard,
+		string(ReportSampleOpen):  ReportSampleOpen,
+		string(ReportSampleClick): ReportSampleClick,
+		string(ExportAsked):       ExportAsked,
+		string(SharedOpenOwn):     SharedOpenOwn,
 	}
 
 	for _, event := range perViewer {

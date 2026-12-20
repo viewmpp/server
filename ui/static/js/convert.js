@@ -7,6 +7,7 @@
   var button = document.getElementById('convert-download');
   var offer = document.getElementById('convert-offer');
   var sample = document.getElementById('convert-sample');
+  var sampleLink = sample.querySelector('a');
   var message = document.getElementById('convert-message');
   var preview = document.getElementById('convert-preview');
   var loaded = null;
@@ -23,9 +24,26 @@
   var toolbarOffer = document.getElementById('save-cta');
   if (toolbarOffer) { toolbarOffer.remove(); }
 
+  sampleLink.addEventListener('click', function (event) {
+    if (event.isTrusted && sampleLink.hasAttribute('href')) {
+      window.MppSignal('report_sample_click');
+    }
+  });
+
+  function showSample(visible) {
+    sample.classList.toggle('is-hidden', !visible);
+    if (visible) {
+      sampleLink.href = '/api/v1/examples/office-fit-out/report?source=after_excel';
+      sampleLink.download = '';
+    } else {
+      sampleLink.removeAttribute('href');
+      sampleLink.removeAttribute('download');
+    }
+  }
+
   function reset() {
     offer.classList.add('is-hidden');
-    sample.classList.add('is-hidden');
+    showSample(false);
     preview.classList.add('is-hidden');
     message.replaceChildren();
   }
@@ -103,7 +121,7 @@
   function showOffer() {
     var guest = !savedID && panel.dataset.signedIn !== '1';
     offer.classList.remove('is-hidden');
-    sample.classList.toggle('is-hidden', !guest);
+    showSample(guest);
     preview.classList.toggle('is-hidden', window.MppPlan.pro);
     if (guest) {
       window.MppSignal('report_card');

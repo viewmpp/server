@@ -145,6 +145,9 @@ func (h *Handler) exportWorkbook(w http.ResponseWriter, r *http.Request, p *Proj
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Length", strconv.Itoa(buf.Len()))
 
+	if r.Method == http.MethodHead {
+		return
+	}
 	if _, err := buf.WriteTo(w); err != nil {
 		return
 	}
