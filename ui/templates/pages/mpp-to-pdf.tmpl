@@ -3,7 +3,7 @@
 {{define "head"}}
 <link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-12">
 <link rel="stylesheet" href="/static/css/excel.css?v={{.Version}}-5">
-<link rel="stylesheet" href="/static/css/pdf.css?v={{.Version}}-5">
+<link rel="stylesheet" href="/static/css/pdf.css?v={{.Version}}-6">
 {{end}}
 
 {{define "pf-sheet-body"}}
@@ -59,6 +59,7 @@
 
         <p class="drop__error is-hidden" id="error" role="alert"></p>
         <p class="home-privacy" data-rise="5"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6 3v5c0 4-6 7-6 7s-6-3-6-7V5l6-3Z"/><path d="m7 9 2 2 4-4"/></svg>Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
+        <a class="arrow-link pf-jump" href="#paper-comparison" data-rise="6"><span class="arrow-link__label">Compare A4 and A3 sample PDFs</span> <span aria-hidden="true">↓</span></a>
       </div>
 
       <figure class="pf-stack" data-rise="3" data-rise-visual aria-hidden="true">
@@ -70,10 +71,9 @@
 
   <section class="prose">
 <p class="prose__answer">
-  An <code>.mpp</code> file converts to a PDF in the browser. Every page is landscape: the task list on
-  the left (ID, name, start, finish, duration) and the Gantt chart on the right, scaled to the full width
-  of the sheet. A long plan runs on over as many pages as it needs, each with the header and time scale
-  repeated and a page number.
+  Each landscape page shows the task list on the left and the Gantt chart on the right.
+  The whole timeline fits across the sheet. If the task list continues on another page,
+  the header and time scale repeat so you can read each page on its own.
 </p>
   </section>
 
@@ -166,6 +166,28 @@
             The dialog suggests Letter if your browser is set to a US or Canadian locale and A4 everywhere
             else, then remembers whatever you pick.
           </p>
+        </div>
+      </div>
+      <div class="pf-fit" id="paper-comparison">
+        <div class="pf-fit__copy">
+          <h3>Will my Gantt chart fit on one page?</h3>
+          <p>Our substation schedule (MPX) has 50 rows. On A4, 34 fit on the first page and 16 on the second. All 50 fit on one A3 sheet.</p>
+          <p>Both samples are free to view. Exporting your own plan on A3 requires <a href="/pricing">Pro</a>.</p>
+        </div>
+        <div class="pf-fit__files">
+          <a class="pf-fit__file" href="/static/samples/substation-a4.pdf" type="application/pdf" target="_blank" rel="noopener" aria-label="View A4 PDF, 2 pages (opens in a new tab)">
+            <span class="pf-fit__label"><span>View A4 PDF <span aria-hidden="true">↗</span></span><small>2 pages</small></span>
+            <span class="pf-fit__pages">
+              <img src="/static/images/substation-a4-1.webp" width="560" height="396" loading="lazy" decoding="async" alt="">
+              <img src="/static/images/substation-a4-2.webp" width="560" height="396" loading="lazy" decoding="async" alt="">
+            </span>
+          </a>
+          <a class="pf-fit__file" href="/static/samples/substation-a3.pdf" type="application/pdf" target="_blank" rel="noopener" aria-label="View A3 PDF, 1 page (opens in a new tab)">
+            <span class="pf-fit__label"><span>View A3 PDF <span aria-hidden="true">↗</span></span><small>1 page</small></span>
+            <span class="pf-fit__pages">
+              <img src="/static/images/substation-a3-1.webp" width="792" height="560" loading="lazy" decoding="async" alt="">
+            </span>
+          </a>
         </div>
       </div>
     </div>

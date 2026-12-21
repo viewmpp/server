@@ -111,6 +111,8 @@
     {{end}}
     <p class="xs-more" data-appear>
       This one was read from <a href="{{.Form.Format.Path}}">{{.Form.Format.Label}}</a>.
+      {{if eq .ExampleName "substation"}}<a href="/mpp-to-pdf#paper-comparison">Compare this 50-row schedule on A4 and A3</a> before printing.
+      {{end -}}
       There are <a href="/examples">more sample plans</a>, or you can
       <a href="/">open a file of your own</a> - nothing is stored either way.
     </p>
