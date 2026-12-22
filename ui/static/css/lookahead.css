@@ -290,6 +290,11 @@
   .la-book__tabs { padding-left: 4px; }
   .la-book__tabs button { flex: 1 0 auto; padding-inline: 5px; }
 }
+
+@media (max-width: 340px) {
+  .home.landing-page .la-hero h1 { font-size: 10vw; }
+}
+
 @media print {
   .la-master, .la-weeks, .la-book__tabs { display: none; }
   .la-book__sheet[hidden] { display: block; }
