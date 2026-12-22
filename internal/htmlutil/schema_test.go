@@ -327,7 +327,7 @@ func TestTheVisibleTrailSaysTheSameAsTheMarkup(t *testing.T) {
 
 	for slug, tmpl := range indexable(t) {
 		t.Run(slug, func(t *testing.T) {
-			out := renderPage(t, tmpl, Page{Slug: slug, Description: "x", Public: true})
+			out := renderCluster(t, tmpl, slug)
 
 			visible := visibleTrail(t, out)
 

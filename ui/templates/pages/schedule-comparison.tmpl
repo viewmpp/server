@@ -2,7 +2,7 @@
 
 {{define "head"}}
 <link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-12">
-<link rel="stylesheet" href="/static/css/diff.css?v={{.Version}}-10">
+<link rel="stylesheet" href="/static/css/diff.css?v={{.Version}}-11">
 {{end}}
 
 {{define "main"}}
@@ -124,6 +124,12 @@
   </header>
 
   <section class="prose">
+<p class="prose__answer">
+  To compare two schedules, open the earlier file on the left and the update on the right.
+  Read the change in the project finish date first. Then check which tasks moved, which dependencies
+  changed and which tasks joined or left the critical path.
+</p>
+
 <div class="df-block df-report" role="region" aria-labelledby="report-title">
   <div class="df-wide df-report__grid">
     <div class="df-report__text" data-appear>
@@ -201,14 +207,12 @@
       <p class="df-kicker">@@ by ID, not by row @@</p>
       <h2 id="match-title">How tasks are matched</h2>
       <p>
-        Row numbers change every time a task is inserted above, so they cannot tell you which task is
-        which. Microsoft Project gives every task a unique ID that stays with it through renames and
-        re-sorting, and the comparison pairs tasks by that ID. Row numbers are shown next to each task
-        so you can find it in your own copy, but nothing is matched on them.
+        Adding a task can change the row numbers below it. For Microsoft Project files, ViewMPP
+        uses the unique ID that stays with the task. For Primavera P6, it first checks the Activity ID.
       </p>
       <p>
-        If the two files have few tasks in common by ID and name, they are probably not versions of the
-        same plan, and the report says so at the top before you read anything into it.
+        Compare two exports of the same project. If the versions have little in common,
+        check the warning at the top of the report before relying on the changes.
       </p>
     </div>
     <div class="df-ids" data-appear="card" aria-hidden="true">
@@ -240,24 +244,46 @@
         <p class="df-tool__tag"><code>.mpp</code> <code>.xml</code> <code>.mpx</code> <code>.mpd</code></p>
         <h2>Compare .mpp files without Microsoft Project</h2>
         <p>
-          Project has its own Compare Projects command on the Report tab. It needs a Project licence, both
-          files opened in Project, and a Windows computer, since there is no Project for Mac. Here both
-          files go into a browser on any computer, and the report is on screen a few seconds later.
-          Project <code>.xml</code>, <code>.mpx</code> and <code>.mpd</code> files work the same way.
+          In the diagram above, inserting Asbestos re-inspection shifts Mechanical first fix
+          down one row. Its unique ID stays the same across the two saves.
+        </p>
+        <table class="df-match-table">
+          <caption>Mechanical first fix</caption>
+          <thead><tr><th scope="col">Field</th><th scope="col">Earlier</th><th scope="col">Later</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Row</th><td>7</td><td>8</td></tr>
+            <tr><th scope="row">Unique ID</th><td>42</td><td>42</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Only the inserted task counts as an addition. The work on row 8 is still the same task
+          as the one on row 7 in the earlier file.
+        </p>
+        <p class="df-caveat">
+          If a planner deletes a task and creates a new one with the same name, check its unique ID.
+          A new ID makes it a separate task in the comparison.
         </p>
       </div>
-      <div class="df-tool" data-appear="card">
+      <div class="df-tool" id="p6-matching" data-appear="card">
         <p class="df-tool__tag"><code>.xer</code></p>
         <h2>Compare .xer files without Primavera P6</h2>
         <p>
-          In P6 the same job is done by Schedule Comparison, which needs P6 itself. An <code>.xer</code>
-          export carries an internal ID for each activity, and that is what the comparison matches on.
+          For two <a href="/open-xer-file-without-primavera">P6 exports</a>, ViewMPP first matches
+          Activity IDs that are unique in each file. In this test, P6's internal task numbers changed.
         </p>
+        <table class="df-match-table">
+          <caption>Pile foundations</caption>
+          <thead><tr><th scope="col">Field</th><th scope="col">Earlier</th><th scope="col">Later</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>task_id</code></th><td>1002</td><td>2002</td></tr>
+            <tr><th scope="row">Activity ID</th><td>A1010</td><td>A1010</td></tr>
+            <tr><th scope="row">Duration</th><td>40 h</td><td>56 h</td></tr>
+          </tbody>
+        </table>
+        <p>The report shows one duration change and no additions or removals. Both dependencies stayed intact.</p>
         <p class="df-caveat">
-          To be plain about it: comparing <code>.xer</code> updates has not yet been checked against real
-          P6 update cycles the way <code>.mpp</code> has. If a project was imported into P6 again between
-          the two exports, P6 may have given its activities new internal IDs, and they would show as
-          removed and added. Check anything surprising in P6.
+          In a second test, both identifiers changed. When A1010 became A1015, the name still matched.
+          ViewMPP flagged the pair for review under <strong>To check</strong>.
         </p>
       </div>
     </div>
@@ -299,7 +325,7 @@
       </details>
       <details class="df-hunk">
         <summary><span class="df-at" aria-hidden="true">@@</span>Can I compare an .mpp with an .xer?<span class="df-toggle" aria-hidden="true"></span></summary>
-        <p>Not usefully. A plan moved from P6 into Project, or back, gets new task IDs on the way, so nearly every task shows as removed and added. Compare two saves made by the same tool.</p>
+        <p>Use two versions from the same scheduling tool. Moving a plan between Project and P6 can change the identifiers needed to match tasks reliably.</p>
       </details>
       <details class="df-hunk">
         <summary><span class="df-at" aria-hidden="true">@@</span>Does it compare against the baseline?<span class="df-toggle" aria-hidden="true"></span></summary>

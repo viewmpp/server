@@ -104,18 +104,13 @@
 
 .wp-options__head { margin-bottom: 32px; }
 .wp-matrix { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--home-surface); box-shadow: inset 0 1px 0 var(--glass-shine); }
-.wp-matrix table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px; }
-.wp-matrix th, .wp-matrix td { padding: 15px 16px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
-.wp-matrix tbody tr:last-child th, .wp-matrix tbody tr:last-child td { border-bottom: 0; }
-.wp-matrix thead th { background: var(--bg-secondary); color: var(--secondary); font-size: 12px; font-weight: 500; white-space: nowrap; }
-.wp-matrix tbody th { color: var(--text); font-size: 15px; font-weight: 500; }
-.wp-matrix td { color: var(--text); }
-.wp-matrix td::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; vertical-align: 1px; }
-.wp-matrix td.is-good::before { background: var(--main); }
-.wp-matrix td.is-bad::before { background: var(--task-red); }
-.wp-matrix td.is-mid::before { background: var(--amber); }
-.wp-matrix tr.is-here th, .wp-matrix tr.is-here td { background: var(--wp-tint); }
-.wp-matrix tr.is-here th { color: var(--main); }
+.wp-matrix table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.65; }
+.wp-matrix th, .wp-matrix td { padding: 18px clamp(12px, 2.4vw, 36px); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.wp-matrix tbody tr:last-child > * { border-bottom: 0; }
+.wp-matrix thead th { background: var(--bg-secondary); color: var(--secondary); font-size: 13px; font-weight: 500; }
+.wp-matrix tbody th { width: 21%; font-weight: 500; white-space: nowrap; }
+.wp-matrix tbody a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; }
+.wp-matrix td { color: var(--secondary); text-wrap: pretty; }
 .wp-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 48px; margin: 40px 0 0; padding: 0; list-style: none; }
 .home.wp .wp-notes li { margin: 0; }
 .home.wp .wp-notes h3 { margin: 0 0 8px; color: var(--text); font-size: 17px; font-weight: 600; letter-spacing: var(--track-card); }

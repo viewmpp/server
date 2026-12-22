@@ -1,4 +1,4 @@
-{{define "title"}}Example .mpp files you can open right now{{end}}
+{{define "title"}}Example Microsoft Project plans you can open online{{end}}
 
 {{define "head"}}
 <link rel="stylesheet" href="/static/css/examples.css?v={{.Version}}-16">
@@ -11,7 +11,7 @@
     <div class="ex-wide ex-hero__intro">
       <p class="home-eyebrow" data-rise="1">Explore the viewer</p>
       <h1 data-rise="2">Example plans</h1>
-      <p class="lead" data-rise="3">Real MS&nbsp;Project schedules you can open right now - no file of your own, no signup.</p>
+      <p class="lead" data-rise="3">Explore a Microsoft Project schedule in the viewer. Check dates and follow dependencies without signing up.</p>
     </div>
 
   </header>
@@ -19,7 +19,7 @@
   <section class="ex-show" aria-labelledby="show-title" data-show>
     <div class="ex-wide">
       <div class="ex-show__head" data-appear>
-        <h2 id="show-title" class="ex-show__title">Each one shows the Gantt chart, the task table and the dependencies exactly as the viewer draws them.</h2>
+        <h2 id="show-title" class="ex-show__title">Three plans use Project XML and one uses MPX. They open in your browser. There are no .mpp files to download.</h2>
         {{with .Form}}<span class="ex-show__count">{{len .}} sample plans</span>{{end}}
       </div>
       <ol class="ex-track" data-track>
@@ -33,18 +33,18 @@
             <div class="ex-slide__lead">
               <p class="ex-slide__meta"><span class="ex-slide__n" aria-hidden="true"></span><span class="ex-chip">{{if eq $e.Name "substation"}}MPX{{else}}Project XML{{end}}</span><span class="ex-tag">{{if eq $e.Name "office-fit-out"}}Phases inside phases{{else if eq $e.Name "viaduct"}}Cyrillic throughout{{else if eq $e.Name "substation"}}Read from an .mpx{{else}}Not a building{{end}}</span></p>
               <h3 class="ex-slide__name" id="example-{{$e.Name}}">{{$e.Label}}</h3>
-              <p class="ex-slide__note">{{$e.Note}}</p>
+              <p class="ex-slide__note">{{$e.PreviewNote}}</p>
               <a class="ex-open" href="/example/{{$e.Name}}" aria-describedby="example-{{$e.Name}}">Open in the viewer <span aria-hidden="true">→</span></a>
             </div>
             <div class="ex-slide__more">
               {{if eq $e.Name "office-fit-out"}}
-              <p class="ex-slide__text">Sixty-two tasks, phases inside phases, a full set of dependencies and a critical path that is genuinely under pressure. Four jobs are already past the date they were meant to finish, which is the state most schedules are actually in when somebody forwards you one.</p>
+              <p class="ex-slide__text">Expand Pre-construction and select task 3, the survey of the existing floor. Its predecessor is task 2, the lease agreement. Follow the arrow to see why the survey has to wait.</p>
               {{else if eq $e.Name "viaduct"}}
-              <p class="ex-slide__text">The same structure with task names, resources and calendar entries in Cyrillic. Non-Latin text is where cheap converters fall over, usually producing rows of question marks, because the older <code>.mpp</code> generations store text in a way that punishes a lazy reader. Open it and the names are simply there.</p>
+              <p class="ex-slide__text">Look for <span lang="ru">Передача площадки подрядчику</span> in the first phase. Open the task to check the Cyrillic text, then compare the working days with the holidays on the project calendar.</p>
               {{else if eq $e.Name "substation"}}
-              <p class="ex-slide__text">Read from an <code>.mpx</code>, the plain-text format Microsoft dropped a quarter of a century ago and half the industry still exchanges. Fifty tasks, and the critical path runs through a nine-month manufacturing lead time rather than through anything happening on site - which is the answer people are usually after when they ask why a job cannot be pulled forward.</p>
+              <p class="ex-slide__text">Find task 8, Long-lead procurement, and follow the critical path. The equipment lead time explains why finishing work on site earlier may leave the handover date unchanged.</p>
               {{else}}
-              <p class="ex-slide__text">Not a building. Fifty-seven tasks across configuration, data migration, testing and cutover, with the delay sitting in one integration that holds up everything behind it. This is the shape of plan most often sent to people who have no way to open it.</p>
+              <p class="ex-slide__text">Follow the warehouse system from testing to launch. Compare UAT sign-off, the go-live decision and the launch itself to see how much time the team has between milestones.</p>
               {{end}}
               {{with $e.Stats}}
               <dl class="ex-stats">
@@ -132,10 +132,8 @@
     <div class="ex-aside" data-appear>
       <span class="ex-aside__icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12"/><path d="M3 3l14 14"/></svg></span>
       <p>
-        There is no download link on this page, deliberately. The samples open in the viewer; they are
-        not offered as files to take away. If you came looking for an example <code>.mpp</code> to test
-        some other tool with, the file already sitting in your inbox is a better test than anything we
-        could hand you.
+        To try a native <code>.mpp</code> file, <a href="/">open your own plan</a>. You can view the
+        chart and export it to PDF or Excel without an account.
       </p>
     </div>
   </div>
@@ -184,11 +182,11 @@
     <div class="ex-faq__line">
       <details class="ex-ms" data-appear>
         <summary><i aria-hidden="true"></i><span>Can I download these as .mpp files?</span></summary>
-        <p>No. The samples open directly in the viewer; they are not offered as files to download. If you need a real .mpp to test with, the plan someone sent you is the best one to use - opening it here costs nothing and stores nothing.</p>
+        <p>The examples open in the viewer. You can export a PDF or Excel copy, but the original project files are unavailable for download.</p>
       </details>
       <details class="ex-ms" data-appear>
         <summary><i aria-hidden="true"></i><span>Why look at a sample before my own plan?</span></summary>
-        <p>To see how a schedule is drawn before handing over a file that may be confidential. The samples cover the three things that usually break elsewhere: deep nesting, non-Latin task names and the <a href="/open-microsoft-project-xml">XML flavour of the format</a>.</p>
+        <p>You can check how the viewer handles nested phases, Cyrillic text and <a href="/open-microsoft-project-xml">Microsoft Project XML</a> before opening a file of your own.</p>
       </details>
       <details class="ex-ms" data-appear>
         <summary><i aria-hidden="true"></i><span>Are these real schedules?</span></summary>

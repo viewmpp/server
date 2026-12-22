@@ -12,7 +12,7 @@
       <img class="xs-shot xs-shot--dark" src="/static/images/showcase-{{.}}-dark.webp" width="2148" height="1052" alt="" loading="lazy" decoding="async">
     </span>
     <span class="xs-other__body">
-      {{if eq . "office-fit-out"}}<b>Office fit-out</b><small>62 tasks, a critical path under pressure and four jobs already late</small>
+      {{if eq . "office-fit-out"}}<b>Office fit-out</b><small>62 tasks, five phases and a critical path through the fit-out</small>
       {{else if eq . "viaduct"}}<b>Виадук (Cyrillic)</b><small>non-Latin names throughout, Russian holidays shaded, a milestone missed</small>
       {{else if eq . "substation"}}<b>Substation extension</b><small>read from an .mpx, with a nine-month lead time holding the critical path</small>
       {{else}}<b>System rollout</b><small>57 tasks across build, data, testing and cutover</small>{{end}}
@@ -110,11 +110,17 @@
     </ul>
     {{end}}
     <p class="xs-more" data-appear>
-      This one was read from <a href="{{.Form.Format.Path}}">{{.Form.Format.Label}}</a>.
-      {{if eq .ExampleName "substation"}}<a href="/mpp-to-pdf#paper-comparison">Compare this 50-row schedule on A4 and A3</a> before printing.
-      {{end -}}
-      There are <a href="/examples">more sample plans</a>, or you can
-      <a href="/">open a file of your own</a> - nothing is stored either way.
+      This plan comes from <a href="{{.Form.Format.Path}}">{{.Form.Format.Label}}</a>.
+      {{if eq .ExampleName "office-fit-out"}}
+      <a href="/example/office-fit-out?lookahead=3">See the next three weeks of this fit-out</a> and check unfinished work under Past due.
+      {{else if eq .ExampleName "viaduct"}}
+      Use PDF above to check the Cyrillic task names in print. You can also <a href="/mpp-to-pdf">print your own Gantt chart</a>.
+      {{else if eq .ExampleName "substation"}}
+      <a href="/mpp-to-pdf#paper-comparison">Compare this 50-row schedule on A4 and A3</a> before printing.
+      {{else if eq .ExampleName "wms-rollout"}}
+      Planning a rollout? <a href="/share-a-project-plan">Share a read-only schedule with your team</a> so everyone can check the go-live date.
+      {{end}}
+      <a href="/examples">Browse more examples</a> or <a href="/">open your own file</a>.
     </p>
   </div>
 </section>

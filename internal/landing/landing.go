@@ -72,7 +72,7 @@ var pages = []Page{
 		Group:       GroupView,
 		Label:       "Open .mpp on a Mac",
 		Tool:        true,
-		Description: "Microsoft Project has no macOS version at all. What that leaves you with, what a virtual machine really costs, and how to read .mpp on a Mac instead.",
+		Description: "Open an .mpp attachment on your Mac in Safari or Chrome. Check dates and dependencies, print a PDF or export to Excel. No Windows or signup required.",
 	},
 	{
 		Slug:        "/open-xer-file-without-primavera",
@@ -93,14 +93,14 @@ var pages = []Page{
 		Group:       GroupTools,
 		Label:       "Schedule comparison",
 		Tool:        true,
-		Description: "Compare two versions of an MS Project .mpp or Primavera .xer schedule in your browser: what moved, what was added or removed, which links and critical tasks changed.",
+		Description: "Compare two Microsoft Project .mpp files or two Primavera P6 .xer exports. See date shifts, added tasks and dependency changes in a free report.",
 	},
 	{
 		Slug:        "/lookahead-schedule",
 		Group:       GroupTools,
 		Label:       "Lookahead schedule",
 		Tool:        true,
-		Description: "Turn an MS Project or Primavera P6 schedule into a 2, 3 or 6-week lookahead in your browser, counted from the file's data date. Free to read; the Excel sheet by resource comes with Pro.",
+		Description: "Create a 2, 3 or 6-week lookahead from Microsoft Project or Primavera P6. See upcoming and overdue work for free and download a sample Excel workbook.",
 	},
 	{
 		Slug:        "/cookies",

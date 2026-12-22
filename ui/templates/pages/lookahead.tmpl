@@ -2,7 +2,7 @@
 
 {{define "head"}}
 <link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-12">
-<link rel="stylesheet" href="/static/css/lookahead.css?v={{.Version}}-7">
+<link rel="stylesheet" href="/static/css/lookahead.css?v={{.Version}}-8">
 {{end}}
 
 {{define "main"}}
@@ -14,10 +14,8 @@
         <p class="la-chip" data-rise="1"><code>3w</code>Counted from the data date</p>
         <h1 data-rise="2">3-week lookahead schedule from MS Project or P6</h1>
         <p class="lead" data-rise="3">
-          Drop the master schedule - an <code>.mpp</code> or a Primavera <code>.xer</code> - and see only
-          the work running in the next three weeks, counted from the file's data date. Switch to two or six
-          weeks. Reading the window is free; the Excel sheet for the site meeting comes with Pro. No P6, no
-          Project, nothing to install.
+          Open an <code>.mpp</code> or <code>.xer</code> file to see what your crew has coming up.
+          Switch between two, three and six weeks for free. Pro adds an Excel workbook for the site meeting.
         </p>
 
         <div class="drop home-drop la-drop" id="drop" data-rise="4" data-max-upload="{{.MaxUpload}}" data-lookahead="3" data-open-saved>
@@ -38,7 +36,8 @@
         <p class="drop__error is-hidden" id="error" role="alert"></p>
         <p class="home-privacy" data-rise="5"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6 3v5c0 4-6 7-6 7s-6-3-6-7V5l6-3Z"/><path d="m7 9 2 2 4-4"/></svg>Your file is never saved. It is read in memory and gone as soon as the chart is drawn.</p>
         <p class="aside-link la-try" data-rise="6">
-          No schedule to hand? <a href="/example/office-fit-out?lookahead=3">See a 3-week lookahead of an example fit-out</a>
+          <a href="/example/office-fit-out?lookahead=3">Try the live example <span aria-hidden="true">↗</span></a>
+          <a href="#sample-workbook">Preview the Excel workbook <span aria-hidden="true">↓</span></a>
         </p>
       </div>
 
@@ -98,6 +97,12 @@
   </header>
 
   <section class="prose">
+<p class="prose__answer">
+  A three-week lookahead shows unfinished work that overlaps the next 21 calendar days.
+  ViewMPP starts from the schedule’s status date, or from today if the file has no status date.
+  Check <strong>Past due</strong> separately for unfinished tasks that should have ended before the window.
+</p>
+
 <div class="la-block la-for" role="region" aria-labelledby="for-title">
   <div class="la-wide la-for__grid">
     <div class="la-for__text" data-appear>
@@ -194,74 +199,68 @@
   </div>
 </div>
 
-<div class="la-block la-take" role="region" aria-labelledby="take-title">
+<div class="la-block la-take" id="sample-workbook" role="region" aria-labelledby="take-title">
   <div class="la-wide la-take__grid">
     <div class="la-take__text" data-appear>
       <p class="la-kicker">Excel workbook</p>
-      <h2 id="take-title">Take it to the site meeting</h2>
+      <h2 id="take-title">A three-week plan for the site meeting</h2>
       <p>
-        With a lookahead on, <strong>Export to Excel</strong> becomes <strong>Export 3-week
-        lookahead</strong>. The workbook keeps the upcoming schedule and overdue work on separate sheets.
+        This copy of the office fit-out plan covers 20 December 2026 to 9 January 2027.
+        The live example moves with the calendar. The workbook keeps these dates.
       </p>
       <ul class="la-sheetlist">
-        <li><strong>Lookahead</strong> - the tasks in the order of the schedule, with their phases, dates, durations, progress, resources and predecessors. The ID column is the row number from the full plan, so a line in the sheet can be found in Project or P6 straight away.</li>
-        <li><strong>By resource</strong> - the same tasks listed under each assigned resource, with tasks that have nobody assigned at the end. A subcontractor set up as a resource gets their own block to hand over.</li>
-        <li><strong>Past due</strong> lists unfinished tasks due before the window, earliest dates first. It appears only when there are overdue tasks to review.</li>
+        <li><strong>Lookahead</strong> keeps upcoming work in schedule order, grouped under its phases.</li>
+        <li><strong>By resource</strong> lists work under each person assigned. Task 53 appears twice because two people share it.</li>
+        <li><strong>Past due</strong> appears when unfinished work was due before the window. Task 46 was due on 3 December. It was 40% complete and 17 days late on the report date.</li>
       </ul>
-      <p class="la-callout">
-        Grouping follows resources assigned in the schedule. Primavera activity codes, which some
-        planners use for the subcontractor instead, are not read yet.
-      </p>
       <p>
-        Turn the lookahead off and the same button exports the whole plan, every task in thirteen
-        columns, as described on the <a href="/mpp-to-excel">MPP to Excel</a> page.
-      </p>
-      <p>
-        The lookahead workbook is part of <a href="/pricing">Pro</a>: $12 for a 7-day pass, or $19 a
-        month. The full-plan export stays free.
+        The sample and the on-screen filter are free. Exporting your own lookahead requires
+        <a href="/pricing">Pro</a>. Turn the filter off for a free <a href="/mpp-to-excel">full-plan Excel export</a>.
       </p>
     </div>
     <div class="la-book" data-appear="card" data-la-book>
-      <div class="la-book__bar" aria-hidden="true">
-        <span class="la-book__btn"><s>Export to Excel</s><b>Export 3-week lookahead</b></span>
-        <span class="la-book__file">Level 6 fit-out - 3-week lookahead.xlsx</span>
+      <div class="la-book__bar">
+        <span class="la-book__file">Office fit-out · 20 Dec 2026</span>
+        <a class="la-sample" href="/static/samples/office-fit-out-3-week-lookahead.xlsx" type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" download>Download sample (.xlsx) <span aria-hidden="true">↓</span></a>
       </div>
       <div class="la-book__sheet" id="sheet-look" role="tabpanel" aria-labelledby="tab-look" tabindex="0">
         <table>
-          <thead><tr><th>ID</th><th>Task</th><th>Start</th><th>Finish</th><th>Duration</th><th>Complete</th><th>Resources</th><th>Predecessors</th></tr></thead>
+          <thead><tr><th scope="col">ID</th><th scope="col">Task</th><th scope="col">Start</th><th scope="col">Finish</th><th scope="col">Complete</th></tr></thead>
           <tbody>
-            <tr class="is-phase"><td>1</td><td>Design and approvals</td><td>9 Mar</td><td>24 Apr</td><td></td><td></td><td></td><td></td></tr>
-            <tr><td>4</td><td>Landlord licence to alter</td><td>19 Mar</td><td>14 Apr</td><td>19 days</td><td>80%</td><td>Client team</td><td>3</td></tr>
-            <tr class="is-phase"><td>6</td><td>Strip out and first fix</td><td>27 Mar</td><td>8 May</td><td></td><td></td><td></td><td></td></tr>
-            <tr><td>9</td><td>Mechanical first fix</td><td>8 Apr</td><td>24 Apr</td><td>13 days</td><td>20%</td><td>M&amp;E contractor</td><td>7</td></tr>
-            <tr><td>10</td><td>Electrical first fix</td><td>13 Apr</td><td>27 Apr</td><td>11 days</td><td>0%</td><td>M&amp;E contractor</td><td>7</td></tr>
-            <tr><td>11</td><td>Partitions</td><td>16 Apr</td><td>4 May</td><td>13 days</td><td>0%</td><td>Drylining Ltd</td><td>9</td></tr>
-            <tr><td>12</td><td>Ceiling grid and tiles</td><td>28 Apr</td><td>8 May</td><td>9 days</td><td>0%</td><td>Drylining Ltd</td><td>11</td></tr>
-            <tr class="is-phase"><td>18</td><td>Long-lead items</td><td>13 Mar</td><td>28 May</td><td></td><td></td><td></td><td></td></tr>
-            <tr><td>19</td><td>Bespoke joinery ordered</td><td>13 Mar</td><td>4 May</td><td>37 days</td><td>60%</td><td></td><td>3</td></tr>
-            <tr><td>21</td><td>Fire strategy approved</td><td>24 Apr</td><td>24 Apr</td><td>0 days</td><td>0%</td><td>Fire engineer</td><td>4</td></tr>
+            <tr class="is-phase"><td>45</td><td>Finishes</td><td>26 Nov</td><td>11 Jan</td><td>8%</td></tr>
+            <tr><td>48</td><td>Carpet tiles to open plan</td><td>18 Dec</td><td>25 Dec</td><td>0%</td></tr>
+            <tr><td>49</td><td>Vinyl to tea point and wet areas</td><td>18 Dec</td><td>22 Dec</td><td>0%</td></tr>
+            <tr><td>50</td><td>Joinery installation</td><td>28 Dec</td><td>6 Jan</td><td>0%</td></tr>
+            <tr><td>51</td><td>Glazed manifestation and signage</td><td>7 Jan</td><td>11 Jan</td><td>0%</td></tr>
+            <tr class="is-phase"><td>52</td><td>Commissioning and handover</td><td>18 Dec</td><td>9 Feb</td><td>0%</td></tr>
+            <tr><td>53</td><td>Mechanical and electrical commissioning</td><td>18 Dec</td><td>25 Dec</td><td>0%</td></tr>
+            <tr><td>54</td><td>Building control inspection</td><td>28 Dec</td><td>29 Dec</td><td>0%</td></tr>
           </tbody>
         </table>
       </div>
       <div class="la-book__sheet" id="sheet-res" role="tabpanel" aria-labelledby="tab-res" tabindex="0" hidden>
         <table>
-          <thead><tr><th>Resource</th><th>ID</th><th>Task</th><th>Phase</th><th>Start</th><th>Finish</th><th>Complete</th></tr></thead>
+          <thead><tr><th scope="col">Resource</th><th scope="col">ID</th><th scope="col">Task</th><th scope="col">Finish</th></tr></thead>
           <tbody>
-            <tr class="is-first"><td>Drylining Ltd</td><td>11</td><td>Partitions</td><td>Strip out and first fix</td><td>16 Apr</td><td>4 May</td><td>0%</td></tr>
-            <tr><td>Drylining Ltd</td><td>12</td><td>Ceiling grid and tiles</td><td>Strip out and first fix</td><td>28 Apr</td><td>8 May</td><td>0%</td></tr>
-            <tr class="is-first"><td>M&amp;E contractor</td><td>9</td><td>Mechanical first fix</td><td>Strip out and first fix</td><td>8 Apr</td><td>24 Apr</td><td>20%</td></tr>
-            <tr><td>M&amp;E contractor</td><td>10</td><td>Electrical first fix</td><td>Strip out and first fix</td><td>13 Apr</td><td>27 Apr</td><td>0%</td></tr>
-            <tr class="is-first"><td>Client team</td><td>4</td><td>Landlord licence to alter</td><td>Design and approvals</td><td>19 Mar</td><td>14 Apr</td><td>80%</td></tr>
-            <tr class="is-first"><td>Fire engineer</td><td>21</td><td>Fire strategy approved</td><td>Long-lead items</td><td>24 Apr</td><td>24 Apr</td><td>0%</td></tr>
-            <tr class="is-first is-none"><td>No resource</td><td>19</td><td>Bespoke joinery ordered</td><td>Long-lead items</td><td>13 Mar</td><td>4 May</td><td>60%</td></tr>
+            <tr class="is-first"><td>Ruth Enwright</td><td>54</td><td>Building control inspection</td><td>29 Dec</td></tr>
+            <tr class="is-first"><td>Tom Beswick</td><td>53</td><td>Mechanical and electrical commissioning</td><td>25 Dec</td></tr>
+            <tr class="is-first"><td>Marek Kowalczyk</td><td>53</td><td>Mechanical and electrical commissioning</td><td>25 Dec</td></tr>
+            <tr class="is-first"><td>Sandra Ilic</td><td>50</td><td>Joinery installation</td><td>6 Jan</td></tr>
+            <tr class="is-first"><td>Nikki Groves</td><td>48</td><td>Carpet tiles to open plan</td><td>25 Dec</td></tr>
+            <tr><td>Nikki Groves</td><td>49</td><td>Vinyl to tea point and wet areas</td><td>22 Dec</td></tr>
+            <tr><td>Nikki Groves</td><td>51</td><td>Glazed manifestation and signage</td><td>11 Jan</td></tr>
           </tbody>
         </table>
       </div>
       <div class="la-book__sheet" id="sheet-late" role="tabpanel" aria-labelledby="tab-late" tabindex="0" hidden>
         <table>
-          <thead><tr><th>ID</th><th>Task</th><th>Phase</th><th>Start</th><th>Finish</th><th>Days late</th><th>Complete</th><th>Critical</th><th>Resources</th><th>As of</th></tr></thead>
+          <thead><tr><th scope="col">ID</th><th scope="col">Task</th><th scope="col">Finish</th><th scope="col">Days late</th><th scope="col">Complete</th></tr></thead>
           <tbody>
-            <tr><td>7</td><td>Asbestos re-inspection</td><td>Strip out and first fix</td><td>4 Apr</td><td>8 Apr</td><td>2</td><td>75%</td><td>yes</td><td>Survey team</td><td>10 Apr</td></tr>
+            <tr><td>46</td><td>Mist coat and first coat decoration</td><td>3 Dec</td><td>17</td><td>40%</td></tr>
+            <tr><td>42</td><td>Data cabling and testing</td><td>9 Dec</td><td>11</td><td>55%</td></tr>
+            <tr><td>40</td><td>Second fix electrical</td><td>10 Dec</td><td>10</td><td>90%</td></tr>
+            <tr><td>41</td><td>Light fittings installed</td><td>10 Dec</td><td>10</td><td>65%</td></tr>
+            <tr><td>47</td><td>Final coat decoration</td><td>17 Dec</td><td>3</td><td>0%</td></tr>
           </tbody>
         </table>
       </div>

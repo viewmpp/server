@@ -34,9 +34,12 @@ func countWords(text string) int {
 func renderCluster(t *testing.T, tmpl *template.Template, slug string) string {
 	t.Helper()
 
-	page := Page{Slug: slug, Description: "x", Public: true, Examples: examples.All()}
-	if slug == "/" || slug == "/examples" {
+	page := Page{Slug: slug, Description: landing.BySlug(slug).Description, Public: true, Examples: examples.All()}
+	switch slug {
+	case "/", "/examples":
 		page.Form = examples.All()
+	case "/schedule-comparison":
+		page.Form = stubComparison{Pair: "{}"}
 	}
 
 	return renderPage(t, tmpl, page)

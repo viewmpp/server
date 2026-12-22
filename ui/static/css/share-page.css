@@ -43,7 +43,7 @@
 .sh-intro { min-width: 0; text-align: left; }
 .sh-intro .home-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 5px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--home-surface); color: var(--secondary); font-size: 12.5px; }
 .sh-intro .home-eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--main); box-shadow: 0 0 0 3px var(--sh-tint); }
-.home .sh-intro h1 { max-width: 13ch; margin: 0 0 20px; font-size: clamp(38px, 4.1vw, 60px); font-weight: 600; line-height: 1.04; letter-spacing: var(--track-display); text-align: left; }
+.home .sh-intro h1 { max-width: 8.3em; margin: 0 0 20px; font-size: clamp(34px, min(10vw, max(40px, 4.1vw)), 60px); font-weight: 600; line-height: 1.04; letter-spacing: var(--track-display); text-align: left; text-wrap: balance; }
 .home .sh-intro h1 span { color: var(--secondary); }
 .home .sh-intro .prose { width: auto; max-width: 48ch; margin: 0; padding: 0; text-align: left; }
 .home .sh-intro .prose__answer { max-width: none; margin: 0; padding: 0; color: var(--secondary); font-size: clamp(15.5px, 1.1vw, 17.5px); line-height: 1.66; letter-spacing: -.008em; }

@@ -2,7 +2,7 @@
 
 {{define "head"}}
 <link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-12">
-<link rel="stylesheet" href="/static/css/decode.css?v={{.Version}}-8">
+<link rel="stylesheet" href="/static/css/decode.css?v={{.Version}}-9">
 {{end}}
 
 {{define "main"}}
@@ -13,7 +13,7 @@
       <div class="wp-hero__copy">
         <p class="wp-chip" data-rise="1"><code>D0 CF 11 E0</code>No Microsoft Project needed</p>
         <h1 data-rise="2">Open an .mpp file without Microsoft&nbsp;Project</h1>
-        <p class="lead" data-rise="3">You were sent a schedule, you do not have Microsoft Project, and you need to read the thing now. Drop the file below and the plan appears - no install, no licence, no signup.</p>
+        <p class="lead" data-rise="3">Save the attachment from your email, then choose the .mpp file below. Read the Gantt chart and check task dates for free, without installing Project or signing up.</p>
 
         <div class="drop home-drop wp-drop" id="drop" data-rise="4" data-rise-visual data-max-upload="{{.MaxUpload}}" data-open-saved>
           <p class="drop__hint">Drop your .mpp file here</p>
@@ -84,42 +84,117 @@
 
   <section class="prose">
 <p class="prose__answer">
-  An <code>.mpp</code> file can be read without Microsoft Project: the schedule inside it is
-  extracted on the server and drawn in the browser as a Gantt chart - task hierarchy, dates,
-  dependency arrows, the critical path and the project calendar. What it cannot do is edit. The
-  file you were sent is read, never altered, and never written to disk.
+  ViewMPP reads your <code>.mpp</code> file in memory on the server and displays a read-only
+  Gantt chart in your browser. Search for a task, check its dates and follow the arrows to
+  its predecessors. You can print the chart or export the task list to Excel.
+  Your original file stays unchanged.
 </p>
+
+<div class="wp-block wp-picture" role="region" aria-labelledby="picture-title">
+  <div class="wp-wide">
+    <div class="wp-picture__grid">
+      <div class="wp-picture__text" data-appear>
+        <p class="wp-kicker">0x00 · Reading the attachment</p>
+        <h2 id="picture-title">Find the date your work depends on</h2>
+        <p>
+          Search for your task in the table. Select its bar to check the start and finish dates,
+          who is assigned and which tasks come before it. Follow a dependency arrow to see what
+          has to happen first.
+        </p>
+        <p>
+          Try it in the <a href="/example/office-fit-out">office fit-out schedule</a>.
+          Task 3, the measured survey, takes four working days. Its predecessor is the lease
+          agreement, so the survey can only start once the lease is signed.
+        </p>
+      </div>
+      <div class="wp-qa" data-appear="card" aria-hidden="true">
+        <div class="wp-qa__page"><span>Page 1 of 9</span><img class="wp-shot wp-shot--light" src="/static/images/showcase-office-fit-out-light.webp?v={{.Version}}" width="2148" height="1052" alt="" loading="lazy" decoding="async"><img class="wp-shot wp-shot--dark" src="/static/images/showcase-office-fit-out-dark.webp?v={{.Version}}" width="2148" height="1052" alt="" loading="lazy" decoding="async"></div>
+        <ul class="wp-qa__list">
+          <li><q>Where is my task?</q><span>Search the task table</span></li>
+          <li><q>What does it wait for?</q><span>Follow the arrow</span></li>
+          <li><q>Is this task critical?</q><span>Check the critical path</span></li>
+          <li><q>Who is assigned?</q><span>Click the bar</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wp-block wp-options" role="region" aria-labelledby="options-title">
+  <div class="wp-wide">
+    <div class="wp-options__head" data-appear>
+      <p class="wp-kicker">0x01 · Sending a copy</p>
+      <h2 id="options-title">What does your colleague need?</h2>
+    </div>
+    <div class="wp-matrix" data-appear="card">
+      <table aria-labelledby="options-title">
+        <thead><tr><th scope="col">Format</th><th scope="col">When to use it</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="/mpp-to-pdf">PDF</a></th>
+            <td>Print the chart for a meeting. The timeline fits across the page and long task lists continue on the next sheet. A4 and Letter are free.</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/mpp-to-excel">Excel</a></th>
+            <td>Filter the task list by resource or sort it by finish date. The free workbook includes the full schedule.</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/share-a-project-plan">Share link</a></th>
+            <td>Let colleagues expand phases and inspect dependencies. Save the plan and confirm your email first. Anyone with a public link can read it.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="wp-notes">
+      <li data-appear><h3>Receiving updates every week?</h3><p>Keep both attachments and <a href="/schedule-comparison">compare the two versions</a> to see which tasks moved.</p></li>
+      <li data-appear><h3>Working on a Mac?</h3><p>Save the attachment to Downloads, then <a href="/open-mpp-file-on-mac">open the .mpp file on your Mac</a> in Safari or Chrome.</p></li>
+    </ul>
+  </div>
+</div>
+
+<div class="wp-block wp-here" role="region" aria-labelledby="here-title">
+  <div class="wp-wide wp-here__grid">
+    <div data-appear>
+      <p class="wp-kicker">0x02 · File handling</p>
+      <h2 id="here-title">Can I open a confidential schedule?</h2>
+    </div>
+    <div class="wp-here__text" data-appear>
+      <p>
+        Opening a file sends it to ViewMPP for processing. The server reads it in memory and
+        returns the schedule to your browser. Saving a plan to an account is a separate action.
+      </p>
+      <p>
+        If your organisation restricts uploads, ask the sender for an approved PDF or spreadsheet.
+        You can still explore the viewer with a <a href="/examples">sample schedule</a>.
+      </p>
+    </div>
+  </div>
+</div>
 
 <div class="wp-block wp-anatomy" role="region" aria-labelledby="inside-title">
   <div class="wp-wide wp-anatomy__grid">
     <div class="wp-anatomy__text" data-appear>
-      <p class="wp-kicker">0x00 · Inside the file</p>
-      <h2 id="inside-title">What is actually inside an .mpp file</h2>
+      <p class="wp-kicker">0x03 · Inside the file</p>
+      <h2 id="inside-title">What an .mpp file contains</h2>
       <p>
-        An <code>.mpp</code> file is a binary document. Not text, not a zip archive, not a database you
-        can point something at - a structured binary container that Microsoft Project writes for its
-        own use, holding tasks, calendars, resources, links between tasks and a great deal of internal
-        bookkeeping that only means anything to the program that wrote it.
+        Microsoft Project stores tasks, calendars, resources and dependencies in a binary file.
+        A task name may be readable on its own, but the dates and links you need are in separate records.
+        The viewer puts those records back together to draw the chart.
       </p>
       <p>
-        It is also not one format but several. The layout changed across product generations, and a
-        file saved by Project 2003 is put together differently from one saved by Project 2021. Anything
-        claiming to read <code>.mpp</code> files has to understand all of them, which is most of the
-        reason there are so few tools that do.
+        The first eight bytes shown here identify the file as a compound document. Other formats
+        share this signature, so it takes more than those bytes to recognise a Project schedule.
       </p>
       <p>
-        One consequence is worth knowing, because it explains a lot of frustration: the format is
-        readable but not writable. There is no library anywhere that can produce a
-        valid <code>.mpp</code> file. Only Microsoft Project writes them. So every tool you find will
-        read the file and hand you something else - a chart, a spreadsheet, a PDF - and none of them
-        will offer to save your changes back.
+        To change a duration or move a milestone, ask the planner to update the source schedule.
+        ViewMPP reads the dates saved in the file and leaves the original project intact.
       </p>
     </div>
     <div class="wp-anatomy__art" data-appear="card">
       <div class="wp-sig">
         <p class="wp-sig__label">The first eight bytes</p>
         <p class="wp-sig__bytes" aria-label="D0 CF 11 E0 A1 B1 1A E1"><span>D0</span><span>CF</span><span>11</span><span>E0</span><span>A1</span><span>B1</span><span>1A</span><span>E1</span></p>
-        <p class="wp-sig__note">The signature of a Microsoft compound document. Every <code>.mpp</code> starts with it.</p>
+        <p class="wp-sig__note">The compound document signature in this sample <code>.mpp</code> file.</p>
       </div>
       <div class="wp-tree" aria-label="Storages and streams found in a real .mpp file">
         <p class="wp-tree__root">Root Entry</p>
@@ -146,26 +221,16 @@
 <div class="wp-block wp-garbage" role="region" aria-labelledby="garbage-title">
   <div class="wp-wide wp-garbage__grid">
     <div class="wp-garbage__text" data-appear>
-      <p class="wp-kicker">0x01 · The text editor</p>
-      <h2 id="garbage-title">Why a text editor shows garbage</h2>
+      <p class="wp-kicker">0x04 · The text editor</p>
+      <h2 id="garbage-title">Why a text editor shows fragments</h2>
       <p>
-        Almost everyone tries this first, and it is a sensible thing to try. Opening the file in
-        Notepad or VS Code produces a wall of unreadable characters with occasional recognisable
-        fragments - a task name, a resource, the name of the person who saved it. Those fragments are
-        real, which is what makes it tempting to keep digging.
+        You might recognise a task name in a text editor. Its start date, calendar and predecessor
+        are encoded elsewhere. The editor can display a few words without knowing how to connect them.
       </p>
       <p>
-        It never pays off. What you are seeing is text stored inside binary records, stripped of the
-        structure that gives it meaning. The editor has no idea which string is a task name and which
-        is a leftover, no idea that task 47 comes after task 12, and no access to the dates at all -
-        those are numbers, not text, and they do not survive the trip through a text editor even to be
-        looked at.
-      </p>
-      <p>
-        Renaming the file changes nothing. <code>.xlsx</code> and <code>.docx</code> really are zip
-        archives you can unpack, so the instinct is well earned - but <code>.mpp</code> is not one of
-        them, and renaming it to <code>.zip</code> or <code>.xml</code> just produces an archive that
-        will not open.
+        Try the extensions in the example. Changing the name to <code>.xml</code> or
+        <code>.zip</code> leaves the data inside untouched. For an actual XML file, ask the sender
+        to export <a href="/open-microsoft-project-xml">Microsoft Project XML</a>.
       </p>
     </div>
     <div class="wp-rename" data-wp-rename data-appear="card">
@@ -198,98 +263,6 @@
   </div>
 </div>
 
-<div class="wp-block wp-options" role="region" aria-labelledby="options-title">
-  <div class="wp-wide">
-    <div class="wp-options__head" data-appear>
-      <p class="wp-kicker">0x02 · The alternatives</p>
-      <h2 id="options-title">The options, and what each one costs</h2>
-    </div>
-    <div class="wp-matrix" data-appear="card">
-      <table>
-        <thead><tr><th scope="col">Route</th><th scope="col">Money</th><th scope="col">Waiting</th><th scope="col">Install</th><th scope="col">Keeps your file</th><th scope="col">On a Mac</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Buy Microsoft Project</th><td class="is-bad">A licence</td><td class="is-good">None</td><td class="is-bad">Yes</td><td class="is-good">No</td><td class="is-bad">No</td></tr>
-          <tr><th scope="row">Ask the sender to export</th><td class="is-good">Free</td><td class="is-bad">Until they reply</td><td class="is-good">No</td><td class="is-mid">Their copy</td><td class="is-good">Yes</td></tr>
-          <tr><th scope="row">Install a desktop viewer</th><td class="is-mid">Free, then often paid</td><td class="is-good">None</td><td class="is-bad">Yes</td><td class="is-good">No</td><td class="is-bad">Mostly not</td></tr>
-          <tr><th scope="row">An online converter</th><td class="is-mid">Varies</td><td class="is-good">None</td><td class="is-good">No</td><td class="is-bad">Often</td><td class="is-good">Yes</td></tr>
-          <tr class="is-here"><th scope="row">This page</th><td class="is-good">Free</td><td class="is-good">None</td><td class="is-good">No</td><td class="is-good">Never</td><td class="is-good">Yes</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <ul class="wp-notes">
-      <li data-appear><h3>Buy Microsoft Project</h3><p>Solves it completely, at a price that is difficult to justify for reading one file someone emailed you. It is also Windows-only, which is a dead end outright <a href="/open-mpp-file-on-mac">if you are on a Mac</a>.</p></li>
-      <li data-appear><h3>Ask the sender to export</h3><p>Free and often the right answer - a PDF or a spreadsheet from their copy of Project costs them a minute. The catch is that it costs them a minute, it puts you back in the queue behind their other work, and what comes back is a flat snapshot you cannot expand, collapse or search.</p></li>
-      <li data-appear><h3>Install a desktop viewer</h3><p>Several exist. You are installing a program with permanent access to your machine in order to read one attachment, most of them are Windows-only, and the free ones tend to become paid ones at the point where you have already committed.</p></li>
-      <li data-appear><h3>An online converter</h3><p>Closest to what you want, and the category to be careful in: many quietly keep an indefinite copy of whatever you upload, which for a project schedule means client names, staff names and internal dates sitting on someone else's disk.</p></li>
-    </ul>
-  </div>
-</div>
-
-<div class="wp-block wp-here" role="region" aria-labelledby="here-title">
-  <div class="wp-wide wp-here__grid">
-    <div data-appear>
-      <p class="wp-kicker">0x03 · What happens here</p>
-      <h2 id="here-title">What happens here instead</h2>
-    </div>
-    <div class="wp-here__text" data-appear>
-      <p>
-        The file is read in memory and never written to disk or to a database. There is no copy to
-        expire, no retention window to trust and nothing to ask us to delete later - without an
-        account, nothing about the plan survives the request that carried it. Reload the page and it is
-        genuinely gone.
-      </p>
-      <p>
-        What you get back is the schedule as a chart you can work with: the task hierarchy with phases
-        you can collapse, dependency arrows, the critical path, non-working days shaded from the
-        project calendar, and a click on any bar for its dates, progress, predecessors, resources and
-        notes. If what you actually need is <a href="/mpp-to-excel">the numbers in a spreadsheet</a>, that route exists too.
-      </p>
-    </div>
-  </div>
-</div>
-
-<div class="wp-block wp-picture" role="region" aria-labelledby="picture-title">
-  <div class="wp-wide">
-    <div class="wp-picture__grid">
-      <div class="wp-picture__text" data-appear>
-        <p class="wp-kicker">0x04 · Pages versus a plan</p>
-        <h2 id="picture-title">A picture of the plan is not the plan</h2>
-        <p>
-          Worth separating out, because the online viewers in this category mostly land in the same
-          place: they render the schedule as pages you scroll through and offer a PDF at the end. That
-          solves the narrow problem of seeing the file at all, which is real. It leaves the wider one
-          untouched.
-        </p>
-        <p>
-          Think about why the file was sent to you. Almost nobody needs to admire a schedule. They need
-          to find the one task their own work hangs off, see what it waits for, work out whether the date
-          they were given has any slack behind it, and find the person whose name is against it. Every
-          one of those is a question, and a page image cannot answer questions - it has no notion of what
-          a task is, so there is nothing to click, nothing to fold away and no way to change the scale
-          when the plan runs two years and the page shows you three weeks.
-        </p>
-        <p>
-          What loads above keeps the structure instead of flattening it: four time scales, phases that
-          collapse, dependency arrows you can follow, a highlighted critical path, a searchable task
-          table, and full detail on any task you click. It also does not ration you - no counter limiting
-          you to a few files a day, which matters more than it sounds when the plan arrives three times
-          in a week with corrections. If your own file has not arrived yet, the
-          <a href="/examples">sample plans</a> open the same way.
-        </p>
-      </div>
-      <div class="wp-qa" data-appear="card" aria-hidden="true">
-        <div class="wp-qa__page"><span>Page 1 of 9</span><img class="wp-shot wp-shot--light" src="/static/images/showcase-office-fit-out-light.webp?v={{.Version}}" width="2148" height="1052" alt="" loading="lazy" decoding="async"><img class="wp-shot wp-shot--dark" src="/static/images/showcase-office-fit-out-dark.webp?v={{.Version}}" width="2148" height="1052" alt="" loading="lazy" decoding="async"></div>
-        <ul class="wp-qa__list">
-          <li><q>Which task does my work hang off?</q><span>Search the task table</span></li>
-          <li><q>What does it wait for?</q><span>Follow the arrow</span></li>
-          <li><q>Is there slack behind this date?</q><span>Check the critical path</span></li>
-          <li><q>Whose name is against it?</q><span>Click the bar</span></li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</div>
-
 <div class="wp-block wp-faq" role="region" aria-labelledby="faq-title">
   <div class="wp-wide">
     <h2 id="faq-title" data-appear>Common questions</h2>
@@ -308,8 +281,8 @@
         <p>That is <a href="/open-microsoft-project-xml">Project XML</a>, also called MSPDI. It is genuinely text and opens here the same way an .mpp does. If the sender has not sent the file yet, asking for XML costs them one extra step in the Save As dialog.</p>
       </details>
       <details class="wp-cmd">
-        <summary><span class="wp-cmd__p" aria-hidden="true">&gt;</span>Is a free viewer safer than uploading the file?</summary>
-        <p>It is a fair question to ask. Here the file is read in memory and never written to disk or to a database, and without an account nothing about it survives the request. A desktop viewer, by contrast, is an installed program with permanent access to your machine.</p>
+        <summary><span class="wp-cmd__p" aria-hidden="true">&gt;</span>Can I edit the .mpp file here?</summary>
+        <p>ViewMPP opens the schedule in read-only mode. You can annotate an exported copy for a meeting. To change the schedule itself, send your revisions to the planner.</p>
       </details>
     </div>
   </div>

@@ -99,8 +99,15 @@ var catalogue = []Example{
 	},
 }
 
+func (e Example) PreviewNote() string {
+	if e.Name == "office-fit-out" {
+		return "62 tasks across five phases, from pre-construction to handover"
+	}
+	return e.Note
+}
+
 func (e Example) Description() string {
-	return fmt.Sprintf("%s - %s. A sample MS Project plan you can open in the browser.", e.Label, e.Note)
+	return fmt.Sprintf("%s - %s. A sample MS Project plan you can open in the browser.", e.Label, e.PreviewNote())
 }
 
 func All() []Example {

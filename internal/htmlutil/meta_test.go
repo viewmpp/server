@@ -6,7 +6,6 @@ import (
 	"regexp"
 	"server/internal/assert"
 	"server/internal/examples"
-	"server/internal/landing"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -43,6 +42,9 @@ func indexable(t *testing.T) map[string]*template.Template {
 		"/open-mpp-file-on-mac":             pages.Mac,
 		"/open-xer-file-without-primavera":  pages.XER,
 		"/open-microsoft-project-xml":       pages.XML,
+		"/schedule-comparison":              pages.Comparison,
+		"/lookahead-schedule":               pages.Lookahead,
+		"/refunds":                          pages.Refunds,
 	}
 }
 
@@ -58,7 +60,7 @@ func renderPage(t *testing.T, tmpl *template.Template, page Page) string {
 func TestIndexablePagesFitTheSearchResult(t *testing.T) {
 	for slug, tmpl := range indexable(t) {
 		t.Run(slug, func(t *testing.T) {
-			out := renderPage(t, tmpl, Page{Description: landing.BySlug(slug).Description, Public: true})
+			out := renderCluster(t, tmpl, slug)
 
 			fitsTheSearchResult(t, out)
 		})
@@ -132,7 +134,7 @@ func TestOnlyPublicPagesAreIndexable(t *testing.T) {
 
 	for slug, tmpl := range indexable(t) {
 		t.Run(slug, func(t *testing.T) {
-			out := renderPage(t, tmpl, Page{Public: true})
+			out := renderCluster(t, tmpl, slug)
 
 			if robotsPattern.MatchString(out) {
 				t.Fatalf("%s carries noindex while being a public landing page", slug)
