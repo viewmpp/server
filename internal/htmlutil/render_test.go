@@ -369,6 +369,10 @@ func TestEveryLandingPageIsLinkedFromTheFooter(t *testing.T) {
 			t.Errorf("%s is not in the footer: a page reached only through the sitemap looks like an orphan to a crawler", page.Slug)
 		}
 	}
+
+	if !strings.Contains(footer, `<a href="/">MPP viewer</a>`) {
+		t.Error("no footer link says that the home page is an MPP viewer: the logo alone does not tell a crawler what is behind it")
+	}
 }
 
 func TestTheProOfferLeadsEachVisitorToTheirNextStep(t *testing.T) {

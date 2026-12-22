@@ -47,7 +47,7 @@ func TestZeroPageKeepsCurrentHead(t *testing.T) {
 		t.Error("default description is gone")
 	}
 
-	if !strings.Contains(head, "<title>View MPP - open an .mpp file in your browser | MPP viewer</title>") {
+	if !strings.Contains(head, "<title>Free MPP viewer online - open MS Project files | View MPP</title>") {
 		t.Error("title from the page template is gone")
 	}
 }

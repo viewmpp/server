@@ -2,12 +2,12 @@
   {{- if .ExampleLabel -}}
     {{.ExampleLabel}} - an MS Project plan | View MPP
   {{- else -}}
-    View MPP - open an .mpp file in your browser | MPP viewer
+    Free MPP viewer online - open MS Project files | View MPP
   {{- end -}}
 {{end}}
 
 {{define "head"}}
-<link rel="stylesheet" href="/static/css/index.css?v={{.Version}}-36">
+<link rel="stylesheet" href="/static/css/index.css?v={{.Version}}-37">
 {{end}}
 
 {{define "main"}}
@@ -19,7 +19,7 @@
   <div class="home-intro">
   <p class="home-eyebrow" data-rise="1">Microsoft Project. Meet your browser.</p>
 
-  <h1 id="home-title" data-rise="2">Open an MS&nbsp;Project file.<br><span>See the whole picture.</span></h1>
+  <h1 id="home-title" data-rise="2">Free online MPP viewer.<br><span>Opens MS&nbsp;Project files.</span></h1>
   <p class="lead" data-rise="3">
     Drop an <code>.mpp</code> file here and see the Gantt chart straight away.
     Nothing to install, no signup needed.
@@ -77,11 +77,11 @@
 
   <section class="prose">
 <p class="prose__answer">
-  View MPP opens Microsoft Project files in a browser: drop an <code>.mpp</code>, Project
-  <code>.xml</code>, <code>.mpx</code>, <code>.mpd</code> or Primavera <code>.xer</code> and the
-  schedule is drawn as an interactive Gantt chart - hierarchy, dependency arrows, the critical
-  path, non-working days. Every value is read out of the file as Project saved it, and nothing is
-  recalculated.
+  View MPP is a free Microsoft Project viewer that runs in your browser. Drop an
+  <code>.mpp</code>, Project <code>.xml</code>, <code>.mpx</code>, <code>.mpd</code> or Primavera
+  <code>.xer</code> and the schedule is drawn as an interactive Gantt chart - hierarchy, dependency
+  arrows, the critical path, non-working days. Every value is read out of the file as Project saved
+  it, and nothing is recalculated.
 </p>
 
   <div role="region" class="ix-steps" aria-labelledby="steps-title">

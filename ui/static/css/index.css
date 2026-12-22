@@ -307,3 +307,7 @@
   .ix-chat { padding: 16px; border-radius: 20px; }
   .ix-q__bubble, .home.ix .ix-a p { max-width: 92%; font-size: 14.5px; }
 }
+
+@media (max-width: 345px) {
+  .ix .home-hero h1 { font-size: 8.1vw; }
+}
