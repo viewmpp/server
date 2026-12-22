@@ -1,4 +1,4 @@
-{{define "title"}}MPP to Excel converter - Microsoft Project to XLSX online{{end}}
+{{define "title"}}Free MPP to Excel converter - Microsoft Project to XLSX{{end}}
 
 {{define "head"}}
 <link rel="stylesheet" href="/static/css/landing.css?v={{.Version}}-12">
@@ -392,39 +392,43 @@
       <div class="xl-faq__sheet" data-appear="card">
         <div class="xl-faq__head" aria-hidden="true"><span></span><span>Question</span></div>
         <details class="xl-faq__row">
-          <summary><span class="xl-faq__n">1</span><span class="xl-faq__q">Do I need an account to get the spreadsheet?</span><i aria-hidden="true"></i></summary>
+          <summary><span class="xl-faq__n">1</span><span class="xl-faq__q">Can Excel open an .mpp file?</span><i aria-hidden="true"></i></summary>
+          <p>No. The .mpp format belongs to Microsoft Project, and Excel does not read it. Renaming the file to .xlsx does not help, because the contents stay the same. Convert it first: drop the .mpp into the box at the top of this page and open the .xlsx you get back. If you have Microsoft Project, it can export to Excel too.</p>
+        </details>
+        <details class="xl-faq__row">
+          <summary><span class="xl-faq__n">2</span><span class="xl-faq__q">Do I need an account to get the spreadsheet?</span><i aria-hidden="true"></i></summary>
           <p>No. Drop the file, download the .xlsx. An account only matters if you want the plan kept so you can come back to it or share a link.</p>
         </details>
         <details class="xl-faq__row">
-          <summary><span class="xl-faq__n">2</span><span class="xl-faq__q">Does the outline survive the conversion?</span><i aria-hidden="true"></i></summary>
+          <summary><span class="xl-faq__n">3</span><span class="xl-faq__q">Does the outline survive the conversion?</span><i aria-hidden="true"></i></summary>
           <p>Yes, in two ways: task names are indented one level at a time, and a WBS column carries the outline number such as 1.2.3. Summary rows are bold. Excel's own grouping is not used, so nothing collapses - every row stays visible and sortable.</p>
         </details>
         <details class="xl-faq__row">
-          <summary><span class="xl-faq__n">3</span><span class="xl-faq__q">What happens to dependencies?</span><i aria-hidden="true"></i></summary>
+          <summary><span class="xl-faq__n">4</span><span class="xl-faq__q">What happens to dependencies?</span><i aria-hidden="true"></i></summary>
           <p>Each row lists the tasks it waits for in a Predecessors column, by the ID Microsoft Project shows, which the sheet carries in its own ID column. A plain number means finish-to-start; other link types are marked, and any lag is shown alongside, for example 12 SS+2d.</p>
         </details>
         <details class="xl-faq__row">
-          <summary><span class="xl-faq__n">4</span><span class="xl-faq__q">Can I convert the spreadsheet back into a .mpp file?</span><i aria-hidden="true"></i></summary>
+          <summary><span class="xl-faq__n">5</span><span class="xl-faq__q">Can I convert the spreadsheet back into a .mpp file?</span><i aria-hidden="true"></i></summary>
           <p>No, and neither can anything else: the .mpp format is <a href="/open-mpp-file-without-ms-project">readable but not writable</a> outside Microsoft Project. The spreadsheet is for reading, filtering and pasting into a report.</p>
         </details>
         <details class="xl-faq__row">
-          <summary><span class="xl-faq__n">5</span><span class="xl-faq__q">Can I get an .xls file instead of .xlsx?</span><i aria-hidden="true"></i></summary>
+          <summary><span class="xl-faq__n">6</span><span class="xl-faq__q">Can I get an .xls file instead of .xlsx?</span><i aria-hidden="true"></i></summary>
           <p>Not directly. The download is .xlsx, which every Excel since 2007 opens. If a system insists on the old format, open the file in Excel and save it again as Excel 97-2003 Workbook (.xls).</p>
         </details>
         <details class="xl-faq__row">
-          <summary><span class="xl-faq__n">6</span><span class="xl-faq__q">I have Microsoft Project. How do I export to Excel there?</span><i aria-hidden="true"></i></summary>
+          <summary><span class="xl-faq__n">7</span><span class="xl-faq__q">I have Microsoft Project. How do I export to Excel there?</span><i aria-hidden="true"></i></summary>
           <p>Use File › Save As, choose Excel Workbook as the type and go through the Export Wizard: Selected Data, a new map, Tasks, then match Project fields to columns. You pick every column yourself. Save the map on the last step and the next export is quicker.</p>
         </details>
         <details class="xl-faq__row">
-          <summary><span class="xl-faq__n">7</span><span class="xl-faq__q">Which other files convert to Excel?</span><i aria-hidden="true"></i></summary>
+          <summary><span class="xl-faq__n">8</span><span class="xl-faq__q">Which other files convert to Excel?</span><i aria-hidden="true"></i></summary>
           <p>Project .xml, .mpx and .mpd files, and Primavera P6 .xer schedules. They go through the same reader and come out with the same thirteen columns. For a Primavera file, <a href="/open-xer-file-without-primavera">this page</a> lists what the format carries.</p>
         </details>
         <details class="xl-faq__row">
-          <summary><span class="xl-faq__n">8</span><span class="xl-faq__q">Is my file stored anywhere?</span><i aria-hidden="true"></i></summary>
+          <summary><span class="xl-faq__n">9</span><span class="xl-faq__q">Is my file stored anywhere?</span><i aria-hidden="true"></i></summary>
           <p>The file itself is never written to disk. It is read in memory and the spreadsheet is built from that read. Without an account nothing is kept. With one, the plan is saved to your projects so you can open it again, and you can delete it there. The <a href="/privacy">privacy page</a> has the details.</p>
         </details>
         <details class="xl-faq__row">
-          <summary><span class="xl-faq__n">9</span><span class="xl-faq__q">Can the spreadsheet show the Gantt chart?</span><i aria-hidden="true"></i></summary>
+          <summary><span class="xl-faq__n">10</span><span class="xl-faq__q">Can the spreadsheet show the Gantt chart?</span><i aria-hidden="true"></i></summary>
           <p>Not the free one, which is the task table. The Excel report next to it in the viewer draws the timeline in the cells beside each task, with the done part of every bar in a darker shade and a line at the status date. It adds a summary of where the plan stands, plus the late tasks and the milestones as lists. The report is part of <a href="/pricing">Pro</a>, from $12 for a 7-day pass. On the <a href="/examples">sample plans</a> it downloads free, so you can see one before you pay.</p>
         </details>
       </div>
