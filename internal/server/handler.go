@@ -10,6 +10,7 @@ import (
 	"server/internal/safelog"
 	"server/internal/vcs"
 	"server/ui"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -170,5 +171,27 @@ func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if page, ok := withoutSlash(r); ok {
+		http.Redirect(w, r, page, http.StatusMovedPermanently)
+		return
+	}
+
 	htmlutil.NotFoundPage(w, r, s.logger)
+}
+
+func withoutSlash(r *http.Request) (string, bool) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		return "", false
+	}
+
+	page, found := strings.CutSuffix(r.URL.Path, "/")
+	if !found || !slices.Contains(sitemapPaths(), page) {
+		return "", false
+	}
+
+	if r.URL.RawQuery != "" {
+		page += "?" + r.URL.RawQuery
+	}
+
+	return page, true
 }
