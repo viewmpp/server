@@ -440,6 +440,44 @@ func TestTheReportIsMarkedProEverywhereButOnASamplePlan(t *testing.T) {
 	}
 }
 
+func TestTheReportLineStandsOnlyOverYourOwnPlanWithoutPro(t *testing.T) {
+	pages, err := NewPages()
+	assert.NilError(t, err)
+
+	for _, tt := range []struct {
+		name  string
+		page  Page
+		price string
+	}{
+		{"visitor with a file", Page{Billing: true, PassOffered: true}, "$12 for 7 days, no renewal"},
+		{"free account, saved plan", Page{UserEmail: "a@b.c", ProjectID: "abc123", IsOwner: true, Access: "private", Billing: true, PassOffered: true}, "$12 for 7 days, no renewal"},
+		{"no pass on sale", Page{Billing: true}, "$19 a month"},
+		{"before launch", Page{}, "Free during early access"},
+		{"Pro with a file", Page{UserEmail: "a@b.c", Pro: true, Billing: true, PassOffered: true}, ""},
+		{"Pro, saved plan", Page{UserEmail: "a@b.c", ProjectID: "abc123", IsOwner: true, Access: "public", Pro: true, Billing: true, PassOffered: true}, ""},
+		{"plan shared by someone else", Page{ProjectID: "abc123", Billing: true, PassOffered: true}, ""},
+		{"example plan", Page{ExampleName: "office-fit-out", Billing: true, PassOffered: true}, ""},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			tt.page.Form = examples.All()
+			body := renderState(t, pages.App, tt.page)
+			_, rest, found := strings.Cut(body, `<section class="report-line is-hidden" id="report-line"`)
+			if found != (tt.price != "") {
+				t.Fatalf("report line present: %t", found)
+			}
+			if !found {
+				return
+			}
+			line, _, _ := strings.Cut(rest, "</section>")
+			for _, want := range []string{`<span class="report-line__price">` + tt.price + `</span>`, "data-line-title", "data-line-note", "data-line-open", "data-line-close"} {
+				if strings.Count(line, want) != 1 {
+					t.Errorf("the line must have one %s", want)
+				}
+			}
+		})
+	}
+}
+
 func TestSignInKeepsUploadedPlansOpen(t *testing.T) {
 	pages, err := NewPages()
 	assert.NilError(t, err)

@@ -24,6 +24,7 @@ const (
 	ReportSampleOpen    Name = "report_sample_open"
 	ReportSampleClick   Name = "report_sample_click"
 	ReportCard          Name = "report_card"
+	ReportLine          Name = "report_line"
 	ConverterXLSX       Name = "export_xlsx:converter"
 	ExportSaved         Name = "export_saved"
 	ExportTooLarge      Name = "export_too_large"
@@ -70,7 +71,9 @@ const (
 	Visitors             Name = "visitors"
 	VisitorsUpload       Name = "visitors_upload"
 	VisitorsExport       Name = "visitors_export"
+	VisitorsReportLine   Name = "visitors_report_line"
 	VisitorsReportOffer  Name = "visitors_report_offer"
+	VisitorsReportClick  Name = "visitors_report_click"
 	VisitorsReportSample Name = "visitors_report_sample"
 	VisitorsReportLive   Name = "visitors_report_live"
 )
@@ -120,6 +123,7 @@ var fromViewer = allowedFromViewer()
 func allowedFromViewer() map[string]Name {
 	allowed := map[string]Name{
 		string(ReportCard):        ReportCard,
+		string(ReportLine):        ReportLine,
 		string(ReportSampleOpen):  ReportSampleOpen,
 		string(ReportSampleClick): ReportSampleClick,
 		string(ExportAsked):       ExportAsked,

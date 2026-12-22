@@ -401,6 +401,10 @@
     }
 
     button.addEventListener('click', function () { request('viewer'); });
+    var open = document.querySelector('[data-line-open]');
+    if (open) {
+      open.addEventListener('click', function () { request(window.MppReport.lineSource()); });
+    }
     var preview = document.getElementById('convert-preview');
     if (preview) {
       preview.addEventListener('click', function () { request('after_excel'); });

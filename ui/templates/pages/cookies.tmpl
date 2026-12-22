@@ -17,7 +17,7 @@
   <header class="page__head lg-head">
     <p class="lg-kicker">Legal</p>
     <h1>Cookie Policy</h1>
-    <p class="legal__meta lg-updated">Last updated: 9 December 2026</p>
+    <p class="legal__meta lg-updated">Last updated: 22 December 2026</p>
   </header>
 
   <div class="lg-body">
@@ -38,9 +38,10 @@
       <p class="lg-lead">
         View MPP uses cookies to support sign-in, protect forms, and remember access to
         password-protected plans. We also use local storage to remember your appearance preference,
-        when you dismiss the sharing prompt, and how you responded to our questions about what to
-        build next, so we do not keep asking. We do not use these technologies to track you across
-        websites, and we do not use third-party analytics or advertising trackers.
+        when you dismiss the sharing prompt or close the Excel report line above a plan, and how you
+        responded to our questions about what to build next, so we do not keep asking. We do not use
+        these technologies to track you across websites, and we do not use third-party analytics or
+        advertising trackers.
       </p>
 
       <section class="lg-sec" aria-labelledby="storage">
@@ -112,6 +113,11 @@
                 <th role="rowheader" scope="row"><code>mpp-export-asked</code><span class="lg-kind is-local" aria-hidden="true">Local storage</span></th>
                 <td role="cell" data-label="Purpose">Remembers whether you answered the question about what you will do with an exported spreadsheet, or how many times you skipped it, so it is shown at most three times. Saved when you answer or skip it.</td>
                 <td role="cell" data-label="How long it lasts">No automatic expiry. Kept until you or your browser clear this site's data.</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row"><code>mpp-report-line-closed</code><span class="lg-kind is-local" aria-hidden="true">Local storage</span></th>
+                <td role="cell" data-label="Purpose">Remembers when you closed the Excel report line above a plan, so it stays hidden for 30 days. Saved only when you close it.</td>
+                <td role="cell" data-label="How long it lasts">No automatic expiry. After 30 days it no longer hides the line; closing the line again updates it. Kept until you or your browser clear this site's data.</td>
               </tr>
             </tbody>
           </table>

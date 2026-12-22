@@ -2,6 +2,7 @@ package viewer
 
 import (
 	"context"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -53,6 +54,7 @@ func TestTheViewerCanSendTheSignalsItKnows(t *testing.T) {
 		"version_changes_open:owner",
 		"version_changes_open:shared",
 		"shared_open_own",
+		"report_line",
 	}
 
 	for _, name := range known {
@@ -87,7 +89,7 @@ func TestOnlyExternalReportOffersAddFilteredSignals(t *testing.T) {
 			t.Errorf("raw signal %s lost: %v", name, counts)
 		}
 	}
-	if counts["external:paywall_shown:report"] != 1 || counts["external:paywall_click:report"] != 1 || counts[events.VisitorsReportOffer] != 1 || len(counts) != 6 {
+	if counts["external:paywall_shown:report"] != 1 || counts["external:paywall_click:report"] != 1 || counts[events.VisitorsReportOffer] != 1 || counts[events.VisitorsReportClick] != 1 || len(counts) != 7 {
 		t.Errorf("unexpected signal counts: %v", counts)
 	}
 }
@@ -135,18 +137,45 @@ func TestReportSourcesAreBoundedAndSampleIsAnOverlappingSubset(t *testing.T) {
 	send("paywall_shown:report", "after_excel", true)
 	send("paywall_click:report", "after_excel", false)
 	send("paywall_click:report", "untrusted", false)
+	send("paywall_shown:report", "line", false)
+	send("paywall_shown:report", "after_export", false)
+	send("paywall_click:report", "line", false)
+	send("paywall_click:report", "after_export", false)
 	send("paywall_click:compare", "viewer", false)
 	for name, want := range map[events.Name]int{
 		"external:report_card": 1, "external:report_sample_open": 1,
-		"external:paywall_shown:report": 2, "external:paywall_shown:report:viewer": 1,
-		"external:paywall_shown:report:after_excel": 1, "external:paywall_shown:report:after_sample": 1,
-		"external:paywall_click:report": 2, "external:paywall_click:report:after_excel": 1,
-		"external:paywall_click:report:after_sample": 2, "external:paywall_click:report:untrusted": 0,
-		"external:paywall_click:compare:viewer": 0, events.VisitorsReportOffer: 1,
+		"external:paywall_shown:report": 4, "external:paywall_shown:report:viewer": 1,
+		"external:paywall_shown:report:after_excel": 1, "external:paywall_shown:report:after_sample": 3,
+		"external:paywall_shown:report:line": 1, "external:paywall_shown:report:after_export": 1,
+		"external:paywall_click:report": 4, "external:paywall_click:report:after_excel": 1,
+		"external:paywall_click:report:line": 1, "external:paywall_click:report:after_export": 1,
+		"external:paywall_click:report:after_sample": 4, "external:paywall_click:report:untrusted": 0,
+		"external:paywall_click:compare:viewer": 0, events.VisitorsReportOffer: 1, events.VisitorsReportClick: 1,
 	} {
 		if counts[name] != want {
 			t.Errorf("%s = %d, want %d", name, counts[name], want)
 		}
+	}
+}
+
+func TestTheReportLineCountsEachPersonOnceADay(t *testing.T) {
+	counts := tally{}
+	tracker := visits.New(counts, nil, "https://viewmpp.com", true)
+	handler := tracker.Middleware(http.HandlerFunc(newCountingHandler(t, counts).Signal))
+	for _, seen := range []struct{ source, ip, agent string }{
+		{"", "203.0.113.5", "Mozilla/5.0"},
+		{"after_export", "203.0.113.5", "Mozilla/5.0"},
+		{"untrusted", "203.0.113.6", "Mozilla/5.0"},
+		{"after_export", "203.0.113.7", "Googlebot"},
+	} {
+		r := httptest.NewRequest(http.MethodPost, "/api/v1/signals?name=report_line&source="+seen.source, nil)
+		r.Header.Set("User-Agent", seen.agent)
+		r = clientip.SetContext(r, seen.ip)
+		handler.ServeHTTP(httptest.NewRecorder(), user.SetUserContext(r, user.AnonymousUser))
+	}
+	want := tally{"report_line": 4, "external:report_line": 3, "external:report_line:after_export": 1, events.VisitorsReportLine: 2}
+	if !maps.Equal(counts, want) {
+		t.Errorf("line counts = %v, want %v", counts, want)
 	}
 }
 
@@ -162,6 +191,10 @@ func TestASignalOutsideTheListIsNotCounted(t *testing.T) {
 		"external:export_report",
 		"live:pass_purchased",
 		"visitors_report_offer",
+		"visitors_report_line",
+		"visitors_report_click",
+		"external:report_line",
+		"report_line:after_export",
 		"report_sample",
 		"report_sample:after_excel",
 		"external:report_sample_click",

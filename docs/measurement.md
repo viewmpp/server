@@ -68,6 +68,7 @@ filtered count is already included in its corresponding raw count when one exist
 | `external:report_sample_open` | Click on “View sample” in the offer. The new tab can still fail to open. |
 | `external:report_sample_click` | Browser activation of “Download sample” on the guest card after Excel. Repeat clicks count. |
 | `external:report_sample` | Sample workbook sent through the examples endpoint. The `:after_excel` subset counts responses to URLs tagged `source=after_excel`. A direct GET can supply that tag without a card impression or click. |
+| `external:report_line` | The Excel report line above the chart came into view on a visitor's own file or saved plan without Pro. Counts once per opened plan, and once more after a free Excel or PDF, when its text changes. The `:after_export` subset holds the second kind. |
 | `external:paywall_shown:report`, `external:paywall_click:report` | Report dialog displayed or its main action clicked. Access checks do not count as clicks. |
 | `external:checkout_start:<plan>` | A signed-in request for a live pass, monthly or yearly checkout passed the sales checks. Includes all entry points and reloads. Excludes anonymous redirects, sandbox and transaction recovery URLs. Does not confirm the Paddle widget loaded. |
 | `live:pass_purchased` | A live pass webhook was applied for an account outside `INTERNAL_USER_IDS`. Counts distinct applied transactions, including repeat purchases. Browser cookies are unavailable to the webhook. |
@@ -76,12 +77,13 @@ filtered count is already included in its corresponding raw count when one exist
 | `external:export_report:live_resume`, `:live_after_sample` | Subsets of those plan-qualified deliveries, respectively following an access check and following a sample that day. |
 | `external:export_report:lookup_failed` | Reading plan status after a successful response failed or took over 500 ms. The report still counts in the overall sent total. |
 
-For report shows and clicks, `:viewer` means the toolbar and `:after_excel`
-means “Preview my report” after a free workbook for a guest or a signed-in
-free account. Only these two source values are accepted. Older clients
-without a recognised source contribute to the total.
-The `:after_sample` subset of shows, clicks and checkout starts can overlap
-either source. It means this day's visitor key had a successful sample response
+For report shows and clicks, `:viewer` means the toolbar, `:after_excel` means
+“Preview my report” after a free workbook for a guest or a signed-in free
+account, `:line` means the line above the chart and `:after_export` the same line
+after a free Excel or PDF. Only these four source values are accepted. Older
+clients without a recognised source contribute to the total.
+The `:after_sample` subset of shows, clicks and checkout starts can overlap any
+source. It means this day's visitor key had a successful sample response
 earlier in the same process, including in a different tab. It cannot establish
 that the sample caused a sale. Direct API clients can supply UI labels too.
 
@@ -135,7 +137,9 @@ gets without an analytics cookie.
 |---|---|
 | `visitors` | A different visitor got a page that day: a `GET` outside `/api/` answered `200` with HTML |
 | `visitors_upload` | A different visitor had a file read that day, for any purpose: opening, comparing or a new version |
+| `visitors_report_line` | A visitor had the Excel report line on screen at least once that day |
 | `visitors_report_offer` | A visitor saw at least one Excel Report dialog that day |
+| `visitors_report_click` | A visitor pressed the main action of the Excel Report dialog, such as “Get a 7-day pass”, at least once that day |
 | `visitors_report_sample` | A visitor was sent at least one sample workbook that day |
 | `visitors_report_live` | A visitor received at least one working report with qualifying live access that day |
 | `visitors_export` | A different visitor downloaded an export that day: Excel, lookahead, PDF or the change report, from the viewer or a saved link |
@@ -196,6 +200,7 @@ and is not counted. It sits behind `fromApp` and the read limiter.
 | `lookahead_on:<weeks>` | Someone picked a lookahead of `2`, `3` or `6` weeks from the Filter menu. A lookahead switched on by `/lookahead-schedule` or a `?lookahead=` link is not counted here; those arrive as uploads from that page or example opens |
 | `version_changes_open:<viewer>` | "What changed" was pressed on an updated link; `shared` means a recipient, not the owner |
 | `compare_export_locked:<viewer>` | Someone without Pro pressed "Export to Excel" in the report and was shown the Pro dialog |
+| `report_line` | At least half of the Excel report line was on screen. `source=after_export` marks the line after a free Excel or PDF |
 | `report_card` | The sample offer was displayed after free conversion |
 | `report_sample_open` | The offer's sample page link was clicked |
 | `report_sample_click` | The guest activated “Download sample” on the converter card |
@@ -243,6 +248,12 @@ senders and one for recipients lead to different plans.
   - A skip (the Skip link or Esc) means "not now": it is asked again on a later
     page load, until the third skip.
   - `mpp-export-asked` holds `answered` or the number of skips.
+- **People without Pro no longer get the question on their own plans.** Since
+  the report line shipped in December 2026, a free Excel or PDF from their file
+  or saved plan changes that line instead. This holds when the line was closed
+  too. The question remains for Pro, examples, plans shared by others and
+  `/mpp-to-excel`, so `export_asked` and `export_purpose:*` drop from that release
+  on and describe a different group.
 - **Skip is visible on purpose.** Without a visible way out, some people pick
   any answer just to close the dialog, and that spoils the data.
 - **Browsers, not people.** Two computers count twice, and a cleared browser

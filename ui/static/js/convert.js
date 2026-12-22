@@ -24,6 +24,9 @@
   var toolbarOffer = document.getElementById('save-cta');
   if (toolbarOffer) { toolbarOffer.remove(); }
 
+  var reportLine = document.getElementById('report-line');
+  if (reportLine) { reportLine.remove(); }
+
   sampleLink.addEventListener('click', function (event) {
     if (event.isTrusted && sampleLink.hasAttribute('href')) {
       window.MppSignal('report_sample_click');

@@ -7,9 +7,9 @@
 
 {{define "viewer-scripts"}}
 <script src="/static/js/mapper.js?v={{.Version}}"></script>
-<script src="/static/js/report.js?v={{.Version}}-2"></script>
-<script src="/static/js/app.js?v={{.Version}}-5"></script>
-<script src="/static/js/wish.js?v={{.Version}}-2"></script>
+<script src="/static/js/report.js?v={{.Version}}-3"></script>
+<script src="/static/js/app.js?v={{.Version}}-6"></script>
+<script src="/static/js/wish.js?v={{.Version}}-3"></script>
 <script src="/static/js/compare.js?v={{.Version}}-1"></script>
 {{end}}
 
@@ -391,6 +391,23 @@
       <div class="summary is-hidden" id="summary"></div>
     </div>
   </header>
+
+  {{if not (or .Pro .ExampleName (and .ProjectID (not .IsOwner)))}}
+    <section class="report-line is-hidden" id="report-line" aria-label="Excel report">
+      <svg class="ico report-line__ico" viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="3" y="3.5" width="14" height="13" rx="2"/>
+        <path d="M3 8h14M8.5 8v8.5M11.5 11.5h3M11.5 14h2"/>
+      </svg>
+      <p class="report-line__text" aria-live="polite"><strong data-line-title></strong> <span data-line-note></span></p>
+      <div class="report-line__act">
+        <button class="btn btn--sm" type="button" data-line-open aria-haspopup="dialog" aria-controls="pro-offer">Preview Excel report</button>
+        <span class="report-line__price">{{template "offer-short" .}}</span>
+      </div>
+      <button class="report-line__close" type="button" data-line-close aria-label="Hide the Excel report line for 30 days" title="Hide for 30 days">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.25 4.25l7.5 7.5M11.75 4.25l-7.5 7.5"/></svg>
+      </button>
+    </section>
+  {{end}}
 
   <details class="past-due is-hidden" id="past-due">
     <summary>

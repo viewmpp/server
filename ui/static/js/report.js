@@ -14,6 +14,22 @@
   var asOf;
   var before = [];
   var shown = 0;
+  var line = document.getElementById('report-line');
+  var CLOSED = 'mpp-report-line-closed';
+  var REST = 30 * 86400000;
+  var LONG_OVER = 90 * 86400000;
+  var closed = false;
+  var ahead = false;
+  var exported = false;
+  var overdue = 0;
+  var milestones = false;
+  var reported = {};
+  var watcher = new IntersectionObserver(function (entries) {
+    var state = exported ? 'after_export' : 'open';
+    if (reported[state] || !entries.some(function (entry) { return entry.isIntersecting; })) { return; }
+    reported[state] = true;
+    window.MppSignal('report_line', exported ? state : '');
+  }, { threshold: 0.5 });
 
   function day(value) {
     var iso = value && value.slice(0, 10);
@@ -88,17 +104,25 @@
     var offset = tasks.length && tasks[0].id === 0 ? 0 : 1;
     var first = [];
     var ids = new Map();
+    var last = '';
+    milestones = false;
     tasks.forEach(function (task, i) {
       if (!ids.has(task.id)) { ids.set(task.id, i + offset); }
       if (task.is_summary) { return; }
       var item = { id: ids.get(task.id), task: task, finish: day(task.finish) };
       if (first.length < 3) { first.push(item); }
+      if (item.finish > last) { last = item.finish; }
+      if (task.is_milestone) { milestones = true; }
       if (task.is_milestone || task.percent_complete >= 100 || !item.finish ||
           item.finish >= asOf || lateIDs.has(task.id)) { return; }
       lateIDs.add(task.id);
       late.push(item);
     });
     late.sort(function (a, b) { return a.finish.localeCompare(b.finish); });
+    overdue = !status && last && Date.parse(asOf) - Date.parse(last) > LONG_OVER ? 0 : late.length;
+    exported = false;
+    reported = {};
+    writeLine();
     var title = [total(late), critical(late)].filter(Boolean).join(' · ');
     count.classList.toggle('is-hidden', !late.length);
     count.textContent = late.length ? late.length + ' past due' : '';
@@ -128,6 +152,8 @@
   }
 
   function syncWindow(from, empty) {
+    ahead = !!from;
+    syncLine();
     before = from ? late.filter(function (item) { return item.finish < from; }) : [];
     list.replaceChildren();
     shown = 0;
@@ -142,9 +168,63 @@
   }
 
   more.addEventListener('click', nextPage);
+
+  function resting() {
+    if (closed) { return true; }
+    try {
+      return Date.now() - Number(localStorage.getItem(CLOSED)) < REST;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function lineTitle() {
+    var parts = 'as an Excel report, with the timeline' + (milestones ? ' and milestones' : ' drawn in cells');
+    if (!overdue) { return (exported ? 'The same plan ' : 'This plan ') + parts; }
+    if (!exported) { return [total(late), critical(late)].filter(Boolean).join(', '); }
+    return 'The Excel report also lists the ' + (overdue === 1 ? 'one task' : overdue + ' tasks') + ' past due';
+  }
+
+  function writeLine() {
+    if (!line) { return; }
+    var counted = overdue > 0 && !exported;
+    line.classList.toggle('is-late', counted);
+    line.classList.toggle('is-new', exported);
+    line.querySelector('[data-line-title]').textContent = lineTitle();
+    line.querySelector('[data-line-note]').textContent = counted ? 'as of ' + dateLabel(asOf) : '';
+  }
+
+  function syncLine() {
+    if (!line || !line.isConnected) { return; }
+    var open = !window.MppPlan.pro && !resting() && (exported || !ahead);
+    line.classList.toggle('is-hidden', !open);
+    watcher.disconnect();
+    if (open) { watcher.observe(line); }
+  }
+
+  function afterExport() {
+    if (!line || !line.isConnected || window.MppPlan.pro) { return false; }
+    exported = true;
+    writeLine();
+    syncLine();
+    return true;
+  }
+
+  if (line) {
+    line.querySelector('[data-line-close]').addEventListener('click', function (event) {
+      closed = true;
+      try { localStorage.setItem(CLOSED, String(Date.now())); } catch (e) {}
+      syncLine();
+      if (!event.detail) { document.getElementById('export-report').focus(); }
+    });
+    document.addEventListener('mpp:pro', syncLine);
+  }
+
   window.MppReport = {
     load: load,
     syncWindow: syncWindow,
+    afterExport: afterExport,
+    lineSource: function () { return exported ? 'after_export' : 'line'; },
     isLate: function (task) { return lateIDs.has(task.id); }
   };
 })();

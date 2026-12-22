@@ -53,6 +53,7 @@
   var done = asked === ANSWERED || skips >= MAX_SKIPS;
 
   document.addEventListener('mpp:exported', function (event) {
+    if (window.MppReport.afterExport()) { return; }
     if (done || typeof ask.showModal !== 'function') { return; }
     if (event.detail === 'xlsx' && document.querySelector('#convert[data-signed-in="0"]')) { return; }
     done = true;
