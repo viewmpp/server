@@ -1,11 +1,13 @@
 package visit
 
 import (
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"server/internal/clientip"
 	"server/internal/events"
 	"server/internal/user"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -249,6 +251,13 @@ func TestTheSourceIsCountedOnTheFirstPageOnly(t *testing.T) {
 		{referer: "https://old.reddit.com/r/primavera/", want: "reddit"},
 		{referer: "https://t.co/abc", want: "x"},
 		{referer: "https://www.microsoft.com/", want: "other"},
+		{target: "/?utm_source=google", want: "google"},
+		{referer: "android-app://com.google.android.googlequicksearchbox/https/www.google.com", want: "google"},
+		{referer: "https://mail.google.com/", want: "gmail"},
+		{referer: "android-app://com.google.android.gm/", want: "gmail"},
+		{referer: "https://gemini.google.com/", want: "gemini"},
+		{referer: "https://docs.google.com/", want: "other"},
+		{referer: "https://search.google.com/", want: "other"},
 		{want: "direct"},
 	}
 
@@ -297,6 +306,110 @@ func TestMarkCountsAnActionOncePerVisitor(t *testing.T) {
 	}
 	if got := counts.get(events.Name(Page)); got != 0 {
 		t.Fatalf("visitors = %d, want 0", got)
+	}
+}
+
+func markUpload(_ http.ResponseWriter, r *http.Request) {
+	Mark(r, Upload)
+}
+
+func uploadsBySource(counts *fakeCounts) map[string]int {
+	counts.mu.Lock()
+	defer counts.mu.Unlock()
+
+	found := make(map[string]int)
+	for name, total := range counts.totals {
+		if source, ok := strings.CutPrefix(string(name), string(events.VisitorsUpload)+":"); ok {
+			found[source] = total
+		}
+	}
+	return found
+}
+
+func TestAnUploaderIsCountedByTheFirstPageOfTheDay(t *testing.T) {
+	tr, counts, c := newTracker(42)
+	upload := func(req request) {
+		req.method, req.target = http.MethodPost, "/api/v1/upload"
+		serve(tr, markUpload, req)
+	}
+
+	google := request{agent: browser, ip: "203.0.113.1"}
+	serve(tr, page, request{agent: browser, ip: google.ip, referer: "https://www.google.com/"})
+	serve(tr, page, request{agent: browser, ip: google.ip, target: "/mpp-to-excel?utm_source=chatgpt.com"})
+	upload(google)
+	upload(google)
+
+	direct := request{agent: browser, ip: "203.0.113.2"}
+	serve(tr, page, direct)
+	upload(direct)
+
+	inside := request{agent: browser, ip: "203.0.113.3"}
+	serve(tr, page, request{agent: browser, ip: inside.ip, referer: "https://viewmpp.com/examples"})
+	upload(inside)
+
+	upload(request{agent: browser, ip: "203.0.113.4"})
+
+	for _, left := range []request{
+		{agent: "curl/8.5.0", ip: "203.0.113.5"},
+		{agent: browser, ip: "203.0.113.6", user: &user.User{ID: 42}},
+		{agent: browser, ip: "203.0.113.7", cookie: &http.Cookie{Name: CookieName, Value: "1"}},
+	} {
+		serve(tr, page, left)
+		upload(left)
+	}
+
+	want := map[string]int{"google": 1, "direct": 1, "unknown": 2}
+	if got := uploadsBySource(counts); !maps.Equal(got, want) {
+		t.Fatalf("uploaders by source = %v, want %v", got, want)
+	}
+	if got := counts.get(events.VisitorsUpload); got != 4 {
+		t.Fatalf("visitors_upload = %d, want 4: the sources have to add up to it", got)
+	}
+
+	c.at = c.at.Add(24 * time.Hour)
+	upload(google)
+	if got := uploadsBySource(counts); got["google"] != 1 || got["unknown"] != 3 {
+		t.Fatalf("uploaders by source = %v: yesterday's source outlived the day", got)
+	}
+	if len(tr.cameFrom) != 0 {
+		t.Fatalf("%d sources are still in memory after midnight: the privacy page says they are thrown away", len(tr.cameFrom))
+	}
+}
+
+func TestOnlyUploadsAreSplitBySource(t *testing.T) {
+	tr, counts, _ := newTracker()
+
+	serve(tr, page, request{agent: browser, referer: "https://www.google.com/"})
+	for _, kind := range []Kind{Export, ReportLine, ReportOffer, ReportClick, ReportSample, ReportLive} {
+		serve(tr, func(_ http.ResponseWriter, r *http.Request) { Mark(r, kind) }, request{agent: browser})
+	}
+
+	want := []events.Name{events.Visitors, events.Ref("google"), events.VisitorsExport, events.VisitorsReportLine,
+		events.VisitorsReportOffer, events.VisitorsReportClick, events.VisitorsReportSample, events.VisitorsReportLive}
+	for _, name := range want {
+		if counts.get(name) != 1 {
+			t.Errorf("%s = %d, want 1", name, counts.get(name))
+		}
+	}
+	if len(counts.totals) != len(want) {
+		t.Errorf("counts = %v, want only %v", counts.totals, want)
+	}
+}
+
+func TestSimultaneousUploadsAreOneVisitor(t *testing.T) {
+	tr, counts, _ := newTracker()
+	serve(tr, page, request{agent: browser, referer: "https://www.bing.com/"})
+
+	var wg sync.WaitGroup
+	for range 20 {
+		wg.Go(func() {
+			serve(tr, markUpload, request{agent: browser, method: http.MethodPost, target: "/api/v1/upload"})
+		})
+	}
+	wg.Wait()
+
+	if got := uploadsBySource(counts); !maps.Equal(got, map[string]int{"bing": 1}) {
+		t.Fatalf("uploaders by source = %v, want one from bing", got)
 	}
 }
 

@@ -137,6 +137,7 @@ gets without an analytics cookie.
 |---|---|
 | `visitors` | A different visitor got a page that day: a `GET` outside `/api/` answered `200` with HTML |
 | `visitors_upload` | A different visitor had a file read that day, for any purpose: opening, comparing or a new version |
+| `visitors_upload:<source>` | The same visitor, by the source of their first page that day. `unknown` when there is none: a tab left open overnight, a restart in between, a changed network address, or a first page reached from our own site |
 | `visitors_report_line` | A visitor had the Excel report line on screen at least once that day |
 | `visitors_report_offer` | A visitor saw at least one Excel Report dialog that day |
 | `visitors_report_click` | A visitor pressed the main action of the Excel Report dialog, such as “Get a 7-day pass”, at least once that day |
@@ -156,6 +157,7 @@ counted twice. Deploys are rare enough for that to stay noise.
 short list in `visit.go`:
 
 - `google`, `bing`, `duckduckgo`, `yandex`;
+- `gmail`;
 - `chatgpt`, `perplexity`, `copilot`, `gemini`, `claude`;
 - `reddit`, `linkedin`, `x`, `facebook`, `github`.
 
@@ -163,6 +165,12 @@ Anything else is `other`, and no Referer at all is `direct`. A Referer from
 our own host is not a source and is not counted. Many AI assistants send no
 Referer, so `ref:direct` holds some of their visits; ChatGPT adds
 `utm_source=chatgpt.com` to its links, which is why the tag is read first.
+
+`google` is search only: Google sites whose address starts with `google.`, and
+the Google app on Android. `gmail` is Gmail in a browser and its Android app.
+Google Docs, Search Console and the rest are `other`. Before the release that
+added `visitors_upload:<source>` in December 2026, all of them counted as
+`google`, so older `ref:google` totals are too high.
 
 **What is left out.**
 
@@ -179,6 +187,11 @@ tried the product, and `visitors_export / visitors_upload` the share who took
 something away. The older ratios divide by actions, so one person exporting
 five times weighs five times. The `ref:*` counts add up to `visitors`, minus
 visitors whose first page came from our own host.
+
+`visitors_upload:google / ref:google` is the share of people from Google who
+opened a file, and the same goes for any other source. The
+`visitors_upload:*` counts add up to `visitors_upload`. Someone who found the
+site through Google yesterday and types the address today is `direct` today.
 
 Counts start on the day this release went live. Before that day there is
 nothing to compare with.
@@ -338,6 +351,21 @@ docker compose exec server-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" 
 ```
 
 Set the date to the day the release that added the counts went live.
+
+Which sources bring people who open a file. Start from the first full day after
+the release that added `visitors_upload:<source>`: on the release day `ref:*`
+also counts the hours before it.
+
+```bash
+docker compose exec server-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "
+  SELECT split_part(name, '\'':'\'', 2) AS source,
+         sum(total) FILTER (WHERE name LIKE '\''ref:%'\'') AS visitors,
+         sum(total) FILTER (WHERE name LIKE '\''visitors_upload:%'\'') AS uploaded
+  FROM event_counts
+  WHERE day >= '\''2026-12-24'\''
+    AND (name LIKE '\''ref:%'\'' OR name LIKE '\''visitors_upload:%'\'')
+  GROUP BY 1 ORDER BY 3 DESC NULLS LAST, 2 DESC NULLS LAST"'
+```
 
 To read one-line feedback notes submitted from the comparison dialog:
 

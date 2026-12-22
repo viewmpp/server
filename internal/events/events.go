@@ -100,6 +100,10 @@ func Ref(source string) Name {
 	return Name("ref:" + source)
 }
 
+func VisitorsUploadFrom(source string) Name {
+	return VisitorsUpload + Name(":"+source)
+}
+
 func ExportPDF(paper string) Name {
 	return Name("export_pdf:" + paper)
 }

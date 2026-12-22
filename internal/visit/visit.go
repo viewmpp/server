@@ -1,6 +1,7 @@
 package visit
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -32,6 +33,8 @@ const (
 	cookieAge  = 365 * 24 * time.Hour
 )
 
+const unknownSource = "unknown"
+
 type counter interface {
 	Count(name events.Name)
 }
@@ -41,6 +44,7 @@ type Tracker struct {
 	day      string
 	salt     [32]byte
 	seen     map[Kind]map[[32]byte]struct{}
+	cameFrom map[[32]byte]string
 	passes   map[[32]byte]passDay
 	counts   counter
 	internal map[int64]bool
@@ -97,6 +101,7 @@ func (t *Tracker) Middleware(next http.Handler) http.Handler {
 		if t.mark(Page, v.key) {
 			if source := t.source(r); source != "" {
 				t.counts.Count(events.Ref(source))
+				t.remember(v.key, source)
 			}
 		}
 	})
@@ -149,7 +154,18 @@ func (t *Tracker) mark(kind Kind, key [32]byte) bool {
 	set[key] = struct{}{}
 
 	t.counts.Count(events.Name(kind))
+	if kind == Upload {
+		t.counts.Count(events.VisitorsUploadFrom(cmp.Or(t.cameFrom[key], unknownSource)))
+	}
 	return true
+}
+
+func (t *Tracker) remember(key [32]byte, source string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+
+	t.rollOver()
+	t.cameFrom[key] = source
 }
 
 func (t *Tracker) fingerprint(ip, agent string) [32]byte {
@@ -177,6 +193,7 @@ func (t *Tracker) rollOver() {
 	t.day = day
 	_, _ = rand.Read(t.salt[:])
 	t.seen = make(map[Kind]map[[32]byte]struct{})
+	t.cameFrom = make(map[[32]byte]string)
 	t.passes = make(map[[32]byte]passDay)
 }
 
@@ -232,7 +249,9 @@ var sources = []struct {
 	{"copilot", "copilot", true},
 	{"gemini.google.com", "gemini", false},
 	{"claude.ai", "claude", false},
-	{"google", "google", true},
+	{"mail.google.com", "gmail", false},
+	{"com.google.android.gm", "gmail", false},
+	{"com.google.android.googlequicksearchbox", "google", false},
 	{"bing.com", "bing", false},
 	{"duckduckgo", "duckduckgo", true},
 	{"yandex", "yandex", true},
@@ -269,6 +288,9 @@ func (t *Tracker) source(r *http.Request) string {
 
 func classify(host string) string {
 	host = strings.TrimPrefix(host, "www.")
+	if strings.HasPrefix(host, "google") {
+		return "google"
+	}
 	for _, s := range sources {
 		switch {
 		case host == s.match || strings.HasSuffix(host, "."+s.match):
