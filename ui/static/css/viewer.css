@@ -815,6 +815,10 @@ dialog.viewer-surface::backdrop { background: #10111380; backdrop-filter: blur(6
   .app .statusbar { padding: 10px 16px; }
 }
 
+@media (min-width: 820.81px) and (max-height: 480px) {
+  .app.viewer-surface { min-height: 600px; }
+}
+
 @media (max-width: 600px) {
   .app .details { position: fixed; inset: 8px; z-index: 35; width: auto; border: 1px solid var(--border-hover); border-radius: 18px; box-shadow: 0 16px 64px #00000040; }
   .app .statusbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
@@ -1271,6 +1275,7 @@ dialog.viewer-surface::backdrop { background: #10111380; backdrop-filter: blur(6
 .app:has(> .report-line:not(.is-hidden)) .report-count { display: none; }
 @media (max-width: 820.8px) {
   .app.viewer-surface:has(> .report-line:not(.is-hidden)) { min-height: 740px; }
+  .app.viewer-surface:has(> .report-line:not(.is-hidden)):has(> .past-due[open]:not(.is-hidden)) { min-height: calc(850px + var(--due-list-height)); }
 }
 @media (max-width: 640px) {
   .app.viewer-surface:has(> .report-line:not(.is-hidden)) { min-height: 780px; }
